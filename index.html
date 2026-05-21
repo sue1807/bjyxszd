@@ -533,34 +533,55 @@
     .record-list { padding: 0; }
 
     .record-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 2px 10px;
+      padding: 4px 10px;
       border-bottom: 1px solid #f5eeeb;
       transition: background .15s;
     }
     .record-row:last-child { border-bottom: none; }
     .record-row:hover { background: #fdf8f7; }
 
-    .record-row-main { flex: 1; min-width: 0; }
-
-    .record-row-title {
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--accent-deep);
-      margin-bottom: 0;
+    /* 第一行：书名 + 元数据 + 查看 */
+    .rec-r1 {
       display: flex;
-      align-items: baseline;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .rec-r1-left {
+      display: flex;
       flex-wrap: wrap;
+      align-items: baseline;
       gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+    .rec-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-deep);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
     }
 
-    .record-row-meta {
+    /* 第二行：作者主角 + 标签 + 编辑 */
+    .rec-r2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      margin-top: 1px;
+    }
+    .rec-r2-left {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
       align-items: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
     }
 
     .meta-tag {
@@ -575,50 +596,28 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .rec-meta {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .record-wordcount {
       font-size: 11px;
       color: #b8a0a0;
-      margin-bottom: 3px;
     }
 
     .record-sub {
       font-size: 11px;
-      font-weight: 400;
       color: var(--muted);
-      margin-left: 4px;
+      white-space: nowrap;
     }
 
-    .record-row-line2 {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      align-items: center;
-      margin: 1px 0 0;
-    }
-
-    .record-row-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 0;
-    }
-
-    .record-row-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 0;
-      gap: 6px;
-    }
-
-    .record-row-actions {
-      display: flex;
-      flex-direction: row;
-      gap: 3px;
+    .rec-btn {
       flex-shrink: 0;
-      align-items: center;
     }
 
     /* ─── RECORD LIST ──────────────────────── */
@@ -1853,18 +1852,22 @@
       const wordStr = words > 0 ? (words >= 10000 ? (words/10000).toFixed(1)+'万字' : words+'字') : '';
       return `
         <div class="record-row">
-          <div class="record-row-main">
-            <div class="record-row-title">
-              ${icon} ${esc(r.name)}
+          <div class="rec-r1">
+            <div class="rec-r1-left">
+              <span class="rec-title">${icon} ${esc(r.name)}</span>
+              <span class="meta-rating">★ ${r.rating}</span>
+              ${dateStr ? `<span class="rec-meta">📅 ${dateStr}</span>` : ''}
+              ${wordStr ? `<span class="rec-meta">✍️ ${wordStr}</span>` : ''}
+              ${r.is_public ? `<svg title="已公开" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#d4c5c3" stroke-width="1.8" style="vertical-align:middle;flex-shrink:0;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>` : ''}
+            </div>
+            <button class="btn-ghost btn-sm rec-btn" data-view="${r.id}">查看</button>
+          </div>
+          <div class="rec-r2">
+            <div class="rec-r2-left">
               ${authorChars ? `<span class="record-sub">${authorChars}</span>` : ''}
+              ${tagsHtml}
             </div>
-            <div class="record-row-line2">
-              <span class="meta-rating">★ ${r.rating} · ${getRatingLabel(r.rating)}</span>
-              ${dateStr ? `<span class="meta-tag" style="color:var(--muted);font-size:11px;">📅 ${dateStr}</span>` : ''}
-              ${wordStr ? `<span class="meta-tag">✍️ ${wordStr}</span>` : ''}
-              ${r.is_public ? `<svg title="已公开" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#d4c5c3" stroke-width="1.8" style="margin-left:3px;vertical-align:middle;flex-shrink:0;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>` : ''}
-            </div>
-            ${tagsHtml ? `<div class="record-row-bottom"><div class="record-row-tags">${tagsHtml}</div><div class="record-row-actions"><button class="btn-ghost btn-sm" data-view="${r.id}">查看</button><button class="btn-secondary btn-sm" data-edit="${r.id}">编辑</button></div></div>` : `<div class="record-row-bottom"><div></div><div class="record-row-actions"><button class="btn-ghost btn-sm" data-view="${r.id}">查看</button><button class="btn-secondary btn-sm" data-edit="${r.id}">编辑</button></div></div>`}
+            <button class="btn-secondary btn-sm rec-btn" data-edit="${r.id}">编辑</button>
           </div>
         </div>`;
     }).join('')}</div>${totalPages > 1 ? `
