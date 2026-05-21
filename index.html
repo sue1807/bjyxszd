@@ -1924,9 +1924,8 @@
     };
     document.getElementById('whQuickToRec').onclick = () => {
       document.getElementById('whQuickDialog').close();
-      resetForm(); loadDraft(); initAllStars(); updateRatingUI();
-      els.name.value = item.name;
-      if (item.author) els.author.value = item.author;
+      resetForm(); initAllStars(); updateRatingUI();
+      prefillFormFromSource(item);
       els.recordDialog.showModal();
     };
   }
@@ -2000,14 +1999,28 @@
     if (currentUser.email) localStorage.setItem('remembered_login_email', currentUser.email);
     showScreen('app');
     renderStats(); renderCalendar(); renderRecords();
-    fetchRecords().then(() => {
+    fetchRecords().then(async () => {
       const params = new URLSearchParams(location.search);
       if (params.get('newrec') === '1') {
-        resetForm();
-        els.name.value = params.get('name') || '';
-        if (els.author) els.author.value = params.get('author') || '';
-        els.startDate.value = params.get('start') || '';
-        els.reviewDate.value = params.get('end') || '';
+        resetForm(); initAllStars(); updateRatingUI();
+        const fromPlanId = params.get('from_plan');
+        const whName = params.get('wh_name');
+        if (fromPlanId) {
+          const { data: p } = await supabase.from('reading_plans').select('*').eq('id', fromPlanId).single();
+          if (p) prefillFormFromSource(p);
+        } else if (whName) {
+          prefillFormFromSource({
+            name: whName,
+            author: params.get('wh_author') || '',
+            type: params.get('wh_type') || '',
+            cover_url: params.get('wh_cover') || '',
+            tags: params.get('wh_tags') ? params.get('wh_tags').split(',').filter(Boolean) : []
+          });
+        } else {
+          els.name.value = params.get('name') || '';
+          if (els.author) els.author.value = params.get('author') || '';
+          els.startDate.value = params.get('start') || '';
+        }
         history.replaceState({}, '', location.pathname);
         els.recordDialog.showModal();
       }
@@ -2136,6 +2149,23 @@
     const text = `${emojiMap[r.type]||'📝'} 【${r.type}】《${r.name}》\n评分：${r.rating}/10\n${r.tags?.length?'标签：'+r.tags.join('、')+'\n':''}${r.notes?r.notes.slice(0,120):''}\n#五谷丰登`;
     await navigator.clipboard.writeText(text);
     alert('已复制到剪贴板');
+  }
+
+  // ── Pre-fill form from plan / warehouse source ──
+  function prefillFormFromSource(src) {
+    // src: plan or warehouse item with name/author/type/tags/cover_url/planned_start
+    if (src.name)   els.name.value   = src.name;
+    if (src.author) els.author.value = src.author;
+    if (src.type && TYPE_OPTIONS.includes(src.type)) els.type.value = src.type;
+    if (src.planned_start) els.startDate.value = src.planned_start;
+    if (src.tags && src.tags.length) {
+      selectedTags = new Set(src.tags);
+      renderTagChips();
+    }
+    if (src.cover_url) {
+      uploadedOriginalIntroUrl = src.cover_url;
+      els.uploadPreview.innerHTML = `<img src="${esc(src.cover_url)}" style="max-width:100%;border-radius:12px;" />`;
+    }
   }
 
   // ── Form ──

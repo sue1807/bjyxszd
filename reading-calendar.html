@@ -1191,13 +1191,7 @@
       openPlanForm(p.id);
     };
     document.getElementById('btnMarkRead').onclick = () => {
-      const params = new URLSearchParams({
-        newrec: '1',
-        name: p.name || '',
-        author: p.author || '',
-        start: p.planned_start || ''
-      });
-      window.location.href = `index.html?${params}`;
+      window.location.href = `index.html?newrec=1&from_plan=${p.id}`;
     };
     document.getElementById('btnDeletePlanDetail').onclick = async () => {
       if (!confirm('确定删除这个计划？')) return;
@@ -1569,8 +1563,8 @@
       document.getElementById('planType').value = item.type || '';
     };
     document.getElementById('btnWhToRecord').onclick = () => {
-      const params = new URLSearchParams({ newrec: '1', name: item.name, author: item.author || '' });
-      window.location.href = `index.html?${params}`;
+      const p = new URLSearchParams({ newrec: '1', wh_name: item.name, wh_author: item.author||'', wh_type: item.type||'', wh_cover: item.cover_url||'', wh_tags: (item.tags||[]).join(',') });
+      window.location.href = `index.html?${p}`;
     };
     document.getElementById('btnWhEdit').onclick = () => {
       document.getElementById('warehouseDetailDialog').close();
