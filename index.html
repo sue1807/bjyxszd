@@ -484,14 +484,21 @@
       user-select: none;
       font-family: inherit;
     }
-    .coin-done     { background: #f5c518; }
-    .coin-done     .coin-label { color: #7a5200; }
-    .coin-empty    { background: var(--line); }
+    .coin-done {
+      background: radial-gradient(circle at 35% 30%, #ffe680, #f5c218 55%, #c88a10);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18), inset 0 1px 2px rgba(255,255,255,0.5);
+    }
+    .coin-done .coin-label { color: #7a4f00; text-shadow: 0 1px 1px rgba(255,255,255,0.4); }
+    .coin-empty    { background: var(--line); box-shadow: inset 0 1px 2px rgba(0,0,0,0.06); }
     .coin-empty    .coin-label { color: var(--muted); }
     .coin-future   { background: #f0ece8; }
-    .coin-future   .coin-label { color: #ccc; }
-    .coin-progress { background: var(--line); }
-    .coin-progress .coin-label { color: #7a5200; }
+    .coin-future   .coin-label { color: #d4c8c4; }
+    .coin-progress {
+      background: var(--line);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .coin-progress .coin-label { color: #8a6200; }
+    .coin-fill { background: radial-gradient(circle at 35% 30%, #ffe680, #f5c218 55%, #c88a10); }
 
     /* ── 类型 2×2 网格 ── */
     .stat-types {
@@ -1821,11 +1828,20 @@
     const thisMonth = `${nowYear}-${String(nowMonth).padStart(2,'0')}`;
     const monthCount = allRecords.filter(r => r.review_date && r.review_date.startsWith(thisMonth)).length;
 
+    // 判断某月是否满勤（每一天都有记录）
+    const isMonthManqin = (yr, mo) => {
+      const total = new Date(yr, mo, 0).getDate();
+      for (let d = 1; d <= total; d++) {
+        const dk = `${yr}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        if (!allRecords.some(r => r.review_date && r.review_date.startsWith(dk))) return false;
+      }
+      return true;
+    };
+
     // 生成12个金币
     const coinCells = Array.from({length: 12}, (_, i) => {
       const m = i + 1;
       const mKey = `${statsYear}-${String(m).padStart(2,'0')}`;
-      const hasRec = allRecords.some(r => r.review_date && r.review_date.startsWith(mKey));
       const isCurrent = statsYear === nowYear && m === nowMonth;
       const isFuture = statsYear > nowYear || (statsYear === nowYear && m > nowMonth);
 
@@ -1840,7 +1856,8 @@
           <span class="coin-label">${m}</span>
         </div>`;
       }
-      if (hasRec) {
+      // 过去的月份：全月每天都有记录才满勤
+      if (isMonthManqin(statsYear, m)) {
         return `<div class="coin-item coin-done"><span class="coin-label">${m}</span></div>`;
       }
       return `<div class="coin-item coin-empty"><span class="coin-label">${m}</span></div>`;
