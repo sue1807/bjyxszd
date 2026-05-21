@@ -378,12 +378,15 @@
 
     .panel-head { display: none; }
 
-    /* Stats */
-    #statsPanel {
+    /* 两个面板写死正方形 */
+    .dashboard-row > .panel {
+      aspect-ratio: 1 / 1;
       overflow: hidden;
     }
+
+    /* Stats */
     .stats-body {
-      padding: 0 10px 8px;
+      padding: 0 6px 6px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -394,7 +397,7 @@
     .stat-kpi-row {
       display: flex;
       gap: 0;
-      padding: 10px 8px 10px;
+      padding: 10px 4px 10px;
       border-bottom: 1px solid var(--line);
       margin-bottom: 0;
       flex-shrink: 0;
@@ -427,7 +430,7 @@
 
     /* ── 月度金币区 ── */
     .coin-section {
-      padding: 4px 8px 5px;
+      padding: 4px 4px 5px;
       border-bottom: 1px solid var(--line);
       flex-shrink: 0;
     }
@@ -1977,14 +1980,6 @@
     html += `</div>`;
     els.calendarWrap.innerHTML = html;
     els.calHint.textContent = selectedDateFilter ? `📅 ${selectedDateFilter}` : '有记录的日期高亮显示';
-    // 同步 stats 面板高度与日历面板一致
-    requestAnimationFrame(() => {
-      const calPanel = document.getElementById('calPanel');
-      const statsPanel = document.getElementById('statsPanel');
-      if (calPanel && statsPanel) {
-        statsPanel.style.height = calPanel.offsetHeight + 'px';
-      }
-    });
   }
 
   // ── Records ──
