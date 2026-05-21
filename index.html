@@ -585,23 +585,22 @@
     }
 
     .cal-nav-btn {
-      width: 14px;
-      height: 14px;
-      border-radius: 3px;
       flex-shrink: 0;
-      background: #f5eeeb;
+      background: none;
       border: none;
       cursor: pointer;
       color: var(--accent-deep);
-      font-size: 8px;
+      font-size: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0;
+      padding: 0 2px;
       font-weight: 700;
+      line-height: 1;
+      opacity: 0.75;
     }
 
-    .cal-nav-btn:hover { background: var(--accent-light); }
+    .cal-nav-btn:hover { opacity: 1; }
 
     .cal-month-label {
       font-size: 9px;
@@ -1463,12 +1462,12 @@
 
         <div class="cal-body">
           <div class="cal-nav">
-            <button class="cal-nav-btn" id="calPrev">‹</button>
+            <button class="cal-nav-btn" id="calPrev">❮</button>
             <span class="cal-month-label" id="calMonthLabel" style="display:flex;align-items:center;gap:0;flex:1;min-width:0;justify-content:center;">
               <select id="calYearSelect" style="border:none;background:transparent;font:inherit;font-size:11px;font-weight:600;color:var(--accent-deep);-webkit-text-fill-color:var(--accent-deep);cursor:pointer;outline:none;width:44px;padding:0;text-align:left;"></select><span style="font-size:11px;font-weight:600;color:var(--accent-deep);margin-left:4px;margin-right:8px;">年</span>
               <select id="calMonthSelect" style="border:none;background:transparent;font:inherit;font-size:11px;font-weight:600;color:var(--accent-deep);-webkit-text-fill-color:var(--accent-deep);cursor:pointer;outline:none;width:28px;padding:0;text-align:left;"></select><span style="font-size:11px;font-weight:600;color:var(--accent-deep);margin-left:4px;">月</span>
             </span>
-            <button class="cal-nav-btn" id="calNext">›</button>
+            <button class="cal-nav-btn" id="calNext">❯</button>
           </div>
           <div id="calendarWrap"></div>
           <div class="cal-hint" id="calHint">有记录的日期高亮显示</div>
