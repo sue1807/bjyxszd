@@ -2299,14 +2299,14 @@
         ${r.review_date ? `<span class="meta-tag">📅 ${r.start_date && r.start_date !== r.review_date ? r.start_date + ' → ' + r.review_date : r.review_date}${r.start_date && r.review_date && r.start_date !== r.review_date ? ' · ' + (Math.round((new Date(r.review_date) - new Date(r.start_date)) / 86400000) + 1) + '天' : ''}</span>` : ''}
       </div>
       ${tagsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">${tagsHtml}</div>` : ''}
+      ${r.quick_review ? `
+        <div style="margin-bottom:14px;">
+          <div style="font-size:13px;color:var(--accent);font-style:italic;padding:8px 12px;background:var(--soft);border-radius:10px;border-left:3px solid var(--accent-light);">💬 ${esc(r.quick_review)}</div>
+        </div>` : ''}
       ${r.story_summary ? `
         <div style="margin-bottom:14px;">
           <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">故事梗概</div>
           <div style="font-size:14px;line-height:1.8;color:var(--text);background:var(--soft);padding:12px;border-radius:12px;">${esc(r.story_summary)}</div>
-        </div>` : ''}
-      ${r.quick_review ? `
-        <div style="margin-bottom:14px;">
-          <div style="font-size:13px;color:var(--accent);font-style:italic;padding:8px 12px;background:var(--soft);border-radius:10px;border-left:3px solid var(--accent-light);">💬 ${esc(r.quick_review)}</div>
         </div>` : ''}
       ${r.notes ? `
         <div style="margin-bottom:14px;">
