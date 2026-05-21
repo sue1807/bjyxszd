@@ -1771,14 +1771,8 @@
     const lastDate = new Date(calYear, calMonth, 0).getDate();
     const startWd = (firstDay.getDay() + 6) % 7;
 
-    const CAL_COLORS = [
-      '#f2b3b3','#f2c9a0','#f2e8a0','#c8e0a8',
-      '#a0d4d4','#a8c0e8','#c8b0e0','#e8b0d0'
-    ];
-    const colorForRec = r => {
-      const sum = String(r.id).split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-      return CAL_COLORS[sum % CAL_COLORS.length];
-    };
+    const TYPE_CAL_COLOR = { 'BL小说':'#f2b3b3', '文学小说':'#c8e0a8', '非虚构书籍':'#f2e8a0', '广播剧':'#a8c0e8' };
+    const colorForRec = r => TYPE_CAL_COLOR[r.type] || '#e8d8d0';
 
     const monthStart = `${monthKey}-01`;
     const monthEnd = `${monthKey}-${String(lastDate).padStart(2,'0')}`;
