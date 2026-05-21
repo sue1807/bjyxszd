@@ -1859,15 +1859,20 @@
     const thisMonth = `${nowYear}-${String(nowMonth).padStart(2,'0')}`;
     const monthCount = allRecords.filter(r => r.review_date && r.review_date.startsWith(thisMonth)).length;
 
-    // 判断某月是否满勤（全月每一天都有记录）
+    // 判断某月是否满勤：全月每一天都被至少一条记录的阅读区间覆盖
+    // 与日历高亮逻辑一致：start_date ～ review_date 范围内的每天都算"有记录"
     const isMonthManqin = (yr, mo) => {
       const total = new Date(yr, mo, 0).getDate();
       const mKey = `${yr}-${String(mo).padStart(2,'0')}`;
-      // 先快速检查该月是否有记录，没有直接返回 false
-      if (!allRecords.some(r => r.review_date && r.review_date.startsWith(mKey))) return false;
       for (let d = 1; d <= total; d++) {
         const dk = `${mKey}-${String(d).padStart(2,'0')}`;
-        if (!allRecords.some(r => r.review_date && r.review_date.startsWith(dk))) return false;
+        const covered = allRecords.some(r => {
+          const s = r.start_date || r.review_date;
+          const e = r.review_date || r.start_date;
+          if (!e) return false;
+          return s <= dk && dk <= e;
+        });
+        if (!covered) return false;
       }
       return true;
     };
