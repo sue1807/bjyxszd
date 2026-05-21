@@ -40,7 +40,7 @@
 
     .search-wrap { position: relative; margin-bottom: 12px; }
     .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
-    #searchInput { width: 100%; padding: 11px 14px 11px 40px; font-size: 12px; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); font: inherit; color: var(--text); outline: none; }
+    #searchInput { width: 100%; padding: 11px 14px 11px 40px; font-size: 12px; background: var(--bg); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); font: inherit; color: var(--text); outline: none; }
     #searchInput:focus { border-color: var(--accent); }
     input::placeholder { font-size: 13px; color: var(--muted); }
 
@@ -48,10 +48,10 @@
 
     /* filters */
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .filter-chip { padding: 5px 12px; border-radius: 20px; font-size: 11px; background: #fff; border: 1.5px solid var(--line); color: var(--muted); cursor: pointer; transition: .15s; }
+    .filter-chip { padding: 5px 12px; border-radius: 20px; font-size: 11px; background: var(--bg); border: 1.5px solid var(--line); color: var(--muted); cursor: pointer; transition: .15s; }
     .filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .list-panel { background: #fff; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .list-panel { background: var(--bg); border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
     .list-head {
       padding: 10px 16px; display: flex; align-items: center;
       background: linear-gradient(135deg, #fdf0ec, #f8e8e4);
@@ -83,7 +83,7 @@
     .empty-state-icon { font-size: 40px; margin-bottom: 10px; }
 
     .pagination { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-top: 1px solid #f5eeeb; }
-    .page-btn { min-width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 8px; }
+    .page-btn { min-width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 8px; }
     .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .page-btn:disabled { opacity: 0.4; cursor: default; }
 
