@@ -9,7 +9,7 @@
   <style>
     :root {
       --bg: #f7f3ee;
-      --card: #ffffff;
+      --card: #f7f3ee;
       --text: #3d2f2d;
       --muted: #a08880;
       --line: #ead8d0;
@@ -160,7 +160,8 @@
       font-size: 11px;
       font-weight: 500;
       color: var(--accent-deep);
-      white-space: nowrap;
+      white-space: normal;
+      word-break: break-all;
       flex-shrink: 0;
     }
 
@@ -168,7 +169,8 @@
       font-size: 8px;
       font-weight: 300;
       color: var(--muted);
-      white-space: nowrap;
+      white-space: normal;
+      word-break: break-all;
       flex-shrink: 0;
     }
 
@@ -345,9 +347,11 @@
     .bar-name {
       width: 100%;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       text-align: left;
+      word-break: break-all;
     }
 
     /* ── Lightbox ── */
