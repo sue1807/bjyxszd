@@ -411,6 +411,27 @@
       line-height: 1;
     }
 
+    .manqin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin: 6px 0 4px;
+    }
+    .manqin-yes {
+      background: #fff8e1;
+      color: #b8860b;
+      border: 1px solid #f0d060;
+    }
+    .manqin-no {
+      background: #f5f5f5;
+      color: #bbb;
+      border: 1px solid #e0e0e0;
+    }
+
     .stat-types { display: flex; flex-direction: column; gap: 3px; }
 
     .stat-row {
@@ -1718,6 +1739,10 @@
     const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
     const monthCount = allRecords.filter(r => r.review_date && r.review_date.startsWith(thisMonth)).length;
 
+    const manqinBadge = monthCount >= 1
+      ? `<div class="manqin-badge manqin-yes">🪙 本月满勤</div>`
+      : `<div class="manqin-badge manqin-no">🪙 本月未满勤</div>`;
+
     els.statsOverview.innerHTML = `
       <div class="stat-kpi-row">
         <div class="stat-kpi" data-monthfilter="${thisMonth}" style="cursor:pointer;">
@@ -1729,6 +1754,7 @@
           <span class="stat-kpi-num">${wordLabel}</span>
         </div>
       </div>
+      ${manqinBadge}
       <div class="stat-types">
         ${entries.map(([type, count]) => `
           <div class="stat-row" data-typefilter="${esc(type)}">
