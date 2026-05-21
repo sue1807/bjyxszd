@@ -180,7 +180,8 @@
       background: #fff;
     }
 
-    textarea { min-height: 120px; resize: vertical; }
+    textarea { min-height: 120px; resize: vertical; width: 100%; }
+    #summary { min-height: 160px; }
 
     button {
       border: none;
@@ -244,7 +245,7 @@
     }
 
     .header-inner {
-      max-width: 860px;
+      max-width: 680px;
       margin: 0 auto;
       padding: 10px 16px;
       display: flex;
@@ -319,7 +320,7 @@
 
     /* ─── LAYOUT ───────────────────────────── */
     .container {
-      max-width: 860px;
+      max-width: 680px;
       margin: 0 auto;
       padding: 14px 16px 80px;
     }
@@ -1069,10 +1070,10 @@
 
     /* ─── STAR RATING ──────────────────────── */
     .star-rating-wrap {
-      display: flex;
+      display: inline-flex;
       flex-direction: column;
       gap: 8px;
-      padding: 12px;
+      padding: 10px 14px;
       background: #fdf8f7;
       border: 1.5px solid var(--line);
       border-radius: 12px;
@@ -1530,7 +1531,7 @@
   const TYPE_ICONS = { 'BL小说': '🌙', '文学小说': '📖', '非虚构书籍': '📝', '广播剧': '🎧' };
 
   const TAG_LIBRARY = {
-    'BL小说': ['修真','种田','无限流','校园','重生','穿书','快穿','星际','ABO','哨向','娱乐圈','破镜重圆','玄幻','灵异','年下','双强','年上','末世'],
+    'BL小说': ['种田','ABO','系统','穿书','重生','快穿','无限流','小甜饼','虐文','末世','星际','古代架空','校园','都市','娱乐圈','军旅','悬疑推理','刑侦','灵异神怪'],
     '文学小说': ['悬疑','推理','严肃文学','女性文学','成长','家庭','历史','社会派'],
     '非虚构书籍': ['投资','传记','历史','社会学','心理学','商业','纪实','访谈'],
     '广播剧': ['猫耳','漫播','现代','古风','校园','悬疑','刑侦','ABO']
@@ -2068,6 +2069,17 @@
       }
       if (error) { setSaveState('失败：' + error.message); alert(error.message); return; }
       setSaveState('✓ 保存成功');
+      // 新增记录时，自动删除同书名的阅读计划（唯一留存）
+      if (!editingRecordId) {
+        const matchedPlan = allPlansCache.find(p =>
+          p.name.trim() === payload.name.trim()
+        );
+        if (matchedPlan) {
+          await supabase.from('reading_plans').delete()
+            .eq('id', matchedPlan.id).eq('user_id', currentUser.id);
+          allPlansCache = allPlansCache.filter(p => p.id !== matchedPlan.id);
+        }
+      }
       els.recordDialog.close();
       resetForm();
       localStorage.removeItem(getDraftKey());
