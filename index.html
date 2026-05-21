@@ -411,26 +411,74 @@
       line-height: 1;
     }
 
-    .manqin-badge {
-      display: inline-flex;
+    /* ── 月度金币区 ── */
+    .coin-section {
+      padding: 8px 12px 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 6px;
+    }
+    .coin-nav {
+      display: flex;
       align-items: center;
-      gap: 4px;
-      font-size: 11px;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .coin-nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+      border-radius: 4px;
+      transition: color .15s;
+    }
+    .coin-nav-btn:hover { color: var(--accent); }
+    .coin-year-label {
+      font-size: 12px;
       font-weight: 500;
-      padding: 3px 10px;
-      border-radius: 20px;
-      margin: 6px 0 4px;
+      color: var(--text);
+      min-width: 36px;
+      text-align: center;
     }
-    .manqin-yes {
-      background: #fff8e1;
-      color: #b8860b;
-      border: 1px solid #f0d060;
+    .coin-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
     }
-    .manqin-no {
-      background: #f5f5f5;
-      color: #bbb;
-      border: 1px solid #e0e0e0;
+    .coin-item {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+    .coin-fill {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: #f5c518;
+      z-index: 0;
+    }
+    .coin-label {
+      position: relative;
+      z-index: 1;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      user-select: none;
+    }
+    .coin-done   { background: #f5c518; }
+    .coin-done   .coin-label { color: #7a5200; }
+    .coin-empty  { background: #e8e8e8; }
+    .coin-empty  .coin-label { color: #bbb; }
+    .coin-future { background: #f2f2f2; }
+    .coin-future .coin-label { color: #d0d0d0; }
+    .coin-progress { background: #e8e8e8; }
+    .coin-progress .coin-label { color: #7a5200; }
 
     .stat-types { display: flex; flex-direction: column; gap: 3px; }
 
@@ -1608,6 +1656,7 @@
   let currentPage = 1;
   const PAGE_SIZE = 10;
   let calYear, calMonth;
+  let statsYear = new Date().getFullYear();
 
   function initCalMonth() {
     const now = new Date();
@@ -1736,12 +1785,36 @@
     const wordLabel = wordNum + ' 字';
 
     const now = new Date();
-    const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const nowYear = now.getFullYear();
+    const nowMonth = now.getMonth() + 1;
+    const nowDay = now.getDate();
+    const thisMonth = `${nowYear}-${String(nowMonth).padStart(2,'0')}`;
     const monthCount = allRecords.filter(r => r.review_date && r.review_date.startsWith(thisMonth)).length;
 
-    const manqinBadge = monthCount >= 1
-      ? `<div class="manqin-badge manqin-yes">🪙 本月满勤</div>`
-      : `<div class="manqin-badge manqin-no">🪙 本月未满勤</div>`;
+    // 生成12个金币
+    const coinCells = Array.from({length: 12}, (_, i) => {
+      const m = i + 1;
+      const mKey = `${statsYear}-${String(m).padStart(2,'0')}`;
+      const hasRec = allRecords.some(r => r.review_date && r.review_date.startsWith(mKey));
+      const isCurrent = statsYear === nowYear && m === nowMonth;
+      const isFuture = statsYear > nowYear || (statsYear === nowYear && m > nowMonth);
+
+      if (isFuture) {
+        return `<div class="coin-item coin-future"><span class="coin-label">${m}</span></div>`;
+      }
+      if (isCurrent) {
+        const daysInMonth = new Date(statsYear, m, 0).getDate();
+        const pct = Math.round((nowDay / daysInMonth) * 100);
+        return `<div class="coin-item coin-progress">
+          <div class="coin-fill" style="height:${pct}%"></div>
+          <span class="coin-label">${m}</span>
+        </div>`;
+      }
+      if (hasRec) {
+        return `<div class="coin-item coin-done"><span class="coin-label">${m}</span></div>`;
+      }
+      return `<div class="coin-item coin-empty"><span class="coin-label">${m}</span></div>`;
+    }).join('');
 
     els.statsOverview.innerHTML = `
       <div class="stat-kpi-row">
@@ -1754,7 +1827,14 @@
           <span class="stat-kpi-num">${wordLabel}</span>
         </div>
       </div>
-      ${manqinBadge}
+      <div class="coin-section">
+        <div class="coin-nav">
+          <button class="coin-nav-btn" id="coinPrev">‹</button>
+          <span class="coin-year-label">${statsYear}</span>
+          <button class="coin-nav-btn" id="coinNext">›</button>
+        </div>
+        <div class="coin-grid">${coinCells}</div>
+      </div>
       <div class="stat-types">
         ${entries.map(([type, count]) => `
           <div class="stat-row" data-typefilter="${esc(type)}">
@@ -1764,6 +1844,10 @@
         `).join('')}
       </div>
     `;
+
+    // 绑定年份切换
+    document.getElementById('coinPrev').onclick = () => { statsYear--; renderStats(); };
+    document.getElementById('coinNext').onclick = () => { statsYear++; renderStats(); };
   }
 
   // ── Calendar ──
