@@ -1537,6 +1537,7 @@
 
   const TYPE_OPTIONS = ['BL小说', '文学小说', '非虚构书籍', '广播剧'];
   const TYPE_ICONS = { 'BL小说': '❤️', '文学小说': '💚', '非虚构书籍': '💛', '广播剧': '🎧' };
+  const typeIconHtml = t => `<span style="font-size:10px;line-height:1;">${TYPE_ICONS[t]||'📌'}</span>`;
 
   const TAG_LIBRARY = {
     'BL小说': ['种田','ABO','系统','穿书','重生','快穿','无限流','小甜饼','虐文','末世','星际','古代架空','校园','都市','娱乐圈','军旅','悬疑推理','刑侦','灵异神怪'],
@@ -1725,7 +1726,7 @@
       <div class="stat-types">
         ${entries.map(([type, count]) => `
           <div class="stat-row" data-typefilter="${esc(type)}">
-            <span class="stat-row-name">${TYPE_ICONS[type] || '📌'} ${esc(type)}</span>
+            <span class="stat-row-name">${typeIconHtml(type)} ${esc(type)}</span>
             <span class="stat-row-count">${count}</span>
           </div>
         `).join('')}
@@ -1852,7 +1853,7 @@
     }
 
     els.recordsList.innerHTML = `<div class="record-list">${paged.map(r => {
-      const icon = TYPE_ICONS[r.type] || '📌';
+      const icon = typeIconHtml(r.type);
       const tagsHtml = (r.tags||[]).map(t => `<span class="meta-tag">${esc(t)}</span>`).join('');
       const authorChars = [r.author, r.main_characters].filter(Boolean).map(s => esc(s)).join(' · ');
       const dateStr = r.review_date || '';
@@ -2325,7 +2326,7 @@
   function openView(id) {
     const r = allRecords.find(x => String(x.id) === String(id));
     if (!r) return;
-    const icon = TYPE_ICONS[r.type] || '📌';
+    const icon = typeIconHtml(r.type);
     const tagsHtml = (r.tags||[]).map(t => `<span class="meta-tag" style="font-size:13px;padding:4px 10px;">${esc(t)}</span>`).join('');
     document.getElementById('viewTitle').textContent = r.name;
     document.getElementById('viewBody').innerHTML = `
