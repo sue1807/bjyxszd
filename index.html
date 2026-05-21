@@ -2576,9 +2576,10 @@
     supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let initialResolved = false;
-    supabase.auth.onAuthStateChange(async (_event, session) => {
+    supabase.auth.onAuthStateChange(async (event, session) => {
       currentUser = session?.user ?? null;
       if (!initialResolved) {
+        // 首次加载：有 session 就进主页，没有就显示登录页
         initialResolved = true;
         if (currentUser) {
           onLogin();
@@ -2588,7 +2589,13 @@
           if (rem) els.email.value = rem;
         }
       } else {
-        if (currentUser) onLogin(); else showScreen('auth');
+        // 后续事件：只在明确登出时跳回登录页
+        // TOKEN_REFRESHED / USER_UPDATED 等中间状态不做处理，避免误跳出
+        if (event === 'SIGNED_OUT') {
+          showScreen('auth');
+        } else if (event === 'SIGNED_IN' && currentUser) {
+          onLogin();
+        }
       }
     });
   }
