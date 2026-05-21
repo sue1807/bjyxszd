@@ -1919,7 +1919,7 @@
         <button class="btn-primary"   style="flex:1;" id="whQuickToRec">✦ 已读 → 去记录</button>
       </div>`;
     document.getElementById('whQuickToPlan').onclick = () => {
-      const p = new URLSearchParams({ newplan: '1', name: item.name, author: item.author||'', type: item.type||'' });
+      const p = new URLSearchParams({ newplan: '1', wh_id: item.id });
       window.location.href = `reading-calendar.html?${p}`;
     };
     document.getElementById('whQuickToRec').onclick = () => {

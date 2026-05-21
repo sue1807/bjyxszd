@@ -936,6 +936,7 @@
   let allRecords = [], allPlans = [];
   let calYear, calMonth;
   let inWarehouse = false;
+  let pendingWhDeleteId = null;   // 从仓库→计划时暂存仓库ID，计划保存成功后删除
   let editingPlanId = null;
   let selectedPlanTags = new Set();
 
@@ -990,10 +991,34 @@
       await fetchWarehouse();
       openWhDetail(openWhId);
     } else if (newPlan) {
-      openPlanForm(null);
-      if (params.get('name'))   document.getElementById('planName').value   = params.get('name');
-      if (params.get('author')) document.getElementById('planAuthor').value = params.get('author');
-      if (params.get('type'))   document.getElementById('planType').value   = params.get('type');
+      const whId = params.get('wh_id');
+      if (whId) {
+        // 从仓库跳来：先获取完整数据再预填表单
+        const { data: whItem } = await supabase.from('novel_warehouse').select('*').eq('id', whId).single();
+        if (whItem) {
+          pendingWhDeleteId = whItem.id;
+          openPlanForm(null);
+          document.getElementById('planName').value   = whItem.name;
+          document.getElementById('planAuthor').value = whItem.author || '';
+          document.getElementById('planType').value   = whItem.type  || 'BL小说';
+          if (whItem.tags && whItem.tags.length) {
+            selectedPlanTags = new Set(whItem.tags);
+            renderPlanTags();
+          }
+          if (whItem.cover_url) {
+            uploadedPlanCoverUrl = whItem.cover_url;
+            document.getElementById('planUploadPreview').innerHTML =
+              `<img src="${esc(whItem.cover_url)}" style="max-width:100%;max-height:120px;object-fit:cover;border-radius:8px;" />`;
+          }
+        } else {
+          openPlanForm(null);
+        }
+      } else {
+        openPlanForm(null);
+        if (params.get('name'))   document.getElementById('planName').value   = params.get('name');
+        if (params.get('author')) document.getElementById('planAuthor').value = params.get('author');
+        if (params.get('type'))   document.getElementById('planType').value   = params.get('type');
+      }
     }
     if (openPlanId || openWhId || newPlan) history.replaceState(null, '', location.pathname);
   }
@@ -1035,13 +1060,15 @@
 
     try {
       const whRes = await withTimeout(
-        supabase.from('novel_warehouse').select('id,name').eq('user_id', currentUser.id),
+        supabase.from('novel_warehouse').select('id,name,author,type,cover_url,tags').eq('user_id', currentUser.id),
         6000
       );
       warehouseItems = (whRes.data || []).sort((a, b) =>
         a.name.localeCompare(b.name, 'zh-CN', { sensitivity: 'base' })
       );
-    } catch { /* 仓库加载失败不影响主流程 */ }
+    } catch { /* 仓库加载失败不影响主流程 */
+      warehouseItems = [];
+    }
   }
 
   // ── Render ──
@@ -1194,10 +1221,13 @@
       window.location.href = `index.html?newrec=1&from_plan=${p.id}`;
     };
     document.getElementById('btnDeletePlanDetail').onclick = async () => {
-      if (!confirm('确定删除这个计划？')) return;
+      if (!confirm('确定删除这个计划？删除后将自动退回仓库。')) return;
+      // 先把计划数据写回仓库
+      await restorePlanToWarehouse(p);
       await supabase.from('reading_plans').delete().eq('id', p.id).eq('user_id', currentUser.id);
       document.getElementById('planDetailDialog').close();
       await fetchData(); renderCalendar();
+      if (inWarehouse) renderWarehouse();  // 若当前在仓库视图，刷新列表
     };
     document.getElementById('planDetailDialog').showModal();
   }
@@ -1297,6 +1327,32 @@
     document.getElementById('planTagChips').innerHTML = [...preset, ...custom].join('');
   }
 
+  // 把计划数据退回到仓库（按书名去重，若仓库已存在同名则不重复插入）
+  async function restorePlanToWarehouse(plan) {
+    const existing = warehouseItems.find(w =>
+      w.name.trim().toLowerCase() === (plan.name || '').trim().toLowerCase()
+    );
+    if (existing) return;   // 仓库已有同名，无需重复
+    const whPayload = {
+      user_id: currentUser.id,
+      name: plan.name,
+      author: plan.author || null,
+      type: plan.type || null,
+      cover_url: plan.cover_url || null,
+      tags: plan.tags || [],
+    };
+    try {
+      const { data, error } = await supabase
+        .from('novel_warehouse').insert(whPayload)
+        .select('id,name,author,type,cover_url,tags').single();
+      if (!error && data) {
+        warehouseItems = [...warehouseItems, data].sort((a, b) =>
+          a.name.localeCompare(b.name, 'zh-CN', { sensitivity: 'base' })
+        );
+      }
+    } catch { /* 退回仓库失败不阻止删除流程 */ }
+  }
+
   async function savePlan() {
     const name = document.getElementById('planName').value.trim();
     const author = document.getElementById('planAuthor').value.trim();
@@ -1335,8 +1391,17 @@
 
     if (err) { alert('保存失败：' + err.message); return; }
 
+    // 从仓库升级到计划：删除仓库原条目
+    if (pendingWhDeleteId) {
+      await supabase.from('novel_warehouse').delete()
+        .eq('id', pendingWhDeleteId).eq('user_id', currentUser.id);
+      warehouseItems = warehouseItems.filter(w => String(w.id) !== String(pendingWhDeleteId));
+      pendingWhDeleteId = null;
+    }
+
     document.getElementById('planDialog').close();
     await fetchData(); renderCalendar();
+    if (inWarehouse) renderWarehouse();  // 若当前在仓库视图，同步刷新列表
   }
 
   // ── Events ──
@@ -1427,10 +1492,13 @@
     document.getElementById('btnClosePlanDetail').addEventListener('click', () => document.getElementById('planDetailDialog').close());
     document.getElementById('btnSavePlan').addEventListener('click', savePlan);
     document.getElementById('btnDeletePlan').addEventListener('click', async () => {
-      if (!editingPlanId || !confirm('确定删除？')) return;
+      if (!editingPlanId || !confirm('确定删除？删除后将自动退回仓库。')) return;
+      const planToDelete = allPlans.find(x => String(x.id) === String(editingPlanId));
+      if (planToDelete) await restorePlanToWarehouse(planToDelete);
       await supabase.from('reading_plans').delete().eq('id', editingPlanId).eq('user_id', currentUser.id);
       document.getElementById('planDialog').close();
       await fetchData(); renderCalendar();
+      if (inWarehouse) renderWarehouse();  // 若当前在仓库视图，刷新列表
     });
 
     document.getElementById('planTagChips').addEventListener('click', e => {
@@ -1557,10 +1625,21 @@
 
     document.getElementById('btnWhToPlan').onclick = () => {
       document.getElementById('warehouseDetailDialog').close();
+      pendingWhDeleteId = item.id;   // 计划保存成功后自动从仓库删除
       openPlanForm(null);
-      document.getElementById('planName').value = item.name;
+      // 回填全部字段
+      document.getElementById('planName').value   = item.name;
       document.getElementById('planAuthor').value = item.author || '';
-      document.getElementById('planType').value = item.type || '';
+      document.getElementById('planType').value   = item.type  || 'BL小说';
+      if (item.tags && item.tags.length) {
+        selectedPlanTags = new Set(item.tags);
+        renderPlanTags();
+      }
+      if (item.cover_url) {
+        uploadedPlanCoverUrl = item.cover_url;
+        document.getElementById('planUploadPreview').innerHTML =
+          `<img src="${esc(item.cover_url)}" style="max-width:100%;max-height:120px;object-fit:cover;border-radius:8px;" />`;
+      }
     };
     document.getElementById('btnWhToRecord').onclick = () => {
       const p = new URLSearchParams({ newrec: '1', wh_name: item.name, wh_author: item.author||'', wh_type: item.type||'', wh_cover: item.cover_url||'', wh_tags: (item.tags||[]).join(',') });
@@ -1625,7 +1704,10 @@
 
   document.getElementById('btnCloseWhDetail').addEventListener('click', () => document.getElementById('warehouseDetailDialog').close());
   document.getElementById('btnCloseWhForm').addEventListener('click', () => document.getElementById('warehouseFormDialog').close());
-  document.getElementById('planDialog').addEventListener('close', () => renderDupHint('planDupHint', []));
+  document.getElementById('planDialog').addEventListener('close', () => {
+    renderDupHint('planDupHint', []);
+    pendingWhDeleteId = null;  // 关闭时清空（savePlan 成功已提前清，这里兜底处理用户取消的情况）
+  });
   document.getElementById('warehouseFormDialog').addEventListener('close', () => renderDupHint('whDupHint', []));
 
   const addWhTag = () => {
