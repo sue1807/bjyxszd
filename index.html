@@ -574,20 +574,20 @@
     }
 
     /* Calendar */
-    .cal-body { padding: 3px 3px 4px; }
+    .cal-body { padding: 2px 2px 2px; }
 
     .cal-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1px;
+      margin-bottom: 0;
       gap: 2px;
     }
 
     .cal-nav-btn {
-      width: 16px;
-      height: 16px;
-      border-radius: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
       flex-shrink: 0;
       background: #f5eeeb;
       border: none;
@@ -612,14 +612,16 @@
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 1px;
+      column-gap: 1px;
+      row-gap: 0px;
     }
 
     .cal-wd {
       text-align: center;
       font-size: 7px;
       color: var(--muted);
-      padding: 0 0 1px;
+      padding: 0;
+      line-height: 1.4;
     }
 
     .cal-day {
