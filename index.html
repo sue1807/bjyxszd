@@ -484,21 +484,15 @@
       user-select: none;
       font-family: inherit;
     }
-    .coin-done {
-      background: radial-gradient(circle at 35% 30%, #ffe680, #f5c218 55%, #c88a10);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.18), inset 0 1px 2px rgba(255,255,255,0.5);
-    }
-    .coin-done .coin-label { color: #7a4f00; text-shadow: 0 1px 1px rgba(255,255,255,0.4); }
-    .coin-empty    { background: var(--line); box-shadow: inset 0 1px 2px rgba(0,0,0,0.06); }
-    .coin-empty    .coin-label { color: var(--muted); }
-    .coin-future   { background: #f0ece8; }
-    .coin-future   .coin-label { color: #d4c8c4; }
-    .coin-progress {
-      background: var(--line);
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
-    }
-    .coin-progress .coin-label { color: #8a6200; }
-    .coin-fill { background: radial-gradient(circle at 35% 30%, #ffe680, #f5c218 55%, #c88a10); }
+    .coin-done   { background: transparent; }
+    .coin-done   .coin-label { font-size: 13px; }
+    .coin-empty  { background: var(--line); }
+    .coin-empty  .coin-label { color: var(--muted); }
+    .coin-future { background: #f0ece8; }
+    .coin-future .coin-label { color: #d4c8c4; }
+    .coin-progress { background: var(--line); }
+    .coin-progress .coin-label { color: var(--accent-deep); }
+    .coin-fill { background: var(--accent-light); }
 
     .stat-types {
       display: flex;
@@ -1847,7 +1841,7 @@
       }
       // 过去的月份：全月每天都有记录才满勤
       if (isMonthManqin(statsYear, m)) {
-        return `<div class="coin-item coin-done"><span class="coin-label">${m}</span></div>`;
+        return `<div class="coin-item coin-done"><span class="coin-label">🌸</span></div>`;
       }
       return `<div class="coin-item coin-empty"><span class="coin-label">${m}</span></div>`;
     }).join('');
