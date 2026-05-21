@@ -2071,15 +2071,12 @@
       if (error) { setSaveState('失败：' + error.message); alert(error.message); return; }
       setSaveState('✓ 保存成功');
       // 新增记录时，自动删除同书名的阅读计划（唯一留存）
-      if (!editingRecordId) {
-        const matchedPlan = allPlansCache.find(p =>
-          p.name.trim() === payload.name.trim()
-        );
-        if (matchedPlan) {
-          await supabase.from('reading_plans').delete()
-            .eq('id', matchedPlan.id).eq('user_id', currentUser.id);
-          allPlansCache = allPlansCache.filter(p => p.id !== matchedPlan.id);
-        }
+      if (!editingRecordId && payload.name) {
+        await supabase.from('reading_plans')
+          .delete()
+          .eq('user_id', currentUser.id)
+          .eq('name', payload.name.trim());
+        allPlansCache = allPlansCache.filter(p => p.name.trim() !== payload.name.trim());
       }
       els.recordDialog.close();
       resetForm();
