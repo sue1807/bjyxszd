@@ -1022,6 +1022,17 @@
       allPlans = planRes.data || [];
     } catch { allPlans = []; }
 
+    // 自动清理：已有同名记录的计划直接删除
+    const recNames = new Set(allRecords.map(r => r.name.trim()));
+    const stalePlans = allPlans.filter(p => recNames.has(p.name.trim()));
+    if (stalePlans.length) {
+      await supabase.from('reading_plans')
+        .delete()
+        .eq('user_id', currentUser.id)
+        .in('id', stalePlans.map(p => p.id));
+      allPlans = allPlans.filter(p => !recNames.has(p.name.trim()));
+    }
+
     try {
       const whRes = await withTimeout(
         supabase.from('novel_warehouse').select('id,name').eq('user_id', currentUser.id),
