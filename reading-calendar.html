@@ -292,7 +292,6 @@
     .cal-cell.empty { background: var(--bg); }
 
     .cal-cell.is-today { background: #fff2ef; }
-    /* 有记录时 inline style 优先级高于 is-today，类型色自然生效，今日标识靠 cell-date-bubble 圆圈 */
 
     .cell-date {
       font-size: 11px;
@@ -910,8 +909,7 @@
   // ── Constants ──
   const PLAN_TAGS = ['种田','ABO','系统','穿书','重生','快穿','无限流','小甜饼','虐文','末世','星际','古代架空','校园','都市','娱乐圈','军旅','悬疑推理','刑侦','灵异神怪'];
 
-  const TYPE_ICONS   = { 'BL小说':'❤️','文学小说':'💚','非虚构书籍':'💛','广播剧':'💙' };
-  const TYPE_CELL_BG = { 'BL小说':'#fde8e8','文学小说':'#e9f5e9','非虚构书籍':'#fdf6de','广播剧':'#e8eef8' };
+  const TYPE_ICONS = { 'BL小说':'🌙','文学小说':'📖','非虚构书籍':'📝','广播剧':'🎧' };
 
   function esc(v) {
     return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1157,20 +1155,14 @@
           const thumb = item.data.cover_url ? `<img class="bar-thumb" src="${esc(item.data.cover_url)}" />` : '';
           return `<div class="book-bar plan-bar" data-planid="${item.data.id}" title="${name}"><span class="bar-name">▸ ${name}</span>${thumb}</div>`;
         }
-        const heart = TYPE_ICONS[item.data.type] || '♥';
         const thumb = item.data.cover_url ? `<img class="bar-thumb" src="${esc(item.data.cover_url)}" />` : '';
-        return `<div class="book-bar rec-bar" data-recid="${item.data.id}" title="${name}"><span class="bar-name"><span style="font-size:9px;line-height:1;">${heart}</span> ${name}</span>${thumb}</div>`;
+        return `<div class="book-bar rec-bar" data-recid="${item.data.id}" title="${name}"><span class="bar-name">✦ ${name}</span>${thumb}</div>`;
       }).join('');
 
       const moreHtml = unique.length > 4
         ? `<div class="more-hint">+${unique.length - 4} 项</div>` : '';
 
-      // 有阅读记录的格子按类型上色；计划不上色
-      const recItems = unique.filter(x => x.kind === 'record');
-      const cellBg = recItems.length ? (TYPE_CELL_BG[recItems[0].data.type] || '') : '';
-      const cellStyle = cellBg ? ` style="background:${cellBg};"` : '';
-
-      html += `<div class="cal-cell${isToday ? ' is-today' : ''}"${cellStyle}>
+      html += `<div class="cal-cell${isToday ? ' is-today' : ''}">
         ${dateHtml}${barsHtml}${moreHtml}
       </div>`;
     }
