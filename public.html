@@ -143,7 +143,7 @@
 
   const SUPABASE_URL = window.APP_CONFIG?.SUPABASE_URL || '';
   const SUPABASE_ANON_KEY = window.APP_CONFIG?.SUPABASE_ANON_KEY || '';
-  const TYPE_ICONS = { 'BL小说': '🌙', '文学小说': '📖', '非虚构书籍': '📝', '广播剧': '🎧' };
+  const TYPE_ICONS = { 'BL小说': '❤️', '文学小说': '💚', '非虚构书籍': '💛', '广播剧': '🎧' };
   const PAGE_SIZE = 20;
 
   let supabase, currentUser, allRecords = [], profiles = {}, currentPage = 1, typeFilter = '', sortMode = 'rating';
@@ -248,7 +248,7 @@
           </div>${hasReview ? `<div class="quick-review">${esc(r.quick_review)}</div>` : ''}`;
         }).join('');
         return `<div class="record-row">
-          <div class="record-row-title">${icon} ${esc(b.name)}${authorStr ? `<span class="record-sub">${authorStr}</span>` : ''}</div>
+          <div class="record-row-title">${esc(b.name)}${authorStr ? `<span class="record-sub">${authorStr}</span>` : ''}</div>
           ${usersHtml}
         </div>`;
       }).join('')}</div>
