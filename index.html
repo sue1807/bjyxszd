@@ -501,8 +501,8 @@
     .stat-types {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      padding: 5px 0 2px;
+      gap: 1px;
+      padding: 4px 0 2px;
       flex: 1;
     }
 
@@ -510,8 +510,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 6px;
-      border-radius: 8px;
+      padding: 2px 6px;
+      border-radius: 6px;
       cursor: pointer;
       transition: background .15s;
     }
@@ -1815,10 +1815,17 @@
     const thisMonth = `${nowYear}-${String(nowMonth).padStart(2,'0')}`;
     const monthCount = allRecords.filter(r => r.review_date && r.review_date.startsWith(thisMonth)).length;
 
-    // 判断某月是否满勤（当月有至少1条阅读记录）
+    // 判断某月是否满勤（全月每一天都有记录）
     const isMonthManqin = (yr, mo) => {
+      const total = new Date(yr, mo, 0).getDate();
       const mKey = `${yr}-${String(mo).padStart(2,'0')}`;
-      return allRecords.some(r => r.review_date && r.review_date.startsWith(mKey));
+      // 先快速检查该月是否有记录，没有直接返回 false
+      if (!allRecords.some(r => r.review_date && r.review_date.startsWith(mKey))) return false;
+      for (let d = 1; d <= total; d++) {
+        const dk = `${mKey}-${String(d).padStart(2,'0')}`;
+        if (!allRecords.some(r => r.review_date && r.review_date.startsWith(dk))) return false;
+      }
+      return true;
     };
 
     // 生成12个金币
