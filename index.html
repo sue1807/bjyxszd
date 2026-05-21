@@ -372,36 +372,46 @@
       border: 1px solid var(--line);
       box-shadow: 0 2px 10px rgba(140,90,80,0.06);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
     .panel-head { display: none; }
 
     /* Stats */
-    .stats-body { padding: 0 10px 8px; }
+    .stats-body {
+      padding: 0 10px 8px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
 
     .stat-kpi-row {
       display: flex;
       gap: 0;
-      padding: 14px 12px 12px;
+      padding: 10px 8px 10px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 8px;
+      margin-bottom: 0;
+      flex-shrink: 0;
     }
 
     .stat-kpi {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .stat-kpi + .stat-kpi {
       border-left: 1px solid var(--line);
-      padding-left: 16px;
+      padding-left: 12px;
     }
 
     .stat-kpi-label {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
+      font-weight: 400;
     }
 
     .stat-kpi-num {
@@ -413,40 +423,42 @@
 
     /* ── 月度金币区 ── */
     .coin-section {
-      padding: 8px 12px 10px;
+      padding: 6px 8px 8px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 6px;
+      flex-shrink: 0;
     }
     .coin-nav {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      margin-bottom: 7px;
+      gap: 4px;
+      margin-bottom: 5px;
     }
     .coin-nav-btn {
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
-      padding: 0 4px;
+      padding: 0 2px;
       line-height: 1;
       border-radius: 4px;
       transition: color .15s;
+      font-family: inherit;
     }
     .coin-nav-btn:hover { color: var(--accent); }
     .coin-year-label {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
-      color: var(--text);
-      min-width: 36px;
+      color: var(--muted);
+      min-width: 32px;
       text-align: center;
+      letter-spacing: .5px;
     }
     .coin-grid {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
-      gap: 4px;
+      gap: 3px;
     }
     .coin-item {
       position: relative;
@@ -466,43 +478,61 @@
     .coin-label {
       position: relative;
       z-index: 1;
-      font-size: 9px;
-      font-weight: 700;
+      font-size: 8px;
+      font-weight: 600;
       line-height: 1;
       user-select: none;
+      font-family: inherit;
     }
-    .coin-done   { background: #f5c518; }
-    .coin-done   .coin-label { color: #7a5200; }
-    .coin-empty  { background: #e8e8e8; }
-    .coin-empty  .coin-label { color: #bbb; }
-    .coin-future { background: #f2f2f2; }
-    .coin-future .coin-label { color: #d0d0d0; }
-    .coin-progress { background: #e8e8e8; }
+    .coin-done     { background: #f5c518; }
+    .coin-done     .coin-label { color: #7a5200; }
+    .coin-empty    { background: var(--line); }
+    .coin-empty    .coin-label { color: var(--muted); }
+    .coin-future   { background: #f0ece8; }
+    .coin-future   .coin-label { color: #ccc; }
+    .coin-progress { background: var(--line); }
     .coin-progress .coin-label { color: #7a5200; }
 
-    .stat-types { display: flex; flex-direction: column; gap: 3px; }
+    /* ── 类型 2×2 网格 ── */
+    .stat-types {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 6px 0 2px;
+      flex: 1;
+      align-content: start;
+    }
 
     .stat-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 6px;
+      padding: 5px 7px;
       border-radius: 8px;
       cursor: pointer;
-      transition: .15s;
+      transition: background .15s;
+      background: var(--soft);
+      border: 1px solid var(--line);
     }
 
-    .stat-row:hover { background: var(--accent-light); }
+    .stat-row:hover { background: var(--accent-light); border-color: var(--accent-light); }
 
     .stat-row-name {
       font-size: 10px;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
     }
 
     .stat-row-count {
       font-size: 11px;
       font-weight: 700;
       color: var(--accent);
+      flex-shrink: 0;
+      margin-left: 3px;
     }
 
     /* Calendar */
