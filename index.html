@@ -609,6 +609,10 @@
       color: var(--accent-deep);
     }
 
+    /* 覆盖内联 font-size，压缩导航行高度 */
+    #calYearSelect, #calMonthSelect { font-size: 9px !important; width: auto !important; }
+    .cal-month-label span { font-size: 9px !important; }
+
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -625,7 +629,7 @@
     }
 
     .cal-day {
-      aspect-ratio: 1/1;
+      aspect-ratio: 1/0.88;
       border-radius: 4px;
       display: flex;
       flex-direction: column;
