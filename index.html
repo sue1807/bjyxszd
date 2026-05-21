@@ -379,12 +379,16 @@
     .panel-head { display: none; }
 
     /* Stats */
+    #statsPanel {
+      overflow: hidden;
+    }
     .stats-body {
       padding: 0 10px 8px;
       flex: 1;
       display: flex;
       flex-direction: column;
       min-height: 0;
+      overflow: hidden;
     }
 
     .stat-kpi-row {
@@ -1396,7 +1400,7 @@
     <!-- Dashboard -->
     <div class="dashboard-row">
       <!-- Stats -->
-      <div class="panel">
+      <div class="panel" id="statsPanel">
 
         <div class="stats-body" id="statsOverview">
           <div style="color:var(--muted); font-size:13px; padding:12px 0;">加载中…</div>
@@ -1404,7 +1408,7 @@
       </div>
 
       <!-- Calendar -->
-      <div class="panel">
+      <div class="panel" id="calPanel">
 
         <div class="cal-body">
           <div class="cal-nav">
@@ -1811,14 +1815,10 @@
     const thisMonth = `${nowYear}-${String(nowMonth).padStart(2,'0')}`;
     const monthCount = allRecords.filter(r => r.review_date && r.review_date.startsWith(thisMonth)).length;
 
-    // 判断某月是否满勤（每一天都有记录）
+    // 判断某月是否满勤（当月有至少1条阅读记录）
     const isMonthManqin = (yr, mo) => {
-      const total = new Date(yr, mo, 0).getDate();
-      for (let d = 1; d <= total; d++) {
-        const dk = `${yr}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-        if (!allRecords.some(r => r.review_date && r.review_date.startsWith(dk))) return false;
-      }
-      return true;
+      const mKey = `${yr}-${String(mo).padStart(2,'0')}`;
+      return allRecords.some(r => r.review_date && r.review_date.startsWith(mKey));
     };
 
     // 生成12个金币
@@ -1961,6 +1961,14 @@
     html += `</div>`;
     els.calendarWrap.innerHTML = html;
     els.calHint.textContent = selectedDateFilter ? `📅 ${selectedDateFilter}` : '有记录的日期高亮显示';
+    // 同步 stats 面板高度与日历面板一致
+    requestAnimationFrame(() => {
+      const calPanel = document.getElementById('calPanel');
+      const statsPanel = document.getElementById('statsPanel');
+      if (calPanel && statsPanel) {
+        statsPanel.style.height = calPanel.offsetHeight + 'px';
+      }
+    });
   }
 
   // ── Records ──
