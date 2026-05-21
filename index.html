@@ -1772,10 +1772,20 @@
     const startWd = (firstDay.getDay() + 6) % 7;
 
     const CAL_COLORS = ['#f2b3b3', '#f2e8a0', '#c8e0a8'];
-    const colorForRec = r => {
-      const sum = String(r.id).split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-      return CAL_COLORS[sum % CAL_COLORS.length];
-    };
+    // 按阅读日期排序后依次分配颜色，确保相邻书本颜色不同
+    const sortedForColor = [...allRecords]
+      .filter(r => r.review_date)
+      .sort((a, b) => a.review_date.localeCompare(b.review_date));
+    const recColorMap = {};
+    sortedForColor.forEach((r, i) => {
+      let idx = i % CAL_COLORS.length;
+      if (i > 0) {
+        const prev = recColorMap[sortedForColor[i - 1].id];
+        while (CAL_COLORS[idx] === prev) idx = (idx + 1) % CAL_COLORS.length;
+      }
+      recColorMap[r.id] = CAL_COLORS[idx];
+    });
+    const colorForRec = r => recColorMap[r.id] || CAL_COLORS[0];
 
     const monthStart = `${monthKey}-01`;
     const monthEnd = `${monthKey}-${String(lastDate).padStart(2,'0')}`;
