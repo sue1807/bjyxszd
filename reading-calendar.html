@@ -1069,6 +1069,23 @@
     } catch { /* 仓库加载失败不影响主流程 */
       warehouseItems = [];
     }
+
+    // 自动清理：仓库中与计划或记录同名的条目（历史遗留数据 & 意外重复）
+    // 优先级：记录 > 计划 > 仓库
+    const planNames = new Set(allPlans.map(p => p.name.trim().toLowerCase()));
+    const recNamesLower = new Set(allRecords.map(r => r.name.trim().toLowerCase()));
+    const whDups = warehouseItems.filter(w => {
+      const n = w.name.trim().toLowerCase();
+      return planNames.has(n) || recNamesLower.has(n);
+    });
+    if (whDups.length) {
+      await supabase.from('novel_warehouse')
+        .delete()
+        .eq('user_id', currentUser.id)
+        .in('id', whDups.map(w => w.id));
+      const dupIds = new Set(whDups.map(w => w.id));
+      warehouseItems = warehouseItems.filter(w => !dupIds.has(w.id));
+    }
   }
 
   // ── Render ──
