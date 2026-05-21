@@ -30,6 +30,11 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
     body {
       font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
       font-weight: 300;
@@ -550,7 +555,7 @@
     }
 
     /* Calendar */
-    .cal-body { padding: 4px 4px 8px; }
+    .cal-body { padding: 4px 4px 12px; }
 
     .cal-nav {
       display: flex;
