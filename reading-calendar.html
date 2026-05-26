@@ -757,6 +757,10 @@
       </div>
 
       <div id="warehouseSection" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:flex-end;padding:6px 16px 2px;gap:6px;">
+          <span style="font-size:10px;color:var(--muted);">排序：</span>
+          <button id="btnWhSort" style="font-size:10px;padding:3px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--accent-deep);cursor:pointer;">最新加入</button>
+        </div>
         <div class="wh-list" id="whGrid"></div>
         <div class="wh-pagination" id="whPagination" style="display:none;">
           <button id="btnWhPrev">‹</button>
@@ -1563,6 +1567,8 @@
   let editingWhId = null;
   let uploadedWhCoverUrl = '';
 
+  let whSortMode = 'time'; // 'time' | 'name'
+
   async function fetchWarehouse() {
     if (!currentUser) return;
     setStatus('加载仓库中…');
@@ -1571,11 +1577,19 @@
       .select('*')
       .eq('user_id', currentUser.id)
       .order('created_at', { ascending: false });
-    warehouseItems = (data || []).sort((a, b) =>
-      a.name.localeCompare(b.name, 'zh-CN', { sensitivity: 'base' })
-    );
+    warehouseItems = data || [];
     setStatus(`仓库共 ${warehouseItems.length} 本`);
     renderWarehouse();
+  }
+
+  function getSortedWarehouse() {
+    const items = [...warehouseItems];
+    if (whSortMode === 'name') {
+      items.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN', { sensitivity: 'base' }));
+    } else {
+      items.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+    return items;
   }
 
   const WH_PAGE_SIZE = 20;
@@ -1584,6 +1598,8 @@
   function renderWarehouse() {
     const list = document.getElementById('whGrid');
     const pagination = document.getElementById('whPagination');
+    const sortBtn = document.getElementById('btnWhSort');
+    if (sortBtn) sortBtn.textContent = whSortMode === 'time' ? '最新加入' : '书名排序';
 
     if (!warehouseItems.length) {
       list.innerHTML = `<div class="wh-empty-tip">仓库还没有书，点 + 加入第一本吧</div>`;
@@ -1591,9 +1607,10 @@
       return;
     }
 
-    const totalPages = Math.max(1, Math.ceil(warehouseItems.length / WH_PAGE_SIZE));
+    const sorted = getSortedWarehouse();
+    const totalPages = Math.max(1, Math.ceil(sorted.length / WH_PAGE_SIZE));
     if (whPage >= totalPages) whPage = totalPages - 1;
-    const pageItems = warehouseItems.slice(whPage * WH_PAGE_SIZE, (whPage + 1) * WH_PAGE_SIZE);
+    const pageItems = sorted.slice(whPage * WH_PAGE_SIZE, (whPage + 1) * WH_PAGE_SIZE);
 
     list.innerHTML = pageItems.map(item => {
       const coverBadge = item.cover_url ? `<span class="wh-has-cover" title="有封面图">🖼</span>` : '';
@@ -1623,6 +1640,11 @@
 
   document.getElementById('btnWhPrev').addEventListener('click', () => { whPage--; renderWarehouse(); });
   document.getElementById('btnWhNext').addEventListener('click', () => { whPage++; renderWarehouse(); });
+  document.getElementById('btnWhSort').addEventListener('click', () => {
+    whSortMode = whSortMode === 'time' ? 'name' : 'time';
+    whPage = 0;
+    renderWarehouse();
+  });
 
   function openWhDetail(id) {
     const item = warehouseItems.find(x => String(x.id) === String(id));
