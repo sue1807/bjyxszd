@@ -757,9 +757,11 @@
       </div>
 
       <div id="warehouseSection" class="hidden">
-        <div style="display:flex;align-items:center;justify-content:flex-end;padding:6px 16px 2px;gap:6px;">
+        <div style="display:flex;align-items:center;justify-content:flex-end;padding:6px 16px 2px;gap:4px;">
           <span style="font-size:10px;color:var(--muted);">排序：</span>
-          <button id="btnWhSort" style="font-size:10px;padding:3px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--accent-deep);cursor:pointer;">最新加入</button>
+          <span id="whSortTime" style="font-size:10px;cursor:pointer;padding:2px 4px;border-radius:4px;">时间</span>
+          <span style="font-size:10px;color:var(--line);">·</span>
+          <span id="whSortName" style="font-size:10px;cursor:pointer;padding:2px 4px;border-radius:4px;">书名</span>
         </div>
         <div class="wh-list" id="whGrid"></div>
         <div class="wh-pagination" id="whPagination" style="display:none;">
@@ -1599,7 +1601,16 @@
     const list = document.getElementById('whGrid');
     const pagination = document.getElementById('whPagination');
     const sortBtn = document.getElementById('btnWhSort');
-    if (sortBtn) sortBtn.textContent = whSortMode === 'time' ? '最新加入' : '书名排序';
+    const elTime = document.getElementById('whSortTime');
+    const elName = document.getElementById('whSortName');
+    if (elTime) {
+      elTime.style.color = whSortMode === 'time' ? 'var(--accent-deep)' : 'var(--muted)';
+      elTime.style.fontWeight = whSortMode === 'time' ? '500' : '300';
+    }
+    if (elName) {
+      elName.style.color = whSortMode === 'name' ? 'var(--accent-deep)' : 'var(--muted)';
+      elName.style.fontWeight = whSortMode === 'name' ? '500' : '300';
+    }
 
     if (!warehouseItems.length) {
       list.innerHTML = `<div class="wh-empty-tip">仓库还没有书，点 + 加入第一本吧</div>`;
@@ -1640,10 +1651,11 @@
 
   document.getElementById('btnWhPrev').addEventListener('click', () => { whPage--; renderWarehouse(); });
   document.getElementById('btnWhNext').addEventListener('click', () => { whPage++; renderWarehouse(); });
-  document.getElementById('btnWhSort').addEventListener('click', () => {
-    whSortMode = whSortMode === 'time' ? 'name' : 'time';
-    whPage = 0;
-    renderWarehouse();
+  document.getElementById('whSortTime').addEventListener('click', () => {
+    whSortMode = 'time'; whPage = 0; renderWarehouse();
+  });
+  document.getElementById('whSortName').addEventListener('click', () => {
+    whSortMode = 'name'; whPage = 0; renderWarehouse();
   });
 
   function openWhDetail(id) {
