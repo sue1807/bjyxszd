@@ -448,7 +448,7 @@
     /* ─── DASHBOARD ────────────────────────── */
     .dashboard-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 12px;
       margin-bottom: 14px;
       align-items: stretch;
@@ -1498,7 +1498,35 @@
     button { min-height: 36px; }
 
     @media (max-width: 560px) {
-      .dashboard-row { grid-template-columns: 1fr; gap: 10px; }
+      .container { padding: 12px 10px 84px; }
+      .dashboard-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+      .stats-body { padding: 10px 9px; gap: 7px; }
+      .rank-badge-mini { font-size: 10px; padding: 2px 7px; }
+      .hero-more-link { font-size: 10px; padding: 1px 2px; }
+      .hero-mini-dur { padding-bottom: 7px; }
+      .hero-mini-dur-label { font-size: 10px; }
+      .hero-mini-dur-val .big { font-size: 18px; }
+      .hero-mini-dur-val .u { font-size: 10px; margin: 0 3px 0 1px; }
+      .hero-mini-sub { font-size: 10px; margin-top: 3px; line-height: 1.35; }
+      .hero-mini-kpis { gap: 3px; }
+      .hero-mini-kpi + .hero-mini-kpi { padding-left: 5px; }
+      .hero-mini-kpi-num { font-size: 13px; }
+      .hero-mini-kpi-num span { font-size: 9px; }
+      .hero-mini-kpi-label { font-size: 10px; white-space: nowrap; }
+      .hero-mini-kpi-sub { display: none; }
+
+      .cal-body { padding: 8px 6px 7px; }
+      .cal-nav { margin-bottom: 5px; gap: 2px; }
+      .cal-nav-btn { font-size: 11px; padding: 1px 3px; }
+      #calYearSelect, #calMonthSelect { font-size: 10px !important; }
+      .cal-month-label span { font-size: 10px !important; }
+      .cal-manqin-badge { font-size: 9px; padding: 1px 5px; }
+      .cal-grid { gap: 2px; }
+      .cal-wd { font-size: 9px; padding: 0 0 2px; }
+      .cal-day { border-radius: 5px; font-size: 10px; aspect-ratio: 1 / 0.94; }
+      .cal-day-mins { display: none; }
+      .cal-day-star { font-size: 6px; top: 1px; right: 2px; }
+
       .records-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
       .grid-2 { grid-template-columns: 1fr; }
       .grid-2.form-grid { grid-template-columns: 1fr 1fr; }
@@ -1687,8 +1715,8 @@
           <button type="button" class="checkin-min-chip" data-mins="90">1.5小时</button>
         </div>
         <div class="field">
-          <label for="checkinBook">正在读的书（阅读计划）</label>
-          <input id="checkinBook" type="text" list="checkinBookOptions" placeholder="从阅读计划选择，或直接输入书名" />
+          <label for="checkinBook">正在读的书（在读 / 阅读计划）</label>
+          <input id="checkinBook" type="text" list="checkinBookOptions" placeholder="从在读或阅读计划选择，或直接输入书名" />
           <datalist id="checkinBookOptions"></datalist>
         </div>
         <div class="field">
@@ -2180,7 +2208,7 @@
     els.statsOverview.innerHTML = `
       <div class="hero-mini-top">
         <span class="rank-badge-mini">${rank.badge}</span>
-        <a href="reading-stats.html" class="hero-more-link">完整阅历 →</a>
+        <a href="reading-stats.html" class="hero-more-link">阅历 →</a>
       </div>
       <div class="hero-mini-dur">
         <div class="hero-mini-dur-label">累计阅读时长</div>
@@ -2511,7 +2539,8 @@
         } else {
           els.name.value = params.get('name') || '';
           if (els.author) els.author.value = params.get('author') || '';
-          els.startDate.value = params.get('start') || '';
+          if (params.get('start')) els.startDate.value = params.get('start');
+          if (params.get('end')) els.reviewDate.value = params.get('end');
         }
         history.replaceState({}, '', location.pathname);
         els.recordDialog.showModal();
@@ -2557,6 +2586,7 @@
     sessionsTableReady = true;
     allSessions = data || [];
     rebuildSessionIndexes();
+    updateCheckinBookOptions();
     renderStats();
     renderCalendar();
   }
@@ -2564,7 +2594,12 @@
   function updateCheckinBookOptions() {
     const dl = document.getElementById('checkinBookOptions');
     if (!dl) return;
-    const names = [...new Set(allPlansCache.map(p => (p.name || '').trim()).filter(Boolean))];
+    const finished = new Set(allRecords.map(r => (r.name || '').trim()).filter(Boolean));
+    const readingFromSessions = allSessions
+      .map(s => (s.book_name || '').trim())
+      .filter(n => n && !finished.has(n));
+    const planNames = allPlansCache.map(p => (p.name || '').trim()).filter(Boolean);
+    const names = [...new Set([...readingFromSessions, ...planNames])];
     dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
   }
 

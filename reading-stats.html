@@ -1315,8 +1315,8 @@
 
     <div class="grid-2">
       <div class="field">
-        <label for="sessBook">正在读的书（阅读计划）</label>
-        <input id="sessBook" type="text" list="bookSuggestions" placeholder="从阅读计划选择或输入" />
+        <label for="sessBook">正在读的书（在读 / 阅读计划）</label>
+        <input id="sessBook" type="text" list="bookSuggestions" placeholder="从在读或计划选择，或输入书名" />
         <datalist id="bookSuggestions"></datalist>
       </div>
       <div class="field">
@@ -1574,7 +1574,12 @@ create policy "reading_sessions_delete_own" on public.reading_sessions for delet
 
   function updateBookSuggestions() {
     const dl = document.getElementById('bookSuggestions');
-    const names = [...new Set(allPlans.map(p => (p.name || '').trim()).filter(Boolean))];
+    const finished = new Set(allRecords.map(r => (r.name || '').trim()).filter(Boolean));
+    const readingFromSessions = allSessions
+      .map(s => (s.book_name || '').trim())
+      .filter(n => n && !finished.has(n));
+    const planNames = allPlans.map(p => (p.name || '').trim()).filter(Boolean);
+    const names = [...new Set([...readingFromSessions, ...planNames])];
     dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
   }
 
@@ -1841,14 +1846,15 @@ create policy "reading_sessions_delete_own" on public.reading_sessions for delet
       const name = (s.book_name || '').trim();
       if (!name) return;
       if (!bookMap.has(name)) {
-        bookMap.set(name, { name, mins: 0, pages: 0, days: new Set(), lastDate: '', latestNote: '', sources: new Set() });
+        bookMap.set(name, { name, mins: 0, pages: 0, days: new Set(), firstDate: '', lastDate: '', latestNote: '', sources: new Set() });
       }
       const b = bookMap.get(name);
       b.mins += Number(s.duration_minutes) || 0;
       b.pages += Number(s.pages_read) || 0;
       if (s.session_date) {
         b.days.add(s.session_date);
-        if (s.session_date > b.lastDate) b.lastDate = s.session_date;
+        if (!b.firstDate || s.session_date < b.firstDate) b.firstDate = s.session_date;
+        if (!b.lastDate || s.session_date > b.lastDate) b.lastDate = s.session_date;
       }
       if (!b.latestNote && s.note && s.note.trim()) {
         b.latestNote = s.note.trim();
@@ -1870,9 +1876,15 @@ create policy "reading_sessions_delete_own" on public.reading_sessions for delet
       const rec = recMap.get(b.name);
       const pct = Math.max(8, Math.round((b.mins / maxMins) * 100));
       const icon = rec ? (TYPE_ICONS[rec.type] || '📖') : '📖';
+      const reviewParams = new URLSearchParams({
+        newrec: '1',
+        name: b.name,
+        start: b.firstDate || '',
+        end: b.lastDate || ''
+      });
       const rightAction = rec
         ? `<span>★ ${rec.rating} · 已入书架</span>`
-        : `<a class="book-foot-link" href="index.html?newrec=1&name=${encodeURIComponent(b.name)}">写书评 →</a>`;
+        : `<a class="book-foot-link" href="index.html?${reviewParams.toString()}">写书评 →</a>`;
       return `
         <div class="book-foot-item">
           <div class="book-foot-top">

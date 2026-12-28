@@ -459,6 +459,12 @@
       box-shadow: none;
     }
 
+    .gantt-bar.reading-bar {
+      background: #e5f0dd;
+      color: #425d31;
+      border-left: 3px solid #7f9e69;
+    }
+
     .gantt-title {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -893,11 +899,15 @@
         <div class="legend">
           <span class="legend-item" style="color:var(--accent-deep);font-size:12px;">
             <span style="display:inline-block;width:18px;height:8px;border-radius:3px;background:#f3d8d3;border-left:3px solid #c9847a;"></span>
-            已读（起止跨天条）
+            已读
+          </span>
+          <span class="legend-item" style="color:#425d31;font-size:12px;">
+            <span style="display:inline-block;width:18px;height:8px;border-radius:3px;background:#e5f0dd;border-left:3px solid #7f9e69;"></span>
+            在读（打卡同步）
           </span>
           <span class="legend-item" style="color:var(--muted);font-size:12px;">
             <span style="display:inline-block;width:18px;height:8px;border-radius:3px;background:var(--soft);border:1px dashed var(--accent);"></span>
-            阅读计划
+            计划
           </span>
         </div>
         <div class="cal-weekdays" id="calWeekdays"></div>
@@ -1100,7 +1110,7 @@
 
   // ── State ──
   let supabase, currentUser;
-  let allRecords = [], allPlans = [];
+  let allRecords = [], allPlans = [], allSessions = [], activeReadingBooks = [];
   let calYear, calMonth;
   let inWarehouse = false;
   let pendingWhDeleteId = null;   // 从仓库→计划时暂存仓库ID，计划保存成功后删除
@@ -1143,8 +1153,8 @@
     setStatus('正在加载数据…');
     await fetchData();
     renderCalendar();
-    const total = allRecords.length + allPlans.length;
-    setStatus(total > 0 ? `已加载 ${allRecords.length} 条记录、${allPlans.length} 个计划` : '暂无数据');
+    const total = allRecords.length + allPlans.length + activeReadingBooks.length;
+    setStatus(total > 0 ? `已加载 ${allRecords.length} 条已读、${activeReadingBooks.length} 本在读、${allPlans.length} 个计划` : '暂无数据');
     if (btn) btn.classList.remove('spinning');
 
     // 处理从 index.html 跳转过来的链接
@@ -1213,6 +1223,44 @@
       );
       allPlans = planRes.data || [];
     } catch { allPlans = []; }
+
+    try {
+      const sessRes = await withTimeout(
+        supabase.from('reading_sessions')
+          .select('id,session_date,book_name,duration_minutes,note')
+          .eq('user_id', currentUser.id)
+          .order('session_date', { ascending: false }),
+        6000
+      );
+      allSessions = sessRes.data || [];
+    } catch { allSessions = []; }
+
+    // 聚合打卡中「尚未写入已读书架」的在读书目，自动呈现在日历甘特图上
+    const recNameSet = new Set(allRecords.map(r => (r.name || '').trim()));
+    const readingMap = new Map();
+    allSessions.forEach(s => {
+      const name = (s.book_name || '').trim();
+      if (!name || recNameSet.has(name)) return;
+      if (!readingMap.has(name)) {
+        readingMap.set(name, { name, firstDate: s.session_date, lastDate: s.session_date, totalMins: 0, days: new Set(), latestNote: '' });
+      }
+      const b = readingMap.get(name);
+      b.totalMins += Number(s.duration_minutes) || 0;
+      if (s.session_date) {
+        b.days.add(s.session_date);
+        if (s.session_date < b.firstDate) b.firstDate = s.session_date;
+        if (s.session_date > b.lastDate) b.lastDate = s.session_date;
+      }
+      if (!b.latestNote && s.note && s.note.trim()) b.latestNote = s.note.trim();
+    });
+    activeReadingBooks = [...readingMap.values()].map(b => ({
+      name: b.name,
+      start: b.firstDate,
+      end: b.lastDate,
+      totalMins: b.totalMins,
+      daysCount: b.days.size,
+      latestNote: b.latestNote
+    }));
 
     // 自动清理：已有同名记录的计划直接删除
     const recNames = new Set(allRecords.map(r => r.name.trim()));
@@ -1301,7 +1349,26 @@
       });
     });
 
+    // 在读打卡书（尚未入书架，自动从首日至末日拉出鼠尾草绿甘特条）
+    const activeReadingNames = new Set();
+    activeReadingBooks.forEach(b => {
+      if (!b.start || !b.end) return;
+      activeReadingNames.add(b.name);
+      if (b.start > monthEnd || b.end < monthStart) return;
+      const totalDays = Math.round((new Date(b.end) - new Date(b.start)) / 86400000) + 1;
+      events.push({
+        kind: 'reading',
+        id: b.name,
+        name: b.name,
+        totalMins: b.totalMins,
+        start: b.start,
+        end: b.end,
+        totalDays
+      });
+    });
+
     allPlans.forEach(p => {
+      if (activeReadingNames.has((p.name || '').trim())) return;
       let s = p.planned_start;
       let e = p.planned_end || p.planned_start;
       if (!s) return;
@@ -1405,14 +1472,17 @@
 
       const lanesHtml = segs.map(seg => {
         const ev = seg.ev;
+        const kindCls = ev.kind === 'plan' ? 'plan-bar' : (ev.kind === 'reading' ? 'reading-bar' : 'rec-bar');
         const cls = [
           'gantt-bar',
-          ev.kind === 'plan' ? 'plan-bar' : 'rec-bar',
+          kindCls,
           seg.continuesLeft ? 'cont-left' : '',
           seg.continuesRight ? 'cont-right' : ''
         ].filter(Boolean).join(' ');
 
-        const dataAttr = ev.kind === 'plan' ? `data-planid="${ev.id}"` : `data-recid="${ev.id}"`;
+        const dataAttr = ev.kind === 'plan'
+          ? `data-planid="${ev.id}"`
+          : (ev.kind === 'reading' ? `data-readingname="${esc(ev.name)}"` : `data-recid="${ev.id}"`);
         const styleParts = [
           `grid-column:${seg.colStart} / span ${seg.span}`,
           `grid-row:${seg.lane}`
@@ -1423,11 +1493,16 @@
           if (!seg.continuesLeft) styleParts.push(`border-left:3px solid ${ev.palette.border}`);
         }
 
-        const prefix = ev.kind === 'plan' ? '▸ ' : (seg.continuesLeft ? '↳ ' : '✦ ');
-        const metaText = ev.kind === 'record' && seg.span >= 2 && !seg.continuesRight
-          ? (ev.totalDays > 1 ? `${ev.totalDays}天` : (ev.rating ? `★${ev.rating}` : ''))
+        const prefix = ev.kind === 'plan' ? '▸ ' : (ev.kind === 'reading' ? (seg.continuesLeft ? '↳ ' : '📖 ') : (seg.continuesLeft ? '↳ ' : '✦ '));
+        const fmtDur = m => m >= 60 ? `${(m / 60).toFixed(m % 60 ? 1 : 0)}h` : `${m}m`;
+        const metaText = !seg.continuesRight
+          ? (ev.kind === 'reading'
+              ? (ev.totalMins > 0 ? fmtDur(ev.totalMins) : '')
+              : (ev.kind === 'record' && seg.span >= 2
+                  ? (ev.totalDays > 1 ? `${ev.totalDays}天` : (ev.rating ? `★${ev.rating}` : ''))
+                  : ''))
           : '';
-        const tip = `${ev.name}（${ev.start === ev.end ? ev.start : ev.start + ' → ' + ev.end}${ev.totalDays > 1 ? ' · 共' + ev.totalDays + '天' : ''}）`;
+        const tip = `${ev.name}（${ev.start === ev.end ? ev.start : ev.start + ' → ' + ev.end}${ev.kind === 'reading' && ev.totalMins > 0 ? ' · 已读' + ev.totalMins + '分钟' : (ev.totalDays > 1 ? ' · 共' + ev.totalDays + '天' : '')}）`;
 
         return `<div class="${cls}" ${dataAttr} style="${styleParts.join(';')}" title="${esc(tip)}">
           <span class="gantt-title">${prefix}${esc(ev.name)}</span>
@@ -1445,6 +1520,37 @@
     }).join('');
 
     document.getElementById('calGrid').innerHTML = weeksHtml;
+  }
+
+  // ── Reading (check-in synced) detail ──
+  function openReadingDetail(bookName) {
+    const b = activeReadingBooks.find(x => x.name === bookName);
+    if (!b) return;
+    const durText = b.totalMins >= 60
+      ? `${Math.floor(b.totalMins / 60)}小时${b.totalMins % 60 ? (b.totalMins % 60) + '分钟' : ''}`
+      : `${b.totalMins}分钟`;
+    const dateRange = b.start === b.end ? b.start : `${b.start} → ${b.end}`;
+    document.getElementById('recDialogTitle').textContent = '在读书目';
+    document.getElementById('recDialogBody').innerHTML = `
+      <div style="margin-bottom:12px;">
+        <div style="font-size:19px;font-weight:700;color:var(--accent-deep);margin-bottom:6px;">📖 ${esc(b.name)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="meta-tag" style="background:#e5f0dd;color:#425d31;border-color:#c6dbb8;">在读 · 打卡自动同步</span>
+          <span class="meta-tag">⏱ 累计 ${esc(durText)}</span>
+          <span class="meta-tag">📅 ${esc(dateRange)} · 共 ${b.daysCount} 天</span>
+        </div>
+      </div>
+      ${b.latestNote ? `<div style="font-size:13px;color:var(--accent-deep);padding:8px 12px;background:var(--soft);border-radius:10px;border-left:3px solid var(--accent-light);margin-bottom:14px;">💬 最近小结：${esc(b.latestNote)}</div>` : ''}
+      <div class="btn-row">
+        <a href="reading-stats.html" style="flex:1;text-decoration:none;"><button class="btn-secondary" style="width:100%;">查看阅历明细</button></a>
+        <button class="btn-primary" style="flex:1;" id="btnReadingToReview">✦ 读完 → 写书评</button>
+      </div>
+    `;
+    document.getElementById('btnReadingToReview').onclick = () => {
+      const p = new URLSearchParams({ newrec: '1', name: b.name, start: b.start, end: b.end });
+      window.location.href = `index.html?${p.toString()}`;
+    };
+    document.getElementById('recDialog').showModal();
   }
 
   // ── Record detail ──
@@ -1818,7 +1924,9 @@
     document.getElementById('calGrid').addEventListener('click', e => {
       const recEl = e.target.closest('[data-recid]');
       const planEl = e.target.closest('[data-planid]');
+      const readingEl = e.target.closest('[data-readingname]');
       if (recEl) openRecDetail(recEl.dataset.recid);
+      else if (readingEl) openReadingDetail(readingEl.dataset.readingname);
       else if (planEl) openPlanDetail(planEl.dataset.planid);
     });
   }
