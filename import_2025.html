@@ -4,72 +4,138 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>导入记录 · 五谷丰登</title>
+  <link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin/>
+  <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet"/>
   <style>
-    :root{--accent:#c9847a;--accent-deep:#b06b62;--bg:#f7f3ee;--muted:#a08880;--line:#ead8d0;--text:#3d2f2d;}
+    :root{
+      --accent:#c9847a;--accent-light:#f2d0cc;--accent-deep:#b06b62;
+      --bg:#f7f3ee;--surface:#fcf9f6;--soft:#fdf7f5;
+      --muted:#a08880;--line:#ead8d0;--text:#3d2f2d;--danger:#c96060;
+    }
     *{box-sizing:border-box;margin:0;padding:0;}
-    body{font-family:"PingFang SC",sans-serif;background:var(--bg);color:var(--text);padding:20px;max-width:820px;margin:0 auto;}
-    h1{color:var(--accent-deep);font-size:20px;margin-bottom:4px;}
-    .sub{color:var(--muted);font-size:13px;margin-bottom:18px;}
-    .card{background:#fff;border-radius:14px;border:1px solid var(--line);padding:16px;margin-bottom:14px;}
-    .upload-area{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;}
-    .upload-icon{font-size:32px;margin-bottom:8px;}
-    .upload-label{font-size:14px;color:var(--accent-deep);font-weight:500;margin-bottom:8px;}
-    .upload-hint{font-size:12px;color:var(--muted);margin-bottom:14px;}
-    #fileInput{display:block;margin:0 auto;font-size:13px;cursor:pointer;}
-    .status{font-size:13px;line-height:1.8;color:var(--muted);}
-    .progress-bar{height:6px;background:#f0e8e5;border-radius:3px;margin:8px 0;}
-    .progress-fill{height:100%;background:var(--accent);border-radius:3px;width:0%;transition:width .3s;}
-    table{width:100%;border-collapse:collapse;font-size:12px;}
-    th{background:#fdf0ec;padding:8px 10px;text-align:left;color:var(--accent-deep);font-weight:500;}
-    td{padding:6px 10px;border-top:1px solid #f5eeeb;vertical-align:top;}
-    tr.skip td{color:#bbb;} tr.done td{color:#999;background:#f9fdf9;} tr.error td{background:#fff5f5;color:#c00;}
-    .tag{display:inline-block;background:#f5eeeb;color:var(--accent-deep);border-radius:20px;padding:1px 6px;font-size:10px;margin:1px;}
-    .btn{padding:9px 20px;border-radius:11px;border:none;cursor:pointer;font-size:13px;font-family:inherit;}
-    .btn-primary{background:var(--accent);color:#fff;} .btn-primary:disabled{opacity:.5;cursor:default;}
-    .btn-ghost{background:#f5eeeb;color:var(--accent-deep);}
-    .actions{display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap;}
-    .badge{font-size:11px;background:#fff0ee;color:var(--accent);padding:3px 9px;border-radius:20px;}
+    body{
+      font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+      font-weight:300;background:var(--bg);color:var(--text);
+      padding:20px 14px 60px;max-width:880px;margin:0 auto;line-height:1.6;
+    }
+    .top-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+    h1{color:var(--accent-deep);font-size:20px;font-weight:600;}
+    .sub{color:var(--muted);font-size:12px;margin-top:2px;}
+    .card{background:var(--surface);border-radius:16px;border:1px solid var(--line);padding:16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(140,90,80,0.07);}
+    .mode-tabs{display:inline-flex;background:#efe6e1;border-radius:10px;padding:3px;gap:3px;margin-bottom:14px;}
+    .mode-tab{border:none;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:500;padding:6px 14px;border-radius:8px;cursor:pointer;transition:.15s;}
+    .mode-tab.active{background:#fff;color:var(--accent-deep);box-shadow:0 1px 4px rgba(140,90,80,0.12);}
+    .upload-area{border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;background:var(--bg);}
+    .upload-icon{font-size:30px;margin-bottom:6px;}
+    .upload-label{font-size:14px;color:var(--accent-deep);font-weight:500;margin-bottom:6px;}
+    .upload-hint{font-size:12px;color:var(--muted);margin-bottom:12px;}
+    #fileInput{display:block;margin:0 auto;font-size:13px;cursor:pointer;max-width:100%;}
+    .paste-area textarea{
+      width:100%;min-height:180px;border:1.5px solid var(--line);border-radius:12px;
+      padding:12px;background:var(--bg);color:var(--text);font:inherit;font-size:13px;
+      line-height:1.7;resize:vertical;outline:none;
+    }
+    .paste-area textarea:focus{border-color:var(--accent);background:#fff;}
+    .paste-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap;}
+    .year-inline{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+    .year-inline input{width:76px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;color:var(--text);font:inherit;font-size:12px;outline:none;}
+    .status{font-size:13px;line-height:1.7;color:var(--muted);}
+    .progress-bar{height:6px;background:#efe6e1;border-radius:3px;margin:8px 0 12px;}
+    .progress-fill{height:100%;background:var(--accent);border-radius:3px;width:0%;transition:width .25s;}
+    .actions{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap;}
+    .btn{padding:8px 16px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:.15s;}
+    .btn-primary{background:var(--accent);color:#fff;}
+    .btn-primary:hover{background:var(--accent-deep);}
+    .btn-primary:disabled{opacity:.5;cursor:default;}
+    .btn-ghost{background:#f0e6e1;color:var(--accent-deep);}
+    .btn-ghost:hover{background:var(--accent-light);}
+    .badge{font-size:11px;background:#fff0ee;color:var(--accent-deep);padding:4px 10px;border-radius:20px;margin-left:auto;}
     .hidden{display:none!important;}
-    .tip{font-size:11px;color:var(--muted);line-height:1.8;padding-left:14px;}
-    a.back{font-size:13px;color:var(--muted);text-decoration:none;}
+    .tip{font-size:11px;color:var(--muted);line-height:1.9;padding-left:16px;margin-top:12px;}
+    a.back{font-size:13px;color:var(--accent-deep);text-decoration:none;font-weight:500;}
+
+    /* Preview item cards */
+    .rec-list{display:flex;flex-direction:column;gap:10px;}
+    .rec-item{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 13px;}
+    .rec-item.skip{opacity:.56;}
+    .rec-item.done{border-color:#bfd8b8;background:#f4faf2;}
+    .rec-item.error{border-color:#e6b8b8;background:#fff4f4;}
+    .rec-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px;}
+    .rec-chk{width:15px;height:15px;cursor:pointer;accent-color:var(--accent);}
+    .rec-name{font-size:14px;font-weight:600;color:var(--accent-deep);}
+    .rec-sub{font-size:12px;color:var(--muted);}
+    .rec-st{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted);}
+    .rec-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
+    .rec-controls label{display:inline-flex;align-items:center;gap:4px;}
+    .rec-controls input[type="date"],
+    .rec-controls input[type="number"]{
+      border:1px solid var(--line);border-radius:7px;padding:3px 7px;background:#fff;
+      color:var(--text);font:inherit;font-size:12px;outline:none;
+    }
+    .rec-controls input[type="number"]{width:62px;}
+    .tag{display:inline-block;background:#f2e8e4;color:var(--accent-deep);border-radius:12px;padding:1px 7px;font-size:10px;margin:1px;}
+    .rec-toggle{border:none;background:transparent;color:var(--accent-deep);font:inherit;font-size:11px;cursor:pointer;padding:2px 6px;border-radius:6px;}
+    .rec-toggle:hover{background:var(--accent-light);}
+    .rec-detail{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
+    .rec-detail-block{font-size:12px;background:var(--surface);border:1px solid rgba(234,216,208,0.75);border-radius:9px;padding:8px 10px;white-space:pre-wrap;line-height:1.7;}
+    .rec-detail-label{font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:2px;}
   </style>
 </head>
 <body>
-  <h1>📥 导入读书记录</h1>
-  <p class="sub">上传幕布导出的 Word（.docx）文件，自动解析并批量导入</p>
+  <div class="top-bar">
+    <div>
+      <h1>📥 导入读书记录</h1>
+      <p class="sub">支持 iPhone 备忘录（.md / .txt / 直接粘贴）与幕布 Word（.docx），自动解析并写入云端书架</p>
+    </div>
+    <a href="index.html" class="back">← 返回书架</a>
+  </div>
 
   <div class="card" id="uploadCard">
-    <div class="upload-area">
-      <div class="upload-icon">📄</div>
-      <div class="upload-label">选择 .docx 文件</div>
-      <div class="upload-hint">支持 2023 / 2024 / 2025 等年度格式，自动识别结构</div>
-      <input type="file" id="fileInput" accept=".docx"/>
+    <div class="mode-tabs" id="modeTabs">
+      <button class="mode-tab active" data-mode="file">📄 上传文件 (.md / .txt / .docx)</button>
+      <button class="mode-tab" data-mode="paste">📝 粘贴备忘录文本</button>
     </div>
-    <ul class="tip" style="margin-top:12px;">
-      <li>文件结构：月份标题（Jan./Feb.…）或直接编号书名</li>
-      <li>自动识别 20+ 类标签：种田/穿越/重生/ABO/骨科/玄幻/娱乐圈…</li>
-      <li>2024格式支持从书名 ⭐ 数量自动换算评分</li>
-      <li>已存在的书名自动跳过</li>
+
+    <div id="filePanel">
+      <div class="upload-area">
+        <div class="upload-icon">📂</div>
+        <div class="upload-label">选择 .md / .txt / .docx 文件</div>
+        <div class="upload-hint">支持 iPhone 备忘录导出 Markdown 与幕布年度 Word 文档，自动识别格式</div>
+        <input type="file" id="fileInput" accept=".md,.txt,.docx"/>
+      </div>
+    </div>
+
+    <div id="pastePanel" class="paste-area hidden">
+      <textarea id="pasteInput" placeholder="直接粘贴备忘录内容，例如：
+# 11月
+## 1.书名，by作者
+> ### 刑侦｜主角Ax主角B
+> 故事梗概……
+> ### 喜爱度⭐️⭐️⭐️⭐️
+> 读后感……"></textarea>
+      <div class="paste-bar">
+        <label class="year-inline">默认年份 <input type="number" id="pasteYear" min="2015" max="2035"/></label>
+        <button class="btn btn-primary" id="btnParsePaste">🔍 解析预览</button>
+      </div>
+    </div>
+
+    <ul class="tip">
+      <li><b>备忘录 Markdown 格式</b>：自动识别月份（<code># 11月</code>）、书名与作者（<code>## 1.书名，by作者</code>）、标签与主角（<code>刑侦｜攻x受</code>）、星级（<code>⭐️⭐️⭐️⭐️</code> 自动按 ×2 换算 0~10 分）、完整故事梗概与读后感（不截断）</li>
+      <li><b>幕布 .docx 格式</b>：兼容原有年度 Word 结构（Jan./Feb.… 与编号书名）</li>
+      <li>导入前可逐条勾选、修改日期与评分，已存在的同名书目会自动跳过</li>
     </ul>
   </div>
 
   <div class="card hidden" id="previewCard">
-    <div class="status" id="statusBox" style="color:var(--muted);">解析中…</div>
+    <div class="status" id="statusBox">解析中…</div>
     <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
     <div class="actions hidden" id="actionBar">
-      <button class="btn btn-primary" id="btnImport">开始导入</button>
-      <button class="btn btn-ghost" id="btnReset">重新上传</button>
+      <button class="btn btn-primary" id="btnImport">✅ 开始导入所选记录</button>
+      <button class="btn btn-ghost" id="btnReset">重新选择</button>
       <span class="badge" id="countBadge"></span>
     </div>
-    <div style="overflow-x:auto;margin-top:8px;">
-      <table>
-        <thead><tr><th>#</th><th>书名</th><th>作者·主角</th><th>日期</th><th>评分</th><th>标签</th><th>状态</th></tr></thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </div>
+    <div class="rec-list" id="recList"></div>
   </div>
-
-  <div style="margin-top:14px;"><a href="index.html" class="back">← 返回书架</a></div>
 
 <!-- Step 1: JSZip (inline, no network needed) -->
 <script>
@@ -120,7 +186,182 @@ function extractTags(t){
   var lo=t.toLowerCase();
   return Object.entries(TAG_KW).filter(function(e){return e[1].some(function(k){return lo.indexOf(k.toLowerCase())>=0;});}).map(function(e){return e[0];});
 }
-function parseStars(t){var n=(t.match(/⭐/g)||[]).length;return n?Math.min(n*2,10):0;}
+function parseStars(t){
+  var n=(String(t||'').match(/⭐/g)||[]).length;
+  return n?Math.min(n*2,10):0;
+}
+
+function cleanMemoMarkup(s){
+  return String(s||'')
+    .replace(/\+\+([^+]+)\+\+/g,'$1')
+    .replace(/==([^=]+)==/g,'$1')
+    .replace(/\u00a0/g,' ')
+    .trim();
+}
+
+function normalizeTagToken(raw){
+  var t=cleanMemoMarkup(raw).replace(/^#+/,'').trim();
+  if(!t)return [];
+  if(/^双alph$/i.test(t))return ['双Alpha'];
+  if(t==='年代穿书')return ['年代','穿书'];
+  return [t];
+}
+
+// ── Markdown / iPhone 备忘录解析器 ──
+function parseMarkdownNotes(mdText,defaultYear){
+  var rawLines=String(mdText||'').replace(/\r\n?/g,'\n').split('\n');
+  var curYear=String(defaultYear||new Date().getFullYear());
+  var curMonth=String(new Date().getMonth()+1).padStart(2,'0');
+  var records=[];
+  var cur=null;
+
+  function flushCurrent(){
+    if(!cur||!cur.name)return;
+    var summary=cur._summaryParts.join('\n\n').trim();
+    var notes=cur._noteParts.join('\n\n').trim();
+    var tags=[...new Set(cur.tags)];
+    if(!tags.length){
+      tags=extractTags(cur.name+' '+summary+' '+notes);
+    }
+    records.push({
+      name:cur.name,
+      author:cur.author,
+      main_characters:cur.main_characters,
+      review_date:cur.year+'-'+cur.month+'-01',
+      type:'BL小说',
+      rating:cur.rating,
+      tags:tags,
+      story_summary:summary,
+      notes:notes
+    });
+    cur=null;
+  }
+
+  function parseTitleLine(stripped){
+    // Matches "1.书名，by作者" / "11. 书名 by 作者" / "《书名》，by作者"
+    var m=stripped.match(/^\d+\s*[.．、]\s*(.+)$/);
+    var body=m?m[1].trim():'';
+    if(!body){
+      var m2=stripped.match(/^《(.+?)》(.*)$/);
+      if(m2)body='《'+m2[1]+'》'+(m2[2]||'');
+    }
+    if(!body)return null;
+    var inlineRating=parseStars(body);
+    body=body.replace(/[⭐\uFE0F]+/g,'').trim();
+    var name=body,author='';
+    var byMatch=body.match(/^(.*?)[，,\s]*by\s*[:：]?\s*(.+)$/i);
+    if(byMatch){
+      name=byMatch[1].trim();
+      author=byMatch[2].trim().replace(/[，,。.\s]+$/,'');
+    }
+    name=name.replace(/^[《「【]+|[》」】]+$/g,'').replace(/[，,\s]+$/,'').trim();
+    if(!name)return null;
+    return {name:name,author:author,rating:inlineRating};
+  }
+
+  for(var i=0;i<rawLines.length;i++){
+    var raw=rawLines[i];
+    var trimmed=raw.trim();
+    if(!trimmed)continue;
+
+    var isQuoted=/^>/.test(trimmed);
+    var withoutQuote=trimmed.replace(/^(?:>\s*)+/,'').trim();
+    var headingMatch=withoutQuote.match(/^(#{1,6})\s*(.*)$/);
+    var headingLevel=headingMatch?headingMatch[1].length:0;
+    var content=cleanMemoMarkup(headingMatch?headingMatch[2]:withoutQuote);
+    if(!content)continue;
+
+    // 1. Check month heading (non-quoted)
+    if(!isQuoted){
+      var cnMonth=content.match(/^(?:(20\d{2})\s*[年\-/.]\s*)?(1[0-2]|0?[1-9])\s*月$/);
+      if(cnMonth){
+        flushCurrent();
+        if(cnMonth[1])curYear=cnMonth[1];
+        curMonth=String(parseInt(cnMonth[2],10)).padStart(2,'0');
+        continue;
+      }
+      var enMonth=content.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?$/i);
+      if(enMonth){
+        flushCurrent();
+        var key=enMonth[1].charAt(0).toUpperCase()+enMonth[1].slice(1,3).toLowerCase();
+        if(MMAP[key])curMonth=MMAP[key];
+        continue;
+      }
+      // Top-level document title like "# 练习总结"
+      if(headingLevel===1 && !/^\d+\s*[.．、]/.test(content)){
+        continue;
+      }
+      // Ignore empty numbered placeholder lines like "13."
+      if(/^\d+\s*[.．、]$/.test(content)){
+        flushCurrent();
+        continue;
+      }
+      // 2. Check book title line (either ## 1.xxx or plain 11.xxx outside quote)
+      var bookInfo=parseTitleLine(content);
+      if(bookInfo){
+        flushCurrent();
+        cur={
+          name:bookInfo.name,
+          author:bookInfo.author,
+          main_characters:'',
+          tags:[],
+          rating:bookInfo.rating,
+          year:curYear,
+          month:curMonth,
+          _afterRating:false,
+          _seenBody:false,
+          _summaryParts:[],
+          _noteParts:[]
+        };
+        continue;
+      }
+    }
+
+    if(!cur)continue;
+
+    // 3. Check rating line: "喜爱度⭐️⭐️⭐️⭐️" or pure "⭐️⭐️"
+    var starCount=(content.match(/⭐/g)||[]).length;
+    var noStars=content.replace(/[⭐\uFE0F\s：:]/g,'');
+    if(starCount>0 && (noStars==='' || /^(喜爱度|评分|推荐度|星级|打分)$/i.test(noStars))){
+      cur.rating=Math.min(starCount*2,10);
+      cur._afterRating=true;
+      continue;
+    }
+
+    // 4. Check meta line (tags | main_characters) before body starts
+    if(!cur._afterRating && !cur._seenBody){
+      if(/[｜|]/.test(content)){
+        var segs=content.split(/[｜|]/).map(function(s){return s.trim();}).filter(Boolean);
+        segs.forEach(function(seg){
+          if(!cur.main_characters && /[\u4e00-\u9fa5A-Za-z0-9]+\s*[xX×]\s*[\u4e00-\u9fa5A-Za-z0-9]+/.test(seg)){
+            cur.main_characters=seg.replace(/\s*[xX×]\s*/,'x');
+          } else {
+            cur.tags=cur.tags.concat(normalizeTagToken(seg));
+          }
+        });
+        continue;
+      }
+      // Single short tag line like "种田"
+      if(content.length<=10 && !/[，。！？,.!?：:（）()]/.test(content) && !cur.tags.length){
+        cur.tags=cur.tags.concat(normalizeTagToken(content));
+        continue;
+      }
+    }
+
+    // 5. Regular body paragraph
+    cur._seenBody=true;
+    if(cur._afterRating){
+      cur._noteParts.push(content);
+    } else {
+      cur._summaryParts.push(content);
+    }
+  }
+
+  flushCurrent();
+  return records;
+}
+
+// ── 幕布 .docx 行解析器 ──
 function parseLines(lines,year){
   var records=[],month='01',i=0;
   while(i<lines.length){
@@ -132,8 +373,8 @@ function parseLines(lines,year){
     if(bm){
       var name=bm[1].trim(),rest=(bm[2]||'').trim(),rating=parseStars(line);
       var author='',chars='',summary='',notes='';
-      var byclean=rest.replace(/[⭐\s]+/g,'').trim();
-      var bym=byclean.match(/^by\s*(.+?)(?:[，,]\s*(.+))?$/);
+      var byclean=rest.replace(/[⭐\uFE0F\s]+/g,'').trim();
+      var bym=byclean.match(/^by\s*(.+?)(?:[，,]\s*(.+))?$/i);
       if(bym){author=bym[1].trim().replace(/^[.\s]+/,'');chars=(bym[2]||'').trim();}
       i++;
       while(i<lines.length){
@@ -141,8 +382,8 @@ function parseLines(lines,year){
         if(!next){i++;continue;}
         if(/^\d+[.．]?\s*[《「重]/.test(next))break;
         if(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?/.test(next))break;
-        if(!author&&/^by\s+\S+/.test(next)){
-          var al=next.replace(/^by\s*/,''),cp=al.search(/[，,]/);
+        if(!author&&/^by\s+\S+/i.test(next)){
+          var al=next.replace(/^by\s*/i,''),cp=al.search(/[，,]/);
           if(cp>0){author=al.slice(0,cp).trim();summary=al.slice(cp+1).trim();}
           else author=al.trim();
           i++;continue;
@@ -160,116 +401,214 @@ function parseLines(lines,year){
   return records;
 }
 
-// File input handler
-document.getElementById('fileInput').addEventListener('change',function(e){
+function escHtml(v){
+  return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+document.getElementById('pasteYear').value=String(new Date().getFullYear());
+
+// Mode switch
+document.getElementById('modeTabs').addEventListener('click',function(e){
+  var tab=e.target.closest('.mode-tab');
+  if(!tab)return;
+  var mode=tab.dataset.mode;
+  document.querySelectorAll('#modeTabs .mode-tab').forEach(function(t){t.classList.toggle('active',t===tab);});
+  document.getElementById('filePanel').classList.toggle('hidden',mode!=='file');
+  document.getElementById('pastePanel').classList.toggle('hidden',mode!=='paste');
+});
+
+async function showParsedPreview(parsed){
+  document.getElementById('previewCard').classList.remove('hidden');
+  document.getElementById('actionBar').classList.add('hidden');
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('recList').innerHTML='';
+  window._parsedData=parsed||[];
+
+  if(!window._parsedData.length){
+    document.getElementById('statusBox').textContent='未能解析到读书记录，请检查文本格式（如：## 1.书名，by作者）。';
+    return;
+  }
+
+  try{
+    document.getElementById('statusBox').textContent='正在校验登录状态与书架重复项…';
+    if(!window._sb){
+      var mod=await import('https://esm.sh/@supabase/supabase-js@2');
+      window._sb=mod.createClient(window.APP_CONFIG.SUPABASE_URL,window.APP_CONFIG.SUPABASE_ANON_KEY);
+    }
+    var sessRes=await window._sb.auth.getSession();
+    var user=sessRes.data&&sessRes.data.session&&sessRes.data.session.user;
+    if(!user){
+      alert('请先在主页登录');
+      window.location.href='index.html';
+      return;
+    }
+    window._currentUser=user;
+    var existingRes=await window._sb.from('spirit_records').select('name').eq('user_id',user.id);
+    var existingSet=new Set((existingRes&&existingRes.data||[]).map(function(r){return (r.name||'').trim();}));
+    window._existingNames=existingSet;
+
+    var data=window._parsedData;
+    var newCount=data.filter(function(r){return !existingSet.has((r.name||'').trim());}).length;
+
+    document.getElementById('recList').innerHTML=data.map(function(r,i){
+      var skip=existingSet.has((r.name||'').trim());
+      var tagsHtml=(r.tags||[]).map(function(t){return '<span class="tag">'+escHtml(t)+'</span>';}).join('');
+      var subParts=[r.author?'by '+r.author:'',r.main_characters||''].filter(Boolean).join(' · ');
+      var hasText=Boolean(r.story_summary||r.notes);
+      return '<div class="rec-item'+(skip?' skip':'')+'" id="row_'+i+'">'+
+        '<div class="rec-top">'+
+          '<input type="checkbox" class="rec-chk" id="chk_'+i+'" '+(skip?'disabled':'checked')+'/>'+
+          '<span class="rec-name">'+(i+1)+'. 《'+escHtml(r.name)+'》</span>'+
+          (subParts?'<span class="rec-sub">'+escHtml(subParts)+'</span>':'')+
+          '<span class="rec-st" id="st_'+i+'">'+(skip?'⏭ 已存在':'待导入')+'</span>'+
+        '</div>'+
+        '<div class="rec-controls">'+
+          '<label>日期 <input type="date" id="date_'+i+'" value="'+escHtml(r.review_date)+'" '+(skip?'disabled':'')+'/></label>'+
+          '<label>评分 <input type="number" id="rate_'+i+'" min="0" max="10" step="0.5" value="'+escHtml(r.rating||0)+'" '+(skip?'disabled':'')+'/></label>'+
+          '<span>'+(tagsHtml||'<span style="color:var(--muted)">无标签</span>')+'</span>'+
+          (hasText?'<button type="button" class="rec-toggle" data-toggle="'+i+'">查看梗概/读后感 ▾</button>':'')+
+        '</div>'+
+        (hasText?(
+          '<div class="rec-detail hidden" id="detail_'+i+'">'+
+            (r.story_summary?'<div class="rec-detail-block"><span class="rec-detail-label">故事梗概</span>'+escHtml(r.story_summary)+'</div>':'')+
+            (r.notes?'<div class="rec-detail-block"><span class="rec-detail-label">读后感</span>'+escHtml(r.notes)+'</div>':'')+
+          '</div>'
+        ):'')+
+      '</div>';
+    }).join('');
+
+    document.getElementById('countBadge').textContent='待导入 '+newCount+' 条 / 已存在 '+(data.length-newCount)+' 条';
+    document.getElementById('statusBox').textContent='解析完成，共 '+data.length+' 条记录，确认日期和评分后点击开始导入。';
+    document.getElementById('btnImport').disabled=newCount===0;
+    document.getElementById('actionBar').classList.remove('hidden');
+  }catch(err){
+    document.getElementById('statusBox').textContent='❌ '+(err.message||err);
+    console.error(err);
+  }
+}
+
+document.getElementById('recList').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-toggle]');
+  if(!btn)return;
+  var el=document.getElementById('detail_'+btn.dataset.toggle);
+  if(!el)return;
+  var hidden=el.classList.toggle('hidden');
+  btn.textContent=hidden?'查看梗概/读后感 ▾':'收起 ▴';
+});
+
+// File upload handler (.md / .txt / .docx)
+document.getElementById('fileInput').addEventListener('change',async function(e){
   var file=e.target.files&&e.target.files[0];
   if(!file)return;
   document.getElementById('previewCard').classList.remove('hidden');
   document.getElementById('actionBar').classList.add('hidden');
   document.getElementById('statusBox').textContent='解析中…';
-  document.getElementById('tableBody').innerHTML='';
+  document.getElementById('recList').innerHTML='';
+
   var yearM=file.name.match(/20\d\d/);
   var year=yearM?yearM[0]:String(new Date().getFullYear());
-  file.arrayBuffer().then(function(ab){
-    return JSZip.loadAsync(ab);
-  }).then(function(zip){
-    var xmlFile=zip.file('word/document.xml');
-    if(!xmlFile)throw new Error('找不到文档内容');
-    return xmlFile.async('string');
-  }).then(function(xmlText){
-    var parser=new DOMParser();
-    var xmlDoc=parser.parseFromString(xmlText,'application/xml');
-    var paras=xmlDoc.getElementsByTagName('w:p');
-    var lines=[];
-    for(var i=0;i<paras.length;i++){
-      var ts=paras[i].getElementsByTagName('w:t');
-      var line='';
-      for(var j=0;j<ts.length;j++)line+=ts[j].textContent;
-      if(line.trim())lines.push(line.trim());
+  var lowerName=file.name.toLowerCase();
+
+  try{
+    var parsed=[];
+    if(lowerName.endsWith('.docx')){
+      var ab=await file.arrayBuffer();
+      var zip=await JSZip.loadAsync(ab);
+      var xmlFile=zip.file('word/document.xml');
+      if(!xmlFile)throw new Error('找不到 Word 文档内容');
+      var xmlText=await xmlFile.async('string');
+      var parser=new DOMParser();
+      var xmlDoc=parser.parseFromString(xmlText,'application/xml');
+      var paras=xmlDoc.getElementsByTagName('w:p');
+      var lines=[];
+      for(var i=0;i<paras.length;i++){
+        var ts=paras[i].getElementsByTagName('w:t');
+        var line='';
+        for(var j=0;j<ts.length;j++)line+=ts[j].textContent;
+        if(line.trim())lines.push(line.trim());
+      }
+      parsed=parseLines(lines,year);
+    } else {
+      var text=await file.text();
+      parsed=parseMarkdownNotes(text,year);
     }
-    window._parsedData=parseLines(lines,year);
-    // Now load existing names via supabase
-    return import('https://esm.sh/@supabase/supabase-js@2');
-  }).then(function(mod){
-    var sb=mod.createClient(window.APP_CONFIG.SUPABASE_URL,window.APP_CONFIG.SUPABASE_ANON_KEY);
-    window._sb=sb;
-    return sb.auth.getSession();
-  }).then(function(res){
-    var user=res.data&&res.data.session&&res.data.session.user;
-    if(!user){alert('请先登录');window.location.href='index.html';return;}
-    window._currentUser=user;
-    return window._sb.from('spirit_records').select('name').eq('user_id',user.id);
-  }).then(function(res){
-    var existingSet=new Set((res&&res.data||[]).map(function(r){return r.name;}));
-    window._existingNames=existingSet;
-    var data=window._parsedData||[];
-    var newCount=data.filter(function(r){return!existingSet.has(r.name);}).length;
-    function esc(v){
-      return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-    }
-    // Render table
-    document.getElementById('tableBody').innerHTML=data.map(function(r,i){
-      var skip=existingSet.has(r.name);
-      var tags=(r.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join('');
-      return '<tr id="row_'+i+'" class="'+(skip?'skip':'')+'">'+
-        '<td>'+(i+1)+'</td>'+
-        '<td style="white-space:nowrap">《'+esc(r.name)+'》</td>'+
-        '<td style="color:var(--muted);font-size:11px">'+esc(r.author&&r.main_characters?r.author+' · '+r.main_characters:r.author||r.main_characters||'-')+'</td>'+
-        '<td style="white-space:nowrap">'+esc(r.review_date.slice(0,7))+'</td>'+
-        '<td>'+esc(r.rating||'-')+'</td>'+
-        '<td>'+(tags||'-')+'</td>'+
-        '<td id="st_'+i+'">'+(skip?'⏭ 已存在':'待导入')+'</td></tr>';
-    }).join('');
-    document.getElementById('countBadge').textContent='新增 '+newCount+' 条 / 跳过 '+(data.length-newCount)+' 条';
-    document.getElementById('statusBox').textContent='解析完成，共 '+data.length+' 条，'+newCount+' 条待导入';
-    document.getElementById('actionBar').classList.remove('hidden');
-  }).catch(function(err){
-    document.getElementById('statusBox').textContent='❌ '+err.message;
+    await showParsedPreview(parsed);
+  }catch(err){
+    document.getElementById('statusBox').textContent='❌ '+(err.message||err);
     console.error(err);
-  });
+  }
 });
 
-document.getElementById('btnImport').addEventListener('click',function(){
+// Paste text handler
+document.getElementById('btnParsePaste').addEventListener('click',async function(){
+  var text=document.getElementById('pasteInput').value;
+  var year=document.getElementById('pasteYear').value||String(new Date().getFullYear());
+  if(!text.trim()){alert('请先粘贴备忘录内容');return;}
+  var parsed=parseMarkdownNotes(text,year);
+  await showParsedPreview(parsed);
+});
+
+// Import button
+document.getElementById('btnImport').addEventListener('click',async function(){
   var sb=window._sb,user=window._currentUser,existingNames=window._existingNames;
   var data=window._parsedData||[];
   if(!sb||!user){alert('请先登录');return;}
+
+  var selected=data.map(function(_,i){return i;}).filter(function(i){
+    var chk=document.getElementById('chk_'+i);
+    return chk&&chk.checked&&!chk.disabled;
+  });
+  if(!selected.length){alert('没有勾选需要导入的记录');return;}
+
   document.getElementById('btnImport').disabled=true;
-  var toImport=data.filter(function(r){return!existingNames.has(r.name);});
   var done=0,errors=0;
-  function doNext(idx){
-    if(idx>=toImport.length){
-      document.getElementById('statusBox').textContent='✅ 完成！成功 '+done+' 条，失败 '+errors+' 条';
-      document.getElementById('btnImport').disabled=false;
-      return;
-    }
-    var r=toImport[idx];
-    var origIdx=data.indexOf(r);
-    document.getElementById('st_'+origIdx).textContent='导入中…';
-    sb.from('spirit_records').insert({
-      name:r.name,author:r.author||null,main_characters:r.main_characters||null,
-      review_date:r.review_date,type:r.type,rating:r.rating||0,
+
+  for(var k=0;k<selected.length;k++){
+    var i=selected[k];
+    var r=data[i];
+    var reviewDate=document.getElementById('date_'+i).value||r.review_date;
+    var rating=Number(document.getElementById('rate_'+i).value)||0;
+    document.getElementById('st_'+i).textContent='导入中…';
+
+    var res=await sb.from('spirit_records').insert({
+      name:r.name,
+      author:r.author||null,
+      main_characters:r.main_characters||null,
+      review_date:reviewDate,
+      type:r.type||'BL小说',
+      rating:rating,
       tags:r.tags&&r.tags.length?r.tags:null,
-      story_summary:r.story_summary?r.story_summary.slice(0,500):null,
-      notes:r.notes?r.notes.slice(0,2000):null,
-      is_public:false,user_id:user.id
-    }).then(function(res){
-      if(res.error){
-        var errMsg=res.error.message||res.error.code||JSON.stringify(res.error);
-document.getElementById('st_'+origIdx).textContent='❌ '+errMsg;
-console.error('Failed:',r.name,res.error);
-        document.getElementById('row_'+origIdx).className='error';
-        errors++;
-      } else {
-        document.getElementById('st_'+origIdx).textContent='✅ 完成';
-        document.getElementById('row_'+origIdx).className='done';
-        existingNames.add(r.name);done++;
-      }
-      document.getElementById('progressFill').style.width=Math.round((done+errors)/toImport.length*100)+'%';
-      document.getElementById('statusBox').textContent='已导入 '+done+' 条，失败 '+errors+' 条，共 '+toImport.length+' 条';
-      setTimeout(function(){doNext(idx+1);},1500);
+      story_summary:r.story_summary||'',
+      notes:r.notes||'',
+      quick_review:'',
+      cover_url:'',
+      intro:'',
+      is_public:false,
+      user_id:user.id
     });
+
+    if(res.error){
+      errors++;
+      var errMsg=res.error.message||res.error.code||JSON.stringify(res.error);
+      document.getElementById('st_'+i).textContent='❌ '+errMsg;
+      document.getElementById('row_'+i).className='rec-item error';
+    } else {
+      done++;
+      existingNames.add((r.name||'').trim());
+      document.getElementById('st_'+i).textContent='✅ 已导入';
+      document.getElementById('row_'+i).className='rec-item done';
+      document.getElementById('chk_'+i).checked=false;
+      document.getElementById('chk_'+i).disabled=true;
+      document.getElementById('date_'+i).disabled=true;
+      document.getElementById('rate_'+i).disabled=true;
+    }
+
+    document.getElementById('progressFill').style.width=Math.round(((done+errors)/selected.length)*100)+'%';
+    document.getElementById('statusBox').textContent='进度：成功 '+done+' 条，失败 '+errors+' 条（共 '+selected.length+' 条）';
   }
-  doNext(0);
+
+  document.getElementById('statusBox').textContent='✅ 导入完成！成功 '+done+' 条'+(errors?'，失败 '+errors+' 条':'')+'。';
+  document.getElementById('btnImport').disabled=false;
 });
 
 document.getElementById('btnReset').addEventListener('click',function(){
