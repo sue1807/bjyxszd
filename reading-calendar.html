@@ -732,6 +732,7 @@
     <div class="header-inner">
       <a href="index.html" class="back-link">← 返回</a>
       <span class="header-title">阅读日历</span>
+      <a href="reading-stats.html" class="back-link" style="font-size:12px;color:var(--muted);">阅历打卡</a>
       <span class="user-badge" id="userEmail"></span>
     </div>
   </header>
@@ -1260,7 +1261,8 @@
       if (!confirm('确定删除这个计划？删除后将自动退回仓库。')) return;
       // 先把计划数据写回仓库
       await restorePlanToWarehouse(p);
-      await supabase.from('reading_plans').delete().eq('id', p.id).eq('user_id', currentUser.id);
+      const { error } = await supabase.from('reading_plans').delete().eq('id', p.id).eq('user_id', currentUser.id);
+      if (error) { alert('删除失败：' + error.message); return; }
       document.getElementById('planDetailDialog').close();
       await fetchData(); renderCalendar();
       if (inWarehouse) renderWarehouse();  // 若当前在仓库视图，刷新列表
@@ -1531,7 +1533,8 @@
       if (!editingPlanId || !confirm('确定删除？删除后将自动退回仓库。')) return;
       const planToDelete = allPlans.find(x => String(x.id) === String(editingPlanId));
       if (planToDelete) await restorePlanToWarehouse(planToDelete);
-      await supabase.from('reading_plans').delete().eq('id', editingPlanId).eq('user_id', currentUser.id);
+      const { error } = await supabase.from('reading_plans').delete().eq('id', editingPlanId).eq('user_id', currentUser.id);
+      if (error) { alert('删除失败：' + error.message); return; }
       document.getElementById('planDialog').close();
       await fetchData(); renderCalendar();
       if (inWarehouse) renderWarehouse();  // 若当前在仓库视图，刷新列表
@@ -1715,7 +1718,8 @@
     };
     document.getElementById('btnWhDelete').onclick = async () => {
       if (!confirm('确定删除？')) return;
-      await supabase.from('novel_warehouse').delete().eq('id', id).eq('user_id', currentUser.id);
+      const { error } = await supabase.from('novel_warehouse').delete().eq('id', id).eq('user_id', currentUser.id);
+      if (error) { alert('删除失败：' + error.message); return; }
       document.getElementById('warehouseDetailDialog').close();
       await fetchWarehouse();
     };

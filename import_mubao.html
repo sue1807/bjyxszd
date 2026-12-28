@@ -95,6 +95,10 @@
     statusEl.textContent = text;
   }
 
+  function esc(v) {
+    return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
   async function init() {
     if (!SUPABASE_URL) { setStatus('未找到 config.js 配置', 'err'); return; }
     const { data } = await supabaseClient.auth.getSession();
@@ -151,11 +155,11 @@
     if (!rows.length) { previewEl.textContent = '没有解析到记录，请检查文件格式。'; return; }
     previewEl.innerHTML = rows.slice(0, 10).map((r, i) => `
       <div class="preview-item">
-        <div class="preview-title">${i+1}. 《${r.name}》</div>
+        <div class="preview-title">${i+1}. 《${esc(r.name)}》</div>
         <div class="preview-meta">
-          作者：${r.author || '—'} ｜ 主角：${r.main_characters || '—'}<br/>
-          标签：${r.tags.join(' / ') || '—'}<br/>
-          备注：${r.notes.slice(0, 100)}${r.notes.length > 100 ? '…' : ''}
+          作者：${esc(r.author || '—')} ｜ 主角：${esc(r.main_characters || '—')}<br/>
+          标签：${esc(r.tags.join(' / ') || '—')}<br/>
+          备注：${esc(r.notes.slice(0, 100))}${r.notes.length > 100 ? '…' : ''}
         </div>
       </div>
     `).join('');

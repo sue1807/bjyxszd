@@ -660,6 +660,23 @@
       color: #fff;
     }
 
+    .cal-day.has-checkin-only {
+      background: #e8efe0;
+      color: #4f633e;
+      font-weight: 600;
+    }
+
+    .cal-checkin-dot {
+      position: absolute;
+      bottom: 2px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #7c9a65;
+    }
+
+    .cal-day.selected .cal-checkin-dot { background: rgba(255,255,255,0.85); }
+
     .cal-dot {
       width: 4px;
       height: 4px;
@@ -1042,28 +1059,124 @@
     .empty-state-text { font-size: 14px; }
 
     /* ─── FAB ──────────────────────────────── */
-    .fab {
+    .fab-stack {
       position: fixed;
-      right: 20px;
-      bottom: 24px;
+      right: calc(18px + env(safe-area-inset-right));
+      bottom: calc(22px + env(safe-area-inset-bottom));
       z-index: 50;
-      width: 56px;
-      height: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .fab {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: var(--accent);
       color: #fff;
-      font-size: 26px;
+      font-size: 22px;
       line-height: 1;
       border: none;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(201,132,122,0.4);
+      box-shadow: 0 8px 22px rgba(201,132,122,0.36);
       transition: .2s;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-family: inherit;
+      font-weight: 700;
     }
 
-    .fab:hover { background: var(--accent-deep); transform: scale(1.08); }
+    .fab:hover { background: var(--accent-deep); transform: translateY(-1px) scale(1.05); }
+    .fab.fab-checkin { background: #b58d7a; font-size: 19px; }
+    .fab.fab-checkin:hover { background: #9c7462; }
+    .fab.checkin-done { background: #8faa7b; box-shadow: 0 8px 22px rgba(143,170,123,0.38); }
+    .fab.checkin-done:hover { background: #779363; }
+
+    /* ─── CHECKIN DIALOG ───────────────────── */
+    .checkin-quick-mins {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .checkin-min-chip {
+      padding: 5px 10px;
+      border-radius: 16px;
+      border: 1.5px solid var(--line);
+      background: var(--soft);
+      color: var(--accent-deep);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      min-height: unset;
+      transition: .15s;
+    }
+    .checkin-min-chip:hover { border-color: var(--accent); }
+    .checkin-min-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .checkin-day-list {
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+    .checkin-day-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .checkin-day-item-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .checkin-day-book {
+      font-weight: 500;
+      color: var(--accent-deep);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .checkin-day-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .checkin-notice {
+      font-size: 12px;
+      color: #9e5b4f;
+      background: #fff4f1;
+      border: 1px solid var(--accent-light);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+    .checkin-date-fixed {
+      width: 100%;
+      min-height: 38px;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 12px;
+      background: #f3ece7;
+      color: var(--accent-deep);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
 
     /* ─── DIALOG ───────────────────────────── */
     dialog {
@@ -1336,10 +1449,6 @@
     .app-header {
       padding-top: env(safe-area-inset-top);
     }
-    .fab {
-      bottom: calc(24px + env(safe-area-inset-bottom));
-      right: calc(20px + env(safe-area-inset-right));
-    }
 
     /* Minimum touch target size */
     .btn-sm { min-height: 32px; }
@@ -1431,6 +1540,7 @@
             <button id="btnChangeNick">修改昵称</button>
           </div>
         </div>
+        <a href="reading-stats.html" style="text-decoration:none;"><button class="btn-ghost btn-sm nav-btn-wrap">阅历<br>打卡</button></a>
         <a href="reading-calendar.html" style="text-decoration:none;"><button class="btn-ghost btn-sm nav-btn-wrap">阅读<br>日历</button></a>
         <a href="public.html" style="text-decoration:none;"><button class="btn-ghost btn-sm nav-btn-wrap">公共<br>书架</button></a>
         <button class="btn-ghost btn-sm nav-btn-wrap" id="btnSignOut">退出</button>
@@ -1488,7 +1598,57 @@
     </div>
   </div>
 
-  <button class="fab" id="btnOpenAdd">+</button>
+  <div class="fab-stack" aria-label="快捷操作">
+    <button class="fab fab-checkin" id="btnCheckin" title="今日阅读打卡" aria-label="今日阅读打卡">✓</button>
+    <button class="fab" id="btnOpenAdd" title="新增读书记录" aria-label="新增读书记录">+</button>
+  </div>
+
+  <!-- Checkin Dialog -->
+  <dialog id="checkinDialog" style="max-width:440px;">
+    <div class="modal-wrap">
+      <div class="modal-head">
+        <span class="modal-title">每日阅读打卡</span>
+        <button class="btn-ghost" id="btnCloseCheckin">关闭</button>
+      </div>
+      <div class="modal-body" style="padding:14px 16px 20px;">
+        <div id="checkinTableNotice" class="checkin-notice hidden">
+          云端打卡表 <code>reading_sessions</code> 尚未创建，请先在 Supabase SQL Editor 执行项目中的 <code>supabase_reading_sessions.sql</code> 后即可云端同步。
+        </div>
+        <div class="grid-2 form-grid">
+          <div class="field">
+            <label>打卡日期</label>
+            <div class="checkin-date-fixed" id="checkinDateDisplay">-</div>
+          </div>
+          <div class="field">
+            <label for="checkinMinutes">阅读时长（分钟）</label>
+            <input id="checkinMinutes" type="number" min="1" max="1440" step="5" value="30" placeholder="请输入分钟数" />
+          </div>
+        </div>
+        <div class="checkin-quick-mins" id="checkinQuickMins">
+          <button type="button" class="checkin-min-chip" data-mins="15">15分钟</button>
+          <button type="button" class="checkin-min-chip active" data-mins="30">30分钟</button>
+          <button type="button" class="checkin-min-chip" data-mins="45">45分钟</button>
+          <button type="button" class="checkin-min-chip" data-mins="60">1小时</button>
+          <button type="button" class="checkin-min-chip" data-mins="90">1.5小时</button>
+        </div>
+        <div class="field">
+          <label for="checkinBook">正在读的书（阅读计划）</label>
+          <input id="checkinBook" type="text" list="checkinBookOptions" placeholder="从阅读计划选择，或直接输入书名" />
+          <datalist id="checkinBookOptions"></datalist>
+        </div>
+        <div class="field">
+          <label for="checkinNote">今日阅读小结（可选）</label>
+          <input id="checkinNote" type="text" placeholder="记录进度或一句感想…" />
+        </div>
+        <div class="save-actions" style="align-items:center;">
+          <button class="btn-primary" id="btnSaveCheckin" style="flex:1;">✓ 保存打卡</button>
+          <a href="reading-stats.html" style="text-decoration:none;"><button type="button" class="btn-secondary">阅历统计 →</button></a>
+        </div>
+        <div class="status" id="checkinStatus"></div>
+        <div class="checkin-day-list" id="checkinDayList"></div>
+      </div>
+    </div>
+  </dialog>
 
   <!-- View Dialog -->
   <dialog id="viewDialog">
@@ -1708,7 +1868,12 @@
     calPrev: $('calPrev'), calNext: $('calNext'), calHint: $('calHint'),
     searchInput: $('searchInput'), recordsList: $('recordsList'),
     filterIndicator: $('filterIndicator'),
-    btnOpenAdd: $('btnOpenAdd'),
+    btnCheckin: $('btnCheckin'), btnOpenAdd: $('btnOpenAdd'),
+    checkinDialog: $('checkinDialog'), btnCloseCheckin: $('btnCloseCheckin'),
+    checkinDateDisplay: $('checkinDateDisplay'), checkinMinutes: $('checkinMinutes'),
+    checkinBook: $('checkinBook'), checkinNote: $('checkinNote'),
+    btnSaveCheckin: $('btnSaveCheckin'), checkinStatus: $('checkinStatus'),
+    checkinDayList: $('checkinDayList'), checkinTableNotice: $('checkinTableNotice'),
     viewDialog: $('viewDialog'), btnCloseView: $('btnCloseView'),
     recordDialog: $('recordDialog'), btnCloseDialog: $('btnCloseDialog'),
     btnCancelSave: $('btnCancelSave'), dialogTitle: $('dialogTitle'),
@@ -1724,6 +1889,8 @@
 
   let supabase = null, currentUser = null, allRecords = [];
   let allPlansCache = [], allWhCache = [];
+  let allSessions = [], checkinDates = new Set(), daySessionMinutes = {};
+  let sessionsTableReady = true;
   let selectedTags = new Set(), customTagsByType = {};
   let authMode = 'signin', editingRecordId = null;
   let uploadedOriginalIntroUrl = '', selectedDateFilter = '', selectedMonthFilter = '';
@@ -1740,6 +1907,40 @@
 
   function esc(v) {
     return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function localDateStr(date = new Date()) {
+    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  }
+
+  function formatDurationShort(mins) {
+    const m = Math.max(0, Math.round(Number(mins) || 0));
+    if (m < 60) return `${m}分钟`;
+    const h = Math.floor(m / 60), rem = m % 60;
+    return rem ? `${h}小时${rem}分` : `${h}小时`;
+  }
+
+  function rebuildSessionIndexes() {
+    checkinDates = new Set();
+    daySessionMinutes = {};
+    allSessions.forEach(s => {
+      if (!s.session_date) return;
+      checkinDates.add(s.session_date);
+      daySessionMinutes[s.session_date] = (daySessionMinutes[s.session_date] || 0) + (Number(s.duration_minutes) || 0);
+    });
+    updateCheckinButton();
+  }
+
+  function updateCheckinButton() {
+    const today = localDateStr();
+    const done = checkinDates.has(today);
+    const mins = daySessionMinutes[today] || 0;
+    els.btnCheckin?.classList.toggle('checkin-done', done);
+    if (els.btnCheckin) {
+      els.btnCheckin.title = done
+        ? (mins > 0 ? `今日已打卡 · ${formatDurationShort(mins)}` : '今日已打卡')
+        : '今日阅读打卡';
+    }
   }
 
   function getRatingLabel(r) {
@@ -1865,13 +2066,13 @@
     const thisMonth = `${nowYear}-${String(nowMonth).padStart(2,'0')}`;
     const monthCount = allRecords.filter(r => r.review_date && r.review_date.startsWith(thisMonth)).length;
 
-    // 判断某月是否满勤：全月每一天都被至少一条记录的阅读区间覆盖
-    // 与日历高亮逻辑一致：start_date ～ review_date 范围内的每天都算"有记录"
+    // 判断某月是否满勤：全月每一天都被阅读记录区间覆盖，或有云端阅读打卡记录
     const isMonthManqin = (yr, mo) => {
       const total = new Date(yr, mo, 0).getDate();
       const mKey = `${yr}-${String(mo).padStart(2,'0')}`;
       for (let d = 1; d <= total; d++) {
         const dk = `${mKey}-${String(d).padStart(2,'0')}`;
+        if (checkinDates.has(dk)) continue;
         const covered = allRecords.some(r => {
           const s = r.start_date || r.review_date;
           const e = r.review_date || r.start_date;
@@ -2011,6 +2212,8 @@
     for (let day = 1; day <= lastDate; day++) {
       const k = `${monthKey}-${String(day).padStart(2,'0')}`;
       const recs = dayRecs[k] || [];
+      const hasCheckin = checkinDates.has(k);
+      const mins = daySessionMinutes[k] || 0;
       const sel = selectedDateFilter === k;
       let bgStyle = '';
       if (!sel && recs.length === 1) {
@@ -2019,7 +2222,16 @@
         const c1 = colorForRec(recs[0]), c2 = colorForRec(recs[1]);
         bgStyle = `background:linear-gradient(135deg,${c1} 50%,${c2} 50%);`;
       }
-      html += `<div class="cal-day ${recs.length ? 'has-rec' : ''} ${sel ? 'selected' : ''}" style="${bgStyle}" data-datefilter="${k}">${day}</div>`;
+      const cls = [
+        'cal-day',
+        recs.length ? 'has-rec' : '',
+        (!recs.length && hasCheckin) ? 'has-checkin-only' : '',
+        sel ? 'selected' : ''
+      ].filter(Boolean).join(' ');
+      const titleTip = hasCheckin
+        ? (mins > 0 ? `${k} · 已打卡 ${formatDurationShort(mins)}` : `${k} · 已打卡`)
+        : '';
+      html += `<div class="${cls}" style="${bgStyle}" data-datefilter="${k}"${titleTip ? ` title="${esc(titleTip)}"` : ''}>${day}${hasCheckin ? '<span class="cal-checkin-dot"></span>' : ''}</div>`;
     }
     html += `</div>`;
     els.calendarWrap.innerHTML = html;
@@ -2214,19 +2426,24 @@
 
   async function signOut() {
     await supabase.auth.signOut();
-    currentUser = null; allRecords = []; selectedDateFilter = ''; selectedMonthFilter = '';
+    currentUser = null; allRecords = []; allSessions = [];
+    rebuildSessionIndexes();
+    selectedDateFilter = ''; selectedMonthFilter = '';
     showScreen('auth');
   }
 
   function onLogin() {
     // Clear previous account's data immediately before showing app screen
     allRecords = [];
+    allSessions = [];
+    rebuildSessionIndexes();
     selectedDateFilter = ''; selectedMonthFilter = '';
     loadCustomTags();
     els.userEmail.textContent = currentUser.email;
     if (currentUser.email) localStorage.setItem('remembered_login_email', currentUser.email);
     showScreen('app');
     renderStats(); renderCalendar(); renderRecords();
+    fetchSessions();
     fetchRecords().then(async () => {
       const params = new URLSearchParams(location.search);
       if (params.get('newrec') === '1') {
@@ -2266,9 +2483,135 @@
     setGlobal(`共 ${allRecords.length} 条记录`);
     // 后台静默拉取计划和仓库，供查重用
     supabase.from('reading_plans').select('id,name').eq('user_id', currentUser.id)
-      .then(r => { allPlansCache = r.data || []; });
+      .then(r => { allPlansCache = r.data || []; updateCheckinBookOptions(); });
     supabase.from('novel_warehouse').select('id,name').eq('user_id', currentUser.id)
-      .then(r => { allWhCache = r.data || []; });
+      .then(r => { allWhCache = r.data || []; updateCheckinBookOptions(); });
+    updateCheckinBookOptions();
+  }
+
+  // ── Cloud Check-in & Reading Sessions ──
+  async function fetchSessions() {
+    if (!currentUser) return;
+    const { data, error } = await supabase
+      .from('reading_sessions')
+      .select('id,session_date,book_name,duration_minutes,pages_read,source,note,created_at')
+      .eq('user_id', currentUser.id)
+      .order('session_date', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (error) {
+      const msg = String(error.message || '');
+      if (error.code === '42P01' || msg.includes('reading_sessions') || msg.includes('schema cache')) {
+        sessionsTableReady = false;
+      }
+      allSessions = [];
+      rebuildSessionIndexes();
+      return;
+    }
+    sessionsTableReady = true;
+    allSessions = data || [];
+    rebuildSessionIndexes();
+    renderStats();
+    renderCalendar();
+  }
+
+  function updateCheckinBookOptions() {
+    const dl = document.getElementById('checkinBookOptions');
+    if (!dl) return;
+    const names = [...new Set(allPlansCache.map(p => (p.name || '').trim()).filter(Boolean))];
+    dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+  }
+
+  function renderCheckinDayList(dateStr) {
+    const items = allSessions.filter(s => s.session_date === dateStr);
+    if (!items.length) {
+      els.checkinDayList.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:6px 0;">${esc(dateStr)} 暂无打卡记录</div>`;
+      return;
+    }
+    const totalMins = items.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+    els.checkinDayList.innerHTML = `
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;">
+        <span>${esc(dateStr)} 已有 ${items.length} 条打卡</span>
+        <span>合计 ${formatDurationShort(totalMins)}</span>
+      </div>
+      ${items.map(s => `
+        <div class="checkin-day-item">
+          <div class="checkin-day-item-main">
+            <div class="checkin-day-book">${s.book_name ? `《${esc(s.book_name)}》` : '日常阅读打卡'}</div>
+            <div class="checkin-day-meta">
+              ${Number(s.duration_minutes) > 0 ? `⏱ ${formatDurationShort(s.duration_minutes)}` : '✓ 仅打卡'}
+              ${s.source === 'koreader' ? ' · Kindle' : ''}
+              ${s.note ? ` · ${esc(s.note)}` : ''}
+            </div>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" style="color:var(--danger);padding:3px 7px;min-height:unset;" data-del-session="${s.id}">删除</button>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function openCheckinDialog() {
+    const today = localDateStr();
+    els.checkinDateDisplay.textContent = today;
+    els.checkinMinutes.value = '30';
+    els.checkinBook.value = '';
+    els.checkinNote.value = '';
+    els.checkinStatus.textContent = '';
+    els.checkinTableNotice.classList.toggle('hidden', sessionsTableReady);
+    document.querySelectorAll('#checkinQuickMins .checkin-min-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mins === '30');
+    });
+    updateCheckinBookOptions();
+    renderCheckinDayList(today);
+    els.checkinDialog.showModal();
+  }
+
+  async function saveCheckin() {
+    if (!currentUser) return;
+    const session_date = localDateStr();
+    const duration_minutes = parseInt(els.checkinMinutes.value, 10) || 0;
+    if (duration_minutes <= 0) {
+      els.checkinStatus.textContent = '请填写大于 0 的阅读时长（分钟）';
+      return;
+    }
+    const book_name = els.checkinBook.value.trim();
+    const note = els.checkinNote.value.trim();
+    els.btnSaveCheckin.disabled = true;
+    els.checkinStatus.textContent = '保存中…';
+    try {
+      const { error } = await supabase.from('reading_sessions').insert({
+        user_id: currentUser.id,
+        session_date,
+        book_name,
+        duration_minutes,
+        source: 'manual',
+        note
+      });
+      if (error) {
+        if (error.code === '42P01' || String(error.message || '').includes('reading_sessions')) {
+          sessionsTableReady = false;
+          els.checkinTableNotice.classList.remove('hidden');
+        }
+        els.checkinStatus.textContent = '保存失败：' + error.message;
+        return;
+      }
+      sessionsTableReady = true;
+      els.checkinTableNotice.classList.add('hidden');
+      els.checkinStatus.textContent = '✓ 打卡成功，已同步云端';
+      els.checkinBook.value = '';
+      els.checkinNote.value = '';
+      await fetchSessions();
+      renderCheckinDayList(session_date);
+    } finally {
+      els.btnSaveCheckin.disabled = false;
+    }
+  }
+
+  async function deleteSession(id) {
+    if (!confirm('确认删除这条打卡记录？')) return;
+    const { error } = await supabase.from('reading_sessions').delete().eq('id', id).eq('user_id', currentUser.id);
+    if (error) { alert('删除失败：' + error.message); return; }
+    await fetchSessions();
+    renderCheckinDayList(localDateStr());
   }
 
   async function saveRecord() {
@@ -2333,7 +2676,11 @@
 
   async function deleteRecord(id) {
     if (!confirm('确认删除这条记录？')) return;
-    await supabase.from('spirit_records').delete().eq('id', id).eq('user_id', currentUser.id);
+    const { error } = await supabase.from('spirit_records').delete().eq('id', id).eq('user_id', currentUser.id);
+    if (error) {
+      alert('删除失败：' + error.message);
+      return;
+    }
     await fetchRecords();
   }
 
@@ -2675,6 +3022,30 @@
   });
   els.recordDialog.addEventListener('close', () => renderDupHintIndex([]));
 
+  els.btnCheckin.addEventListener('click', () => openCheckinDialog());
+  els.btnCloseCheckin.addEventListener('click', () => els.checkinDialog.close());
+  els.checkinDialog.addEventListener('click', e => {
+    if (e.target === e.currentTarget) e.currentTarget.close();
+  });
+  els.btnSaveCheckin.addEventListener('click', saveCheckin);
+  document.getElementById('checkinQuickMins')?.addEventListener('click', e => {
+    const btn = e.target.closest('.checkin-min-chip');
+    if (!btn) return;
+    els.checkinMinutes.value = btn.dataset.mins;
+    document.querySelectorAll('#checkinQuickMins .checkin-min-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+  els.checkinMinutes.addEventListener('input', () => {
+    const val = String(els.checkinMinutes.value);
+    document.querySelectorAll('#checkinQuickMins .checkin-min-chip').forEach(b => {
+      b.classList.toggle('active', b.dataset.mins === val);
+    });
+  });
+  els.checkinDayList.addEventListener('click', async e => {
+    const delBtn = e.target.closest('[data-del-session]');
+    if (delBtn) await deleteSession(delBtn.dataset.delSession);
+  });
+
   els.btnOpenAdd.addEventListener('click', () => { resetForm(); loadDraft(); initAllStars(); updateRatingUI(); els.recordDialog.showModal(); });
   els.btnCloseDialog.addEventListener('click', () => els.recordDialog.close());
   document.getElementById('btnCloseView').addEventListener('click', () => document.getElementById('viewDialog').close());
@@ -2810,13 +3181,30 @@
   // CSV export
   document.getElementById('btnExportCSV')?.addEventListener('click', () => {
     if (!allRecords.length) return alert('暂无数据');
-    const cols = ['name','type','author','main_characters','rating','review_date','tags','personal_review','story_summary','notes','is_public','created_at'];
+    const range = document.getElementById('exportRange')?.value || 'all';
+    const exportRecords = allRecords.filter(r => {
+      const d = r.review_date || r.created_at || '';
+      if (range === 'all') return true;
+      if (range.startsWith('year_')) return d.slice(0, 4) === range.slice(5);
+      if (range.startsWith('month_')) {
+        const [, y, m] = range.split('_');
+        return d.slice(0, 7) === `${y}-${String(m).padStart(2, '0')}`;
+      }
+      return true;
+    });
+    if (!exportRecords.length) return alert('所选范围暂无数据');
+    const cols = ['name','type','author','main_characters','rating','review_date','tags','quick_review','story_summary','notes','is_public','created_at'];
     const headers = ['书名','类型','作者','主角','综合评分','阅读日期','标签','锐评','故事梗概','读后感','是否公开','创建时间'];
-    const rows = allRecords.map(r => cols.map(c => {
+    const safeCell = (value) => {
+      let text = String(value ?? '');
+      if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+      return `"${text.replace(/"/g,'""')}"`;
+    };
+    const rows = exportRecords.map(r => cols.map(c => {
       let v = r[c] ?? '';
       if (Array.isArray(v)) v = v.join('、');
       if (typeof v === 'boolean') v = v ? '是' : '否';
-      return `"${String(v).replace(/"/g,'""')}"`;
+      return safeCell(v);
     }).join(','));
     const csv = '\uFEFF' + headers.join(',') + String.fromCharCode(10) + rows.join(String.fromCharCode(10));
     const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});

@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>阅读阅历 · 五谷丰登</title>
+  <meta name="theme-color" content="#c9847a" />
+  <link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin />
+  <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f3ee;
+      --surface: #fcf9f6;
+      --soft: #fdf7f5;
+      --text: #3d2f2d;
+      --muted: #a08880;
+      --line: #ead8d0;
+      --accent: #c9847a;
+      --accent-light: #f2d0cc;
+      --accent-deep: #b06b62;
+      --sage: #8faa7b;
+      --sage-soft: #eaf1e3;
+      --sage-deep: #5a7347;
+      --danger: #c96060;
+      --shadow: 0 4px 18px rgba(140,90,80,0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    body {
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-weight: 300;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── Header ── */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(247,243,238,0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(234,216,208,0.7);
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-link {
+      color: var(--accent-deep);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: background .15s;
+    }
+    .back-link:hover { background: var(--accent-light); }
+
+    .page-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-deep);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      transition: .15s;
+      white-space: nowrap;
+    }
+    .nav-pill:hover { color: var(--accent-deep); border-color: var(--accent); }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: .15s;
+    }
+    .icon-btn:hover { color: var(--accent-deep); border-color: var(--accent); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .icon-btn.spinning { animation: spin .8s linear infinite; }
+
+    /* ── Main container ── */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 16px 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-gate {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .auth-gate a {
+      color: var(--accent-deep);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 20px;
+      background: var(--accent-light);
+    }
+
+    /* ── Setup notice banner ── */
+    .setup-banner {
+      background: linear-gradient(135deg, #fff6f3, #fdf0ea);
+      border: 1px solid var(--accent-light);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 12px;
+      color: #8f5046;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .setup-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .setup-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Shared Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent-deep);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── Hero Duokan Profile Card ── */
+    .hero-card {
+      background: linear-gradient(155deg, #fdf6f2 0%, #f9ece6 58%, #f6e7df 100%);
+      border: 1px solid #e8cfc6;
+      border-radius: 22px;
+      box-shadow: 0 8px 28px rgba(160,100,80,0.10);
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      top: -36px;
+      right: -28px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,132,122,0.16) 0%, rgba(201,132,122,0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .rank-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(201,132,122,0.28);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-deep);
+    }
+
+    .rank-next {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .btn-checkin-hero {
+      border: none;
+      border-radius: 22px;
+      padding: 8px 14px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(201,132,122,0.32);
+      transition: .18s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-checkin-hero:hover { background: var(--accent-deep); transform: translateY(-1px); }
+    .btn-checkin-hero.done {
+      background: var(--sage);
+      box-shadow: 0 4px 14px rgba(143,170,123,0.34);
+    }
+    .btn-checkin-hero.done:hover { background: #779462; }
+
+    /* Big reading time hero block (Duokan signature) */
+    .hero-duration-block {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(201,132,122,0.18);
+      margin-bottom: 14px;
+    }
+
+    .hero-duration-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hero-duration-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    .hero-duration-value {
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .hero-duration-value .big-num {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent-deep);
+      letter-spacing: -0.5px;
+    }
+    .hero-duration-value .unit {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      margin: 0 6px 0 2px;
+    }
+
+    .hero-week-chip {
+      font-size: 11px;
+      color: var(--accent-deep);
+      background: rgba(255,255,255,0.68);
+      border: 1px solid rgba(201,132,122,0.2);
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hero-kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 2px 4px;
+    }
+    .hero-kpi + .hero-kpi {
+      border-left: 1px solid rgba(201,132,122,0.18);
+      padding-left: 12px;
+    }
+    .hero-kpi-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .hero-kpi-num span {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+    .hero-kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .hero-kpi-sub {
+      font-size: 10px;
+      color: #b49a92;
+    }
+
+    /* ── Segmented Control (周 / 月 / 年) ── */
+    .seg-tabs {
+      display: inline-flex;
+      background: #efe6e1;
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .seg-tab.active {
+      background: #fff;
+      color: var(--accent-deep);
+      box-shadow: 0 1px 4px rgba(140,90,80,0.12);
+    }
+
+    /* ── Period Nav ── */
+    .period-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .period-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .period-arrow {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--accent-deep);
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .period-arrow:hover { background: var(--accent-light); }
+    .period-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 112px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .period-summary {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .period-summary strong {
+      color: var(--accent-deep);
+      font-weight: 600;
+    }
+
+    /* ── Bar Chart (Duokan style) ── */
+    .chart-shell {
+      position: relative;
+      padding: 14px 4px 6px 34px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid rgba(234,216,208,0.75);
+    }
+
+    .chart-gridlines {
+      position: absolute;
+      left: 34px;
+      right: 8px;
+      top: 16px;
+      bottom: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .chart-gridline {
+      border-top: 1px dashed rgba(180,145,135,0.28);
+      position: relative;
+    }
+    .chart-gridline span {
+      position: absolute;
+      left: -32px;
+      top: -8px;
+      width: 28px;
+      text-align: right;
+      font-size: 9px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-bars {
+      position: relative;
+      z-index: 1;
+      height: 148px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      padding-top: 14px;
+    }
+    .chart-bars.dense { gap: 2px; }
+
+    .bar-col {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .bar-track {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+    }
+
+    .bar-fill {
+      width: 68%;
+      max-width: 24px;
+      min-width: 4px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #d7978e 0%, #c9847a 100%);
+      transition: height .32s ease, opacity .15s, background .15s;
+      position: relative;
+    }
+    .bar-fill.zero {
+      height: 3px !important;
+      background: rgba(201,132,122,0.18);
+    }
+    .bar-col.is-today .bar-fill:not(.zero) {
+      background: linear-gradient(180deg, #a0bd8a 0%, #83a36c 100%);
+    }
+    .bar-col.selected .bar-fill {
+      background: linear-gradient(180deg, #b86c61 0%, #9b5147 100%) !important;
+      box-shadow: 0 2px 8px rgba(176,107,98,0.35);
+    }
+    .bar-col:hover .bar-fill { opacity: 0.85; }
+
+    .bar-val {
+      font-size: 9px;
+      color: var(--accent-deep);
+      font-weight: 600;
+      margin-bottom: 2px;
+      line-height: 1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+    .bar-col.show-val .bar-val,
+    .bar-col.selected .bar-val,
+    .bar-col:hover .bar-val { opacity: 1; }
+
+    .bar-x {
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.2;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-col.is-today .bar-x {
+      color: var(--sage-deep);
+      font-weight: 700;
+    }
+    .bar-col.selected .bar-x {
+      color: var(--accent-deep);
+      font-weight: 700;
+    }
+
+    /* ── Selected Period Detail Panel ── */
+    .detail-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid rgba(234,216,208,0.8);
+    }
+    .detail-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .detail-box-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-deep);
+    }
+    .btn-mini {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--accent-deep);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .btn-mini:hover { background: var(--accent-light); border-color: var(--accent); }
+
+    .session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .session-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid rgba(234,216,208,0.7);
+    }
+    .session-main { flex: 1; min-width: 0; }
+    .session-book {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .src-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 8px;
+      background: #f2e8e4;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .src-tag.koreader { background: #e8eef8; color: #3d64a8; }
+    .session-note {
+      font-size: 11px;
+      color: var(--accent-deep);
+      margin-top: 4px;
+      padding: 3px 8px;
+      background: var(--soft);
+      border-left: 2.5px solid var(--accent-light);
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    .session-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .session-dur {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-deep);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .btn-del-x {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+    .btn-del-x:hover { color: var(--danger); background: #fceaea; }
+
+    /* ── Heatmap Calendar Card ── */
+    .manqin-pill {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--accent-deep);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .manqin-pill.full {
+      background: var(--sage-soft);
+      border-color: #c5d9b5;
+      color: var(--sage-deep);
+    }
+
+    .heat-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+    .heat-wd {
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .heat-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .heat-cell {
+      aspect-ratio: 1 / 0.88;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid rgba(234,216,208,0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform .12s, border-color .12s;
+      user-select: none;
+    }
+    .heat-cell:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .heat-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .heat-cell.empty:hover { transform: none; }
+    .heat-cell.is-today {
+      border: 1.5px solid var(--accent-deep);
+    }
+    .heat-cell.lv-rec { background: #f7e6df; }
+    .heat-cell.lv-1 { background: #e6efe0; border-color: #d0dfc5; }
+    .heat-cell.lv-2 { background: #c5dab6; border-color: #afc99d; }
+    .heat-cell.lv-3 { background: #8faa7b; border-color: #7c9768; color: #fff; }
+
+    .heat-day-num {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .heat-day-mins {
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.1;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .heat-cell.lv-3 .heat-day-mins { color: rgba(255,255,255,0.9); }
+    .heat-star {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 8px;
+      color: var(--accent-deep);
+      line-height: 1;
+    }
+    .heat-cell.lv-3 .heat-star { color: #fff8dc; }
+
+    .heat-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .heat-legend-scale {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(180,150,140,0.25);
+    }
+
+    /* ── Book Footprint Ranking (Duokan style) ── */
+    .book-foot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .book-foot-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid rgba(234,216,208,0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .book-foot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .book-foot-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-deep);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .book-foot-dur {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .book-foot-bar-bg {
+      height: 6px;
+      border-radius: 4px;
+      background: #ede3dd;
+      overflow: hidden;
+    }
+    .book-foot-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent-light), var(--accent));
+    }
+    .book-foot-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .book-foot-link {
+      color: var(--accent-deep);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .book-foot-link:hover { text-decoration: underline; }
+    .book-foot-note {
+      font-size: 11px;
+      color: var(--accent-deep);
+      background: var(--soft);
+      border-left: 2.5px solid var(--accent-light);
+      padding: 4px 8px;
+      border-radius: 4px;
+      line-height: 1.5;
+    }
+    .date-fixed-box {
+      width: 100%;
+      min-height: 38px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: #f3ece7;
+      color: var(--accent-deep);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    /* ── Kindle Sync Placeholder Card ── */
+    .kindle-card {
+      background: linear-gradient(135deg, #faf6f1, #f3ece4);
+      border: 1px dashed #d7bfb5;
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kindle-info {
+      flex: 1;
+      min-width: 200px;
+    }
+    .kindle-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-deep);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .kindle-badge {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: #efe2dc;
+      color: var(--accent-deep);
+    }
+    .kindle-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── Dialogs & Forms ── */
+    dialog {
+      width: min(460px, calc(100vw - 20px));
+      border: none;
+      border-radius: 20px;
+      padding: 0;
+      box-shadow: 0 24px 60px rgba(60,30,25,0.2);
+      margin: auto;
+      background: var(--bg);
+      color: var(--text);
+    }
+    dialog::backdrop {
+      background: rgba(50,30,25,0.42);
+      backdrop-filter: blur(3px);
+    }
+    .modal-head {
+      padding: 15px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-deep);
+    }
+    .modal-body {
+      padding: 14px 18px 20px;
+      max-height: 78dvh;
+      overflow-y: auto;
+    }
+
+    .field { margin-bottom: 10px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-deep);
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: var(--soft);
+      color: var(--text);
+      outline: none;
+      font: inherit;
+      font-size: 14px;
+    }
+    input[type="date"] {
+      min-height: 38px;
+      -webkit-appearance: none;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .quick-mins {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .min-chip {
+      padding: 4px 10px;
+      border-radius: 16px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--accent-deep);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .min-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-deep); }
+    .btn-primary:disabled { opacity: 0.5; cursor: default; }
+
+    .btn-secondary {
+      background: #f0e5e0;
+      color: var(--accent-deep);
+      border: none;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--accent-light); }
+
+    .btn-ghost {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { color: var(--accent-deep); background: var(--accent-light); }
+
+    .status-msg {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .empty-tip {
+      text-align: center;
+      padding: 18px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sql-pre {
+      background: #f2ebe5;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      color: #4b3936;
+      margin: 8px 0;
+    }
+
+    @media (max-width: 480px) {
+      .hero-duration-value .big-num { font-size: 27px; }
+      .hero-kpi-num { font-size: 18px; }
+      .heat-cell { border-radius: 8px; }
+      .heat-day-num { font-size: 11px; }
+      .heat-day-mins { font-size: 8px; }
+      .card { padding: 14px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a href="index.html" class="back-link">← 书架</a>
+      <span class="page-title">阅读阅历</span>
+    </div>
+    <div class="header-right">
+      <a href="reading-calendar.html" class="nav-pill">阅读日历</a>
+      <button class="icon-btn" id="btnRefresh" title="刷新数据">↻</button>
+    </div>
+  </div>
+</header>
+
+<div id="authGate" class="auth-gate hidden">
+  <div style="font-size:36px;">🔒</div>
+  <div>请先登录后查看你的云端阅读阅历</div>
+  <a href="index.html">前往登录 →</a>
+</div>
+
+<main id="mainContent" class="container hidden">
+
+  <!-- Table setup notice -->
+  <section id="setupBanner" class="setup-banner hidden">
+    <div class="setup-banner-head">
+      <span>☁️ 云端打卡表尚未初始化</span>
+      <button class="btn-mini" id="btnShowSql">查看 / 复制建表 SQL</button>
+    </div>
+    <div>在 Supabase SQL Editor 执行 <code>supabase_reading_sessions.sql</code> 创建 <code>reading_sessions</code> 表后，即可在多设备间同步每日打卡、阅读时长和后续 Kindle KOReader 数据。</div>
+  </section>
+
+  <!-- 1. Hero Duokan Profile Card -->
+  <section class="hero-card">
+    <div class="hero-top">
+      <div class="rank-wrap">
+        <span class="rank-badge" id="rankBadge">🌱 初探书海</span>
+        <span class="rank-next" id="rankNext">记录阅读时长，点亮你的阅历徽章</span>
+      </div>
+      <button class="btn-checkin-hero" id="btnHeroCheckin">✓ 今日打卡</button>
+    </div>
+
+    <div class="hero-duration-block">
+      <div class="hero-duration-main">
+        <span class="hero-duration-label">累计阅读时长</span>
+        <div class="hero-duration-value" id="totalDurationDisplay">
+          <span class="big-num">0</span><span class="unit">小时</span><span class="big-num">0</span><span class="unit">分钟</span>
+        </div>
+      </div>
+      <div class="hero-week-chip" id="thisWeekChip">本周 0 分钟</div>
+    </div>
+
+    <div class="hero-kpis">
+      <div class="hero-kpi">
+        <div class="hero-kpi-num" id="kpiStreak">0<span>天</span></div>
+        <div class="hero-kpi-label">连续阅读</div>
+        <div class="hero-kpi-sub" id="kpiLongestStreak">最长 0 天</div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hero-kpi-num" id="kpiActiveDays">0<span>天</span></div>
+        <div class="hero-kpi-label">累计出勤</div>
+        <div class="hero-kpi-sub" id="kpiMonthDays">本月 0 天</div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hero-kpi-num" id="kpiBooks">0<span>本</span></div>
+        <div class="hero-kpi-label">已读书目</div>
+        <div class="hero-kpi-sub" id="kpiWords">累计 0 字笔记</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Reading Duration Bar Chart (Duokan Week / Month / Year) -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">📊 阅读时长</div>
+        <div class="card-sub">点击柱子可查看当日明细与阅读小结</div>
+      </div>
+      <div class="seg-tabs" id="chartModeTabs">
+        <button class="seg-tab active" data-mode="week">周</button>
+        <button class="seg-tab" data-mode="month">月</button>
+        <button class="seg-tab" data-mode="year">年</button>
+      </div>
+    </div>
+
+    <div class="period-bar">
+      <div class="period-nav">
+        <button class="period-arrow" id="btnPeriodPrev" title="上一周期">❮</button>
+        <span class="period-label" id="periodLabel">-</span>
+        <button class="period-arrow" id="btnPeriodNext" title="下一周期">❯</button>
+      </div>
+      <div class="period-summary" id="periodSummary">合计 <strong>0 分钟</strong></div>
+    </div>
+
+    <div class="chart-shell">
+      <div class="chart-gridlines" id="chartGridlines"></div>
+      <div class="chart-bars" id="chartBars"></div>
+    </div>
+
+    <div class="detail-box" id="selectedDetailBox">
+      <div class="detail-box-head">
+        <span class="detail-box-title" id="selectedDetailTitle">今日明细</span>
+        <button class="btn-mini" id="btnAddForSelected">+ 记录阅读</button>
+      </div>
+      <div class="session-list" id="selectedSessionList"></div>
+    </div>
+  </section>
+
+  <!-- 3. Monthly Check-in Heatmap Calendar -->
+  <section class="card">
+    <div class="card-head">
+      <div class="period-nav">
+        <button class="period-arrow" id="btnHeatPrev" title="上个月">❮</button>
+        <span class="period-label" id="heatMonthLabel" style="min-width:92px;">-</span>
+        <button class="period-arrow" id="btnHeatNext" title="下个月">❯</button>
+      </div>
+      <span class="manqin-pill" id="heatManqinBadge">出勤 0/30 天</span>
+    </div>
+
+    <div class="heat-weekdays">
+      <div class="heat-wd">一</div><div class="heat-wd">二</div><div class="heat-wd">三</div>
+      <div class="heat-wd">四</div><div class="heat-wd">五</div><div class="heat-wd">六</div><div class="heat-wd">日</div>
+    </div>
+    <div class="heat-grid" id="heatGrid"></div>
+
+    <div class="heat-legend">
+      <span>点击日期可在上方查看当日阅读明细</span>
+      <div class="heat-legend-scale">
+        <span>少</span>
+        <span class="swatch" style="background:var(--bg);"></span>
+        <span class="swatch" style="background:#e6efe0;"></span>
+        <span class="swatch" style="background:#c5dab6;"></span>
+        <span class="swatch" style="background:#8faa7b;"></span>
+        <span>多</span>
+        <span style="margin-left:6px;">✦ 完读书评</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Book Footprint Ranking (Duokan style) -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">📖 单书阅读时长</div>
+        <div class="card-sub">按书名汇总打卡与后续 Kindle 同步的阅读时长</div>
+      </div>
+      <span class="card-sub" id="bookFootCount"></span>
+    </div>
+    <div class="book-foot-list" id="bookFootList"></div>
+  </section>
+
+  <!-- 5. Kindle KOReader Future Integration Card -->
+  <section class="kindle-card">
+    <div class="kindle-info">
+      <div class="kindle-title">
+        <span>📱 Kindle 阅读抓取</span>
+        <span class="kindle-badge">预留接口 · 待越狱接入</span>
+      </div>
+      <div class="kindle-desc">
+        已为 <strong>KOReader（statistics.sqlite3）</strong> 预留云端字段（单书时长、页数、去重键 <code>external_key</code>）。后续完成 Kindle 越狱安装后，可直接导入或无线同步每日阅读时长，自动点亮上方全部图表与满勤。
+      </div>
+    </div>
+    <button class="btn-secondary" id="btnKindlePreview">查看接入规划</button>
+  </section>
+
+</main>
+
+<!-- Checkin / Reading Session Dialog -->
+<dialog id="sessionDialog">
+  <div class="modal-head">
+    <span class="modal-title" id="sessionDialogTitle">今日阅读打卡</span>
+    <button class="btn-ghost" id="btnCloseSession">关闭</button>
+  </div>
+  <div class="modal-body">
+    <div class="grid-2">
+      <div class="field">
+        <label>打卡日期</label>
+        <div class="date-fixed-box" id="sessDateDisplay">-</div>
+      </div>
+      <div class="field">
+        <label for="sessMinutes">阅读时长（分钟）</label>
+        <input id="sessMinutes" type="number" min="1" max="1440" step="5" value="30" />
+      </div>
+    </div>
+
+    <div class="quick-mins" id="sessQuickMins">
+      <button type="button" class="min-chip" data-mins="15">15分钟</button>
+      <button type="button" class="min-chip active" data-mins="30">30分钟</button>
+      <button type="button" class="min-chip" data-mins="45">45分钟</button>
+      <button type="button" class="min-chip" data-mins="60">1小时</button>
+      <button type="button" class="min-chip" data-mins="90">1.5小时</button>
+      <button type="button" class="min-chip" data-mins="120">2小时</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="sessBook">正在读的书（阅读计划）</label>
+        <input id="sessBook" type="text" list="bookSuggestions" placeholder="从阅读计划选择或输入" />
+        <datalist id="bookSuggestions"></datalist>
+      </div>
+      <div class="field">
+        <label for="sessPages">阅读页数（可选）</label>
+        <input id="sessPages" type="number" min="0" max="9999" placeholder="如 40" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="sessNote">阅读小结 / 摘录（可选）</label>
+      <input id="sessNote" type="text" placeholder="记录今天看到哪一章或一句感想…" />
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn-primary" id="btnSaveSession" style="flex:1;">✓ 保存到云端</button>
+      <button type="button" class="btn-secondary" id="btnCancelSession">取消</button>
+    </div>
+    <div class="status-msg" id="sessStatus"></div>
+    <div id="modalDayExisting" style="margin-top:12px;"></div>
+  </div>
+</dialog>
+
+<!-- SQL & Kindle Info Dialog -->
+<dialog id="infoDialog">
+  <div class="modal-head">
+    <span class="modal-title" id="infoDialogTitle">说明</span>
+    <button class="btn-ghost" id="btnCloseInfo">关闭</button>
+  </div>
+  <div class="modal-body" id="infoDialogBody"></div>
+</dialog>
+
+<script src="config.js"></script>
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = window.APP_CONFIG?.SUPABASE_URL || '';
+  const SUPABASE_ANON_KEY = window.APP_CONFIG?.SUPABASE_ANON_KEY || '';
+  const TYPE_ICONS = { 'BL小说': '❤️', '文学小说': '💚', '非虚构书籍': '💛', '广播剧': '🎧' };
+
+  const SETUP_SQL = `create table if not exists public.reading_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  session_date date not null,
+  book_name text not null default '',
+  duration_minutes integer not null default 0 check (duration_minutes >= 0),
+  pages_read integer not null default 0 check (pages_read >= 0),
+  source text not null default 'manual',
+  note text not null default '',
+  external_key text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_reading_sessions_user_date
+  on public.reading_sessions (user_id, session_date desc);
+
+create unique index if not exists idx_reading_sessions_user_ext
+  on public.reading_sessions (user_id, external_key)
+  where external_key is not null;
+
+alter table public.reading_sessions enable row level security;
+
+create policy "reading_sessions_select_own" on public.reading_sessions for select using (auth.uid() = user_id);
+create policy "reading_sessions_insert_own" on public.reading_sessions for insert with check (auth.uid() = user_id);
+create policy "reading_sessions_update_own" on public.reading_sessions for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "reading_sessions_delete_own" on public.reading_sessions for delete using (auth.uid() = user_id);`;
+
+  let supabase = null;
+  let currentUser = null;
+  let allRecords = [];
+  let allPlans = [];
+  let allSessions = [];
+  let tableReady = true;
+
+  // Chart state
+  let chartMode = 'week'; // 'week' | 'month' | 'year'
+  let chartCursor = new Date(); // reference date for week/month/year
+  let selectedChartKey = ''; // 'YYYY-MM-DD' for week/month, 'YYYY-MM' for year
+
+  // Heatmap state
+  let heatYear = new Date().getFullYear();
+  let heatMonth = new Date().getMonth() + 1;
+
+  function esc(v) {
+    return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function localDateStr(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function parseDateStr(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function addDays(d, n) {
+    const c = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    return c;
+  }
+
+  function formatDuration(mins) {
+    const m = Math.max(0, Math.round(Number(mins) || 0));
+    if (m === 0) return '0 分钟';
+    if (m < 60) return `${m} 分钟`;
+    const h = Math.floor(m / 60), rem = m % 60;
+    return rem ? `${h} 小时 ${rem} 分` : `${h} 小时`;
+  }
+
+  function formatShortMins(mins) {
+    const m = Math.max(0, Math.round(Number(mins) || 0));
+    if (m === 0) return '';
+    if (m < 60) return `${m}m`;
+    const h = (m / 60);
+    return Number.isInteger(h) ? `${h}h` : `${h.toFixed(1)}h`;
+  }
+
+  // Monday of week containing date d
+  function getWeekStart(d) {
+    const wd = (d.getDay() + 6) % 7; // Mon=0 .. Sun=6
+    return addDays(d, -wd);
+  }
+
+  // Build set of all active reading dates (sessions + record start~end intervals)
+  function getActiveDateSet() {
+    const set = new Set();
+    allSessions.forEach(s => { if (s.session_date) set.add(s.session_date); });
+    allRecords.forEach(r => {
+      const s = r.start_date || r.review_date;
+      const e = r.review_date || r.start_date;
+      if (!s || !e || s > e) return;
+      const cur = parseDateStr(s);
+      const end = parseDateStr(e);
+      let guard = 0;
+      while (cur <= end && guard++ < 400) {
+        set.add(localDateStr(cur));
+        cur.setDate(cur.getDate() + 1);
+      }
+    });
+    return set;
+  }
+
+  function getRecordCoveredDateSet() {
+    const set = new Set();
+    allRecords.forEach(r => {
+      const s = r.start_date || r.review_date;
+      const e = r.review_date || r.start_date;
+      if (!s || !e || s > e) return;
+      const cur = parseDateStr(s);
+      const end = parseDateStr(e);
+      let guard = 0;
+      while (cur <= end && guard++ < 400) {
+        set.add(localDateStr(cur));
+        cur.setDate(cur.getDate() + 1);
+      }
+    });
+    return set;
+  }
+
+  function getFinishedDateSet() {
+    const set = new Set();
+    allRecords.forEach(r => { if (r.review_date) set.add(r.review_date); });
+    return set;
+  }
+
+  function calcStreaks(activeSet) {
+    const today = localDateStr();
+    const yesterday = localDateStr(addDays(new Date(), -1));
+
+    // Current streak: start from today if active, else yesterday if active
+    let current = 0;
+    let probe = activeSet.has(today) ? new Date() : (activeSet.has(yesterday) ? addDays(new Date(), -1) : null);
+    if (probe) {
+      while (activeSet.has(localDateStr(probe))) {
+        current++;
+        probe = addDays(probe, -1);
+      }
+    }
+
+    // Longest streak across all sorted active dates
+    const sorted = [...activeSet].sort();
+    let longest = 0, run = 0, prevDate = null;
+    sorted.forEach(ds => {
+      const dt = parseDateStr(ds);
+      if (prevDate && Math.round((dt - prevDate) / 86400000) === 1) {
+        run++;
+      } else {
+        run = 1;
+      }
+      if (run > longest) longest = run;
+      prevDate = dt;
+    });
+    return { current, longest };
+  }
+
+  function getRankInfo(totalMins) {
+    const hours = totalMins / 60;
+    const tiers = [
+      { min: 0,   badge: '🌱 初探书海',   next: 10,  nextName: '书卷常客' },
+      { min: 10,  badge: '📖 书卷常客',   next: 30,  nextName: '勤劳小蜜蜂' },
+      { min: 30,  badge: '🐝 勤劳小蜜蜂', next: 100, nextName: '墨香行者' },
+      { min: 100, badge: '✨ 墨香行者',   next: 300, nextName: '藏书阁主' },
+      { min: 300, badge: '🏛 藏书阁主',   next: null, nextName: '' }
+    ];
+    let cur = tiers[0];
+    for (const t of tiers) { if (hours >= t.min) cur = t; }
+    const nextText = cur.next
+      ? `再读 ${Math.max(1, Math.ceil(cur.next - hours))} 小时升级「${cur.nextName}」`
+      : '已达成最高阅历称号 · 继续享受阅读吧';
+    return { badge: cur.badge, nextText };
+  }
+
+  // ── Data Loading ──
+  async function loadAllData() {
+    const btn = document.getElementById('btnRefresh');
+    btn.classList.add('spinning');
+    try {
+      const [recRes, planRes, sessRes] = await Promise.all([
+        supabase.from('spirit_records')
+          .select('id,name,type,rating,author,start_date,review_date,story_summary,notes,quick_review')
+          .eq('user_id', currentUser.id)
+          .order('review_date', { ascending: false, nullsFirst: false }),
+        supabase.from('reading_plans')
+          .select('id,name,author,planned_start')
+          .eq('user_id', currentUser.id),
+        supabase.from('reading_sessions')
+          .select('id,session_date,book_name,duration_minutes,pages_read,source,note,created_at')
+          .eq('user_id', currentUser.id)
+          .order('session_date', { ascending: false })
+          .order('created_at', { ascending: false })
+      ]);
+
+      allRecords = recRes.data || [];
+      allPlans = planRes.data || [];
+
+      if (sessRes.error) {
+        const msg = String(sessRes.error.message || '');
+        if (sessRes.error.code === '42P01' || msg.includes('reading_sessions') || msg.includes('schema cache')) {
+          tableReady = false;
+        }
+        allSessions = [];
+      } else {
+        tableReady = true;
+        allSessions = sessRes.data || [];
+      }
+
+      document.getElementById('setupBanner').classList.toggle('hidden', tableReady);
+      updateBookSuggestions();
+      renderAll();
+    } finally {
+      btn.classList.remove('spinning');
+    }
+  }
+
+  function updateBookSuggestions() {
+    const dl = document.getElementById('bookSuggestions');
+    const names = [...new Set(allPlans.map(p => (p.name || '').trim()).filter(Boolean))];
+    dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+  }
+
+  function renderAll() {
+    renderHero();
+    renderChart();
+    renderHeatmap();
+    renderBookFootprints();
+  }
+
+  // ── 1. Hero Card ──
+  function renderHero() {
+    const totalMins = allSessions.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+    const totalH = Math.floor(totalMins / 60);
+    const totalRemM = totalMins % 60;
+    document.getElementById('totalDurationDisplay').innerHTML =
+      `<span class="big-num">${totalH}</span><span class="unit">小时</span><span class="big-num">${totalRemM}</span><span class="unit">分钟</span>`;
+
+    const rank = getRankInfo(totalMins);
+    document.getElementById('rankBadge').textContent = rank.badge;
+    document.getElementById('rankNext').textContent = rank.nextText;
+
+    // This week duration
+    const ws = localDateStr(getWeekStart(new Date()));
+    const we = localDateStr(addDays(getWeekStart(new Date()), 6));
+    const weekMins = allSessions
+      .filter(s => s.session_date >= ws && s.session_date <= we)
+      .reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+    document.getElementById('thisWeekChip').textContent = `本周 ${formatDuration(weekMins)}`;
+
+    // Today check-in button
+    const today = localDateStr();
+    const todayItems = allSessions.filter(s => s.session_date === today);
+    const todayMins = todayItems.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+    const btn = document.getElementById('btnHeroCheckin');
+    if (todayItems.length > 0) {
+      btn.classList.add('done');
+      btn.textContent = todayMins > 0 ? `✓ 今日已读 ${formatDuration(todayMins)}` : '✓ 今日已打卡';
+    } else {
+      btn.classList.remove('done');
+      btn.textContent = '✓ 今日打卡';
+    }
+
+    // Active days & Streaks
+    const activeSet = getActiveDateSet();
+    const { current, longest } = calcStreaks(activeSet);
+    const thisMonthPrefix = today.slice(0, 7);
+    const monthActiveDays = [...activeSet].filter(d => d.startsWith(thisMonthPrefix)).length;
+
+    document.getElementById('kpiStreak').innerHTML = `${current}<span>天</span>`;
+    document.getElementById('kpiLongestStreak').textContent = `最长连续 ${longest} 天`;
+    document.getElementById('kpiActiveDays').innerHTML = `${activeSet.size}<span>天</span>`;
+    document.getElementById('kpiMonthDays').textContent = `本月出勤 ${monthActiveDays} 天`;
+
+    const totalWords = allRecords.reduce((sum, r) =>
+      sum + (r.story_summary || '').length + (r.notes || '').length + (r.quick_review || '').length, 0);
+    const wordText = totalWords >= 10000 ? `${(totalWords / 10000).toFixed(1)}万字` : `${totalWords}字`;
+    document.getElementById('kpiBooks').innerHTML = `${allRecords.length}<span>本</span>`;
+    document.getElementById('kpiWords').textContent = `累计 ${wordText}笔记`;
+  }
+
+  // ── 2. Bar Chart (Week / Month / Year) ──
+  function renderChart() {
+    const today = localDateStr();
+    const slots = [];
+    let label = '';
+
+    if (chartMode === 'week') {
+      const start = getWeekStart(chartCursor);
+      const end = addDays(start, 6);
+      label = `${start.getMonth() + 1}月${start.getDate()}日 - ${end.getMonth() + 1}月${end.getDate()}日`;
+      const wds = ['一','二','三','四','五','六','日'];
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(start, i);
+        const key = localDateStr(d);
+        const mins = allSessions.filter(s => s.session_date === key)
+          .reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+        slots.push({ key, xLabel: wds[i], mins, isToday: key === today, showVal: mins > 0 });
+      }
+    } else if (chartMode === 'month') {
+      const y = chartCursor.getFullYear();
+      const m = chartCursor.getMonth() + 1;
+      const lastDay = new Date(y, m, 0).getDate();
+      label = `${y}年${m}月`;
+      for (let day = 1; day <= lastDay; day++) {
+        const key = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const mins = allSessions.filter(s => s.session_date === key)
+          .reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+        const showX = day === 1 || day % 5 === 0 || day === lastDay;
+        slots.push({ key, xLabel: showX ? String(day) : '', mins, isToday: key === today, showVal: false });
+      }
+    } else {
+      const y = chartCursor.getFullYear();
+      label = `${y}年`;
+      const curMonthKey = today.slice(0, 7);
+      for (let m = 1; m <= 12; m++) {
+        const key = `${y}-${String(m).padStart(2, '0')}`;
+        const mins = allSessions.filter(s => (s.session_date || '').startsWith(key))
+          .reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+        slots.push({ key, xLabel: `${m}月`, mins, isToday: key === curMonthKey, showVal: mins > 0 });
+      }
+    }
+
+    // Ensure a valid selectedChartKey
+    if (!slots.some(s => s.key === selectedChartKey)) {
+      const todaySlot = slots.find(s => s.isToday);
+      selectedChartKey = todaySlot ? todaySlot.key : slots[slots.length - 1].key;
+    }
+
+    const totalMins = slots.reduce((s, x) => s + x.mins, 0);
+    const activeSlots = slots.filter(x => x.mins > 0).length;
+    const avgMins = activeSlots ? Math.round(totalMins / activeSlots) : 0;
+    const maxMins = Math.max(...slots.map(x => x.mins), chartMode === 'year' ? 120 : 60);
+    // Nice ceiling for y-axis
+    const niceMax = chartMode === 'year'
+      ? Math.ceil(maxMins / 60) * 60
+      : Math.ceil(maxMins / 30) * 30;
+
+    document.getElementById('periodLabel').textContent = label;
+    document.getElementById('periodSummary').innerHTML =
+      `合计 <strong>${formatDuration(totalMins)}</strong>${activeSlots ? ` · 日均 ${formatDuration(avgMins)}` : ''}`;
+
+    // Gridlines (top, mid, 0)
+    const fmtAxis = v => v >= 60 ? `${(v / 60).toFixed(v % 60 ? 1 : 0)}h` : `${v}m`;
+    document.getElementById('chartGridlines').innerHTML = `
+      <div class="chart-gridline"><span>${fmtAxis(niceMax)}</span></div>
+      <div class="chart-gridline"><span>${fmtAxis(Math.round(niceMax / 2))}</span></div>
+      <div class="chart-gridline"><span>0</span></div>
+    `;
+
+    const barsEl = document.getElementById('chartBars');
+    barsEl.classList.toggle('dense', chartMode === 'month');
+    barsEl.innerHTML = slots.map(s => {
+      const pct = s.mins > 0 ? Math.max(6, Math.round((s.mins / niceMax) * 100)) : 0;
+      const cls = [
+        'bar-col',
+        s.isToday ? 'is-today' : '',
+        s.key === selectedChartKey ? 'selected' : '',
+        s.showVal ? 'show-val' : ''
+      ].filter(Boolean).join(' ');
+      return `
+        <div class="${cls}" data-ckey="${s.key}" title="${s.key} · ${formatDuration(s.mins)}">
+          <span class="bar-val">${formatShortMins(s.mins)}</span>
+          <div class="bar-track">
+            <div class="bar-fill${s.mins === 0 ? ' zero' : ''}" style="height:${pct}%;"></div>
+          </div>
+          <span class="bar-x">${s.xLabel}</span>
+        </div>
+      `;
+    }).join('');
+
+    renderSelectedDetail();
+  }
+
+  function renderSelectedDetail() {
+    const key = selectedChartKey;
+    const isMonthKey = key.length === 7;
+    const items = isMonthKey
+      ? allSessions.filter(s => (s.session_date || '').startsWith(key))
+      : allSessions.filter(s => s.session_date === key);
+    const totalMins = items.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+
+    document.getElementById('selectedDetailTitle').textContent = isMonthKey
+      ? `${key} 阅读记录（${formatDuration(totalMins)}）`
+      : `${key} 阅读明细${totalMins > 0 ? ` · ${formatDuration(totalMins)}` : ''}`;
+
+    const addBtn = document.getElementById('btnAddForSelected');
+    const isToday = key === localDateStr();
+    addBtn.classList.toggle('hidden', !isToday);
+    addBtn.textContent = '+ 今日打卡';
+
+    const listEl = document.getElementById('selectedSessionList');
+    if (!items.length) {
+      listEl.innerHTML = `<div class="empty-tip">${isMonthKey ? '本月暂无时长记录' : (isToday ? '今天还没有打卡记录，点右上角记录今日阅读' : '这一天没有阅读打卡记录')}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map(s => {
+      const srcLabel = s.source === 'koreader' ? 'Kindle' : (s.source === 'timer' ? '计时' : '打卡');
+      return `
+        <div class="session-item">
+          <div class="session-main">
+            <div class="session-book">
+              <span>${s.book_name ? `《${esc(s.book_name)}》` : '日常阅读打卡'}</span>
+              <span class="src-tag ${s.source === 'koreader' ? 'koreader' : ''}">${srcLabel}</span>
+              ${isMonthKey ? `<span class="src-tag">${esc(s.session_date.slice(5))}</span>` : ''}
+            </div>
+            ${(s.note || s.pages_read > 0) ? `<div class="session-note">${s.pages_read > 0 ? `读了 ${s.pages_read} 页` : ''}${s.pages_read > 0 && s.note ? ' · ' : ''}${esc(s.note || '')}</div>` : ''}
+          </div>
+          <div class="session-right">
+            <span class="session-dur">${Number(s.duration_minutes) > 0 ? formatDuration(s.duration_minutes) : '✓ 已打卡'}</span>
+            <button class="btn-del-x" title="删除" data-del-id="${s.id}">×</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ── 3. Monthly Heatmap Calendar ──
+  function renderHeatmap() {
+    const today = localDateStr();
+    const mKey = `${heatYear}-${String(heatMonth).padStart(2, '0')}`;
+    document.getElementById('heatMonthLabel').textContent = `${heatYear}年${heatMonth}月`;
+
+    const firstDay = new Date(heatYear, heatMonth - 1, 1);
+    const lastDate = new Date(heatYear, heatMonth, 0).getDate();
+    const startWd = (firstDay.getDay() + 6) % 7;
+
+    const dayMins = {};
+    const dayHasCheckin = new Set();
+    allSessions.forEach(s => {
+      if (!s.session_date || !s.session_date.startsWith(mKey)) return;
+      dayHasCheckin.add(s.session_date);
+      dayMins[s.session_date] = (dayMins[s.session_date] || 0) + (Number(s.duration_minutes) || 0);
+    });
+
+    const recCovered = getRecordCoveredDateSet();
+    const finishedDates = getFinishedDateSet();
+
+    let activeCount = 0;
+    let html = '';
+    for (let i = 0; i < startWd; i++) html += `<div class="heat-cell empty"></div>`;
+
+    for (let d = 1; d <= lastDate; d++) {
+      const k = `${mKey}-${String(d).padStart(2, '0')}`;
+      const mins = dayMins[k] || 0;
+      const checked = dayHasCheckin.has(k);
+      const hasRec = recCovered.has(k);
+      const finished = finishedDates.has(k);
+      if (checked || hasRec) activeCount++;
+
+      let lv = '';
+      if (mins >= 60) lv = 'lv-3';
+      else if (mins >= 30) lv = 'lv-2';
+      else if (checked) lv = 'lv-1';
+      else if (hasRec) lv = 'lv-rec';
+
+      const minsText = mins > 0 ? formatShortMins(mins) : (checked ? '✓' : '');
+      html += `
+        <div class="heat-cell ${lv}${k === today ? ' is-today' : ''}" data-hdate="${k}" title="${k}${mins > 0 ? ' · ' + formatDuration(mins) : (checked ? ' · 已打卡' : '')}">
+          ${finished ? '<span class="heat-star">✦</span>' : ''}
+          <span class="heat-day-num">${d}</span>
+          <span class="heat-day-mins">${minsText}</span>
+        </div>
+      `;
+    }
+
+    document.getElementById('heatGrid').innerHTML = html;
+    const badge = document.getElementById('heatManqinBadge');
+    const isFull = activeCount >= lastDate;
+    badge.classList.toggle('full', isFull);
+    badge.textContent = isFull ? `🌸 本月满勤 (${activeCount}/${lastDate}天)` : `出勤 ${activeCount}/${lastDate} 天`;
+  }
+
+  // ── 4. Book Footprint Ranking ──
+  function renderBookFootprints() {
+    const recMap = new Map();
+    allRecords.forEach(r => {
+      if (r.name) recMap.set(r.name.trim(), r);
+    });
+
+    const bookMap = new Map();
+    allSessions.forEach(s => {
+      const name = (s.book_name || '').trim();
+      if (!name) return;
+      if (!bookMap.has(name)) {
+        bookMap.set(name, { name, mins: 0, pages: 0, days: new Set(), lastDate: '', latestNote: '', sources: new Set() });
+      }
+      const b = bookMap.get(name);
+      b.mins += Number(s.duration_minutes) || 0;
+      b.pages += Number(s.pages_read) || 0;
+      if (s.session_date) {
+        b.days.add(s.session_date);
+        if (s.session_date > b.lastDate) b.lastDate = s.session_date;
+      }
+      if (!b.latestNote && s.note && s.note.trim()) {
+        b.latestNote = s.note.trim();
+      }
+      if (s.source) b.sources.add(s.source);
+    });
+
+    const list = [...bookMap.values()].sort((a, b) => b.mins - a.mins || b.lastDate.localeCompare(a.lastDate));
+    document.getElementById('bookFootCount').textContent = list.length ? `共 ${list.length} 本` : '';
+
+    const container = document.getElementById('bookFootList');
+    if (!list.length) {
+      container.innerHTML = `<div class="empty-tip">打卡时填写书名（或后续导入 Kindle KOReader 数据），这里会自动生成每本书的阅读时长排行</div>`;
+      return;
+    }
+
+    const maxMins = Math.max(...list.map(x => x.mins), 30);
+    container.innerHTML = list.slice(0, 12).map(b => {
+      const rec = recMap.get(b.name);
+      const pct = Math.max(8, Math.round((b.mins / maxMins) * 100));
+      const icon = rec ? (TYPE_ICONS[rec.type] || '📖') : '📖';
+      const rightAction = rec
+        ? `<span>★ ${rec.rating} · 已入书架</span>`
+        : `<a class="book-foot-link" href="index.html?newrec=1&name=${encodeURIComponent(b.name)}">写书评 →</a>`;
+      return `
+        <div class="book-foot-item">
+          <div class="book-foot-top">
+            <span class="book-foot-name">${icon} ${esc(b.name)}</span>
+            <span class="book-foot-dur">${b.mins > 0 ? formatDuration(b.mins) : `${b.days.size} 天打卡`}</span>
+          </div>
+          <div class="book-foot-bar-bg">
+            <div class="book-foot-bar-fill" style="width:${pct}%;"></div>
+          </div>
+          <div class="book-foot-meta">
+            <span>共读 ${b.days.size} 天${b.pages > 0 ? ` · ${b.pages} 页` : ''} · 最近 ${esc(b.lastDate)}</span>
+            ${rightAction}
+          </div>
+          ${b.latestNote ? `<div class="book-foot-note">💬 ${esc(b.latestNote)}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ── Session Dialog (Add / Backfill / Delete) ──
+  function renderModalExisting(dateStr) {
+    const items = allSessions.filter(s => s.session_date === dateStr);
+    const wrap = document.getElementById('modalDayExisting');
+    if (!items.length) { wrap.innerHTML = ''; return; }
+    wrap.innerHTML = `
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;border-top:1px solid var(--line);padding-top:10px;">
+        ${esc(dateStr)} 已有记录（${items.length} 条）
+      </div>
+      <div class="session-list">
+        ${items.map(s => `
+          <div class="session-item">
+            <div class="session-main">
+              <div class="session-book">${s.book_name ? `《${esc(s.book_name)}》` : '日常阅读打卡'}</div>
+              ${s.note ? `<div class="session-note">${esc(s.note)}</div>` : ''}
+            </div>
+            <div class="session-right">
+              <span class="session-dur">${Number(s.duration_minutes) > 0 ? formatDuration(s.duration_minutes) : '✓'}</span>
+              <button class="btn-del-x" data-modal-del="${s.id}" title="删除">×</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function openSessionDialog() {
+    const today = localDateStr();
+    document.getElementById('sessionDialogTitle').textContent = '今日阅读打卡';
+    document.getElementById('sessDateDisplay').textContent = today;
+    document.getElementById('sessMinutes').value = '30';
+    document.getElementById('sessBook').value = '';
+    document.getElementById('sessPages').value = '';
+    document.getElementById('sessNote').value = '';
+    document.getElementById('sessStatus').textContent = '';
+    document.querySelectorAll('#sessQuickMins .min-chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.mins === '30');
+    });
+    renderModalExisting(today);
+    document.getElementById('sessionDialog').showModal();
+  }
+
+  async function saveSession() {
+    if (!currentUser) return;
+    const btn = document.getElementById('btnSaveSession');
+    const statusEl = document.getElementById('sessStatus');
+    const session_date = localDateStr();
+    const duration_minutes = parseInt(document.getElementById('sessMinutes').value, 10) || 0;
+    if (duration_minutes <= 0) {
+      statusEl.textContent = '请填写大于 0 的阅读时长（分钟）';
+      return;
+    }
+    const pages_read = Math.max(0, parseInt(document.getElementById('sessPages').value, 10) || 0);
+    const book_name = document.getElementById('sessBook').value.trim();
+    const note = document.getElementById('sessNote').value.trim();
+
+    btn.disabled = true;
+    statusEl.textContent = '正在同步到云端…';
+    try {
+      const { error } = await supabase.from('reading_sessions').insert({
+        user_id: currentUser.id,
+        session_date,
+        book_name,
+        duration_minutes,
+        pages_read,
+        source: 'manual',
+        note
+      });
+      if (error) {
+        statusEl.textContent = '保存失败：' + error.message;
+        return;
+      }
+      statusEl.textContent = '✓ 已保存到云端';
+      document.getElementById('sessBook').value = '';
+      document.getElementById('sessPages').value = '';
+      document.getElementById('sessNote').value = '';
+      selectedChartKey = chartMode === 'year' ? session_date.slice(0, 7) : session_date;
+      await loadAllData();
+      renderModalExisting(session_date);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function deleteSessionById(id) {
+    if (!confirm('确认删除这条阅读打卡记录？')) return;
+    const { error } = await supabase.from('reading_sessions').delete().eq('id', id).eq('user_id', currentUser.id);
+    if (error) { alert('删除失败：' + error.message); return; }
+    await loadAllData();
+    if (document.getElementById('sessionDialog').open) {
+      renderModalExisting(localDateStr());
+    }
+  }
+
+  // ── Info Modals ──
+  function showSqlModal() {
+    document.getElementById('infoDialogTitle').textContent = 'Supabase 云端建表 SQL';
+    document.getElementById('infoDialogBody').innerHTML = `
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">打开 Supabase 控制台 → <strong>SQL Editor</strong> → 粘贴运行以下脚本（也可直接查看仓库中的 <code>supabase_reading_sessions.sql</code>）：</p>
+      <pre class="sql-pre">${esc(SETUP_SQL)}</pre>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn-primary" id="btnCopySql" style="flex:1;">📋 一键复制 SQL</button>
+      </div>
+      <div class="status-msg" id="copySqlTip"></div>
+    `;
+    document.getElementById('btnCopySql').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(SETUP_SQL);
+        document.getElementById('copySqlTip').textContent = '✓ 已复制到剪贴板，去 Supabase 运行后刷新本页即可';
+      } catch {
+        document.getElementById('copySqlTip').textContent = '复制失败，请手动选中上方 SQL 复制';
+      }
+    };
+    document.getElementById('infoDialog').showModal();
+  }
+
+  function showKindlePlanModal() {
+    document.getElementById('infoDialogTitle').textContent = 'Kindle KOReader 自动抓取规划';
+    document.getElementById('infoDialogBody').innerHTML = `
+      <div style="font-size:13px;line-height:1.8;color:var(--text);display:flex;flex-direction:column;gap:10px;">
+        <div>等你完成 Kindle 越狱并安装 <strong>KOReader</strong> 后，阅读时长会自动保存在设备目录 <code>koreader/settings/statistics.sqlite3</code> 中。</div>
+        <div style="background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;">
+          <div style="font-weight:600;color:var(--accent-deep);margin-bottom:4px;">后续支持两种同步方式：</div>
+          <div>1. <strong>本地文件一键导入</strong>：本页增加 <code>statistics.sqlite3</code> 上传入口，浏览器内解析每本书每日阅读时长与页数，按 <code>external_key</code> 去重写入云端。</div>
+          <div style="margin-top:4px;">2. <strong>Kindle 无线自动同步</strong>：通过轻量 KOReader 插件，在 Kindle 连 Wi-Fi 时自动把阅读数据推送到 Supabase <code>reading_sessions</code> 表。</div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">当前页面已全部基于 <code>reading_sessions</code> 渲染，后续接入 Kindle 时无需重构页面或改表。</div>
+      </div>
+    `;
+    document.getElementById('infoDialog').showModal();
+  }
+
+  // ── Events ──
+  function bindEvents() {
+    document.getElementById('btnRefresh').addEventListener('click', loadAllData);
+    document.getElementById('btnHeroCheckin').addEventListener('click', () => openSessionDialog());
+    document.getElementById('btnShowSql').addEventListener('click', showSqlModal);
+    document.getElementById('btnKindlePreview').addEventListener('click', showKindlePlanModal);
+
+    document.getElementById('btnCloseSession').addEventListener('click', () => document.getElementById('sessionDialog').close());
+    document.getElementById('btnCancelSession').addEventListener('click', () => document.getElementById('sessionDialog').close());
+    document.getElementById('btnSaveSession').addEventListener('click', saveSession);
+    document.getElementById('sessionDialog').addEventListener('click', e => {
+      if (e.target === e.currentTarget) e.currentTarget.close();
+    });
+    document.getElementById('sessQuickMins').addEventListener('click', e => {
+      const chip = e.target.closest('.min-chip');
+      if (!chip) return;
+      document.getElementById('sessMinutes').value = chip.dataset.mins;
+      document.querySelectorAll('#sessQuickMins .min-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+    document.getElementById('sessMinutes').addEventListener('input', e => {
+      const val = String(e.target.value);
+      document.querySelectorAll('#sessQuickMins .min-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.mins === val);
+      });
+    });
+    document.getElementById('modalDayExisting').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-modal-del]');
+      if (btn) await deleteSessionById(btn.dataset.modalDel);
+    });
+
+    document.getElementById('btnCloseInfo').addEventListener('click', () => document.getElementById('infoDialog').close());
+    document.getElementById('infoDialog').addEventListener('click', e => {
+      if (e.target === e.currentTarget) e.currentTarget.close();
+    });
+
+    // Chart mode switch
+    document.getElementById('chartModeTabs').addEventListener('click', e => {
+      const tab = e.target.closest('.seg-tab');
+      if (!tab) return;
+      chartMode = tab.dataset.mode;
+      chartCursor = new Date();
+      selectedChartKey = '';
+      document.querySelectorAll('#chartModeTabs .seg-tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderChart();
+    });
+
+    document.getElementById('btnPeriodPrev').addEventListener('click', () => {
+      if (chartMode === 'week') chartCursor = addDays(chartCursor, -7);
+      else if (chartMode === 'month') chartCursor = new Date(chartCursor.getFullYear(), chartCursor.getMonth() - 1, 1);
+      else chartCursor = new Date(chartCursor.getFullYear() - 1, 0, 1);
+      selectedChartKey = '';
+      renderChart();
+    });
+    document.getElementById('btnPeriodNext').addEventListener('click', () => {
+      if (chartMode === 'week') chartCursor = addDays(chartCursor, 7);
+      else if (chartMode === 'month') chartCursor = new Date(chartCursor.getFullYear(), chartCursor.getMonth() + 1, 1);
+      else chartCursor = new Date(chartCursor.getFullYear() + 1, 0, 1);
+      selectedChartKey = '';
+      renderChart();
+    });
+
+    document.getElementById('chartBars').addEventListener('click', e => {
+      const col = e.target.closest('.bar-col');
+      if (!col) return;
+      selectedChartKey = col.dataset.ckey;
+      document.querySelectorAll('#chartBars .bar-col').forEach(c => c.classList.toggle('selected', c === col));
+      renderSelectedDetail();
+    });
+
+    document.getElementById('btnAddForSelected').addEventListener('click', () => {
+      openSessionDialog();
+    });
+
+    document.getElementById('selectedSessionList').addEventListener('click', async e => {
+      const del = e.target.closest('[data-del-id]');
+      if (del) await deleteSessionById(del.dataset.delId);
+    });
+
+    // Heatmap controls
+    document.getElementById('btnHeatPrev').addEventListener('click', () => {
+      heatMonth--; if (heatMonth < 1) { heatMonth = 12; heatYear--; }
+      renderHeatmap();
+    });
+    document.getElementById('btnHeatNext').addEventListener('click', () => {
+      heatMonth++; if (heatMonth > 12) { heatMonth = 1; heatYear++; }
+      renderHeatmap();
+    });
+    document.getElementById('heatGrid').addEventListener('click', e => {
+      const cell = e.target.closest('.heat-cell:not(.empty)');
+      if (!cell || !cell.dataset.hdate) return;
+      const dStr = cell.dataset.hdate;
+      if (dStr === localDateStr()) {
+        openSessionDialog();
+        return;
+      }
+      // Switch chart to that day's month and highlight it in the detail box
+      chartMode = 'month';
+      chartCursor = parseDateStr(dStr);
+      selectedChartKey = dStr;
+      document.querySelectorAll('#chartModeTabs .seg-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.mode === 'month');
+      });
+      renderChart();
+      document.getElementById('selectedDetailBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  // ── Init ──
+  async function init() {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      document.getElementById('authGate').classList.remove('hidden');
+      return;
+    }
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data: { session } } = await supabase.auth.getSession();
+    currentUser = session?.user ?? null;
+
+    if (!currentUser) {
+      document.getElementById('authGate').classList.remove('hidden');
+      return;
+    }
+
+    document.getElementById('mainContent').classList.remove('hidden');
+    bindEvents();
+    await loadAllData();
+  }
+
+  init();
+</script>
+</body>
+</html>
