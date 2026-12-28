@@ -1188,7 +1188,7 @@
 
   const SUPABASE_URL = window.APP_CONFIG?.SUPABASE_URL || '';
   const SUPABASE_ANON_KEY = window.APP_CONFIG?.SUPABASE_ANON_KEY || '';
-  const { TYPE_ICONS, esc, localDateStr, getRankInfo, formatDurationCN: formatDuration, formatHm: formatShortMins } = window.APP_COMMON;
+  const { typeIconSvg, esc, localDateStr, getRankInfo, formatDurationCN: formatDuration, formatHm: formatShortMins } = window.APP_COMMON;
 
   const SETUP_SQL = `create table if not exists public.reading_sessions (
   id uuid primary key default gen_random_uuid(),
@@ -1667,7 +1667,7 @@ create policy "reading_sessions_delete_own" on public.reading_sessions for delet
     container.innerHTML = list.slice(0, 12).map(b => {
       const rec = recMap.get(b.name);
       const pct = Math.max(8, Math.round((b.mins / maxMins) * 100));
-      const icon = rec ? (TYPE_ICONS[rec.type] || '📖') : '📖';
+      const icon = typeIconSvg(rec ? rec.type : '', 13);
       const reviewParams = new URLSearchParams({
         newrec: '1',
         name: b.name,

@@ -915,7 +915,7 @@
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
   const { SUPABASE_URL, SUPABASE_ANON_KEY } = window.APP_CONFIG;
-  const { TYPE_ICONS, TAG_LIBRARY, esc, getRatingLabel, localDateStr: todayStr, formatHm, compressImage } = window.APP_COMMON;
+  const { typeIconSvg, TAG_LIBRARY, esc, getRatingLabel, localDateStr: todayStr, formatHm, compressImage } = window.APP_COMMON;
   const PLAN_TAGS = TAG_LIBRARY['BL小说'];
 
   // ── State ──
@@ -1309,12 +1309,11 @@
           if (!seg.continuesLeft) styleParts.push(`border-left:3px solid ${ev.palette.border}`);
         }
 
-        const typeIcon = ev.kind === 'record' ? (TYPE_ICONS[ev.type] || '📌') : '';
         const prefix = ev.kind === 'plan'
           ? '▸ '
           : (ev.kind === 'reading'
-              ? (seg.continuesLeft ? '↳ ' : (seg.span >= 2 ? '📖 ' : ''))
-              : (seg.continuesLeft ? '↳ ' : (typeIcon ? typeIcon + ' ' : '')));
+              ? (seg.continuesLeft ? '↳ ' : (seg.span >= 2 ? typeIconSvg('文学小说', 11, true) + ' ' : ''))
+              : (seg.continuesLeft ? '↳ ' : typeIconSvg(ev.type, 11, true) + ' '));
 
         const durStr = formatHm(ev.totalMins);
         let metaText = '';
@@ -1400,7 +1399,7 @@
   function openRecDetail(id) {
     const r = allRecords.find(x => String(x.id) === String(id));
     if (!r) return;
-    const icon = TYPE_ICONS[r.type] || '📌';
+    const icon = typeIconSvg(r.type, 17);
     const tagsHtml = (r.tags||[]).map(t => `<span class="meta-tag">${esc(t)}</span>`).join(' ');
     const dateStr = r.start_date && r.start_date !== r.review_date
       ? `${r.start_date} → ${r.review_date}`

@@ -1556,11 +1556,11 @@
   const SUPABASE_URL = window.APP_CONFIG?.SUPABASE_URL || '';
   const SUPABASE_ANON_KEY = window.APP_CONFIG?.SUPABASE_ANON_KEY || '';
   const {
-    TYPE_OPTIONS, TYPE_ICONS, TAG_LIBRARY,
+    TYPE_OPTIONS, typeIconSvg, TAG_LIBRARY,
     esc, localDateStr, getRatingLabel, getRankInfo,
     formatHm, formatDurationCN, compressImage
   } = window.APP_COMMON;
-  const typeIconHtml = t => `<span style="font-size:10px;line-height:1;">${TYPE_ICONS[t]||'📌'}</span>`;
+  const typeIconHtml = (t, size = 14) => typeIconSvg(t, size);
   const formatDurationShort = mins => formatDurationCN(mins).replace(/\s+/g, '');
 
   const $ = id => document.getElementById(id);
@@ -1905,7 +1905,7 @@
 
     // Filter indicator
     const pills = [];
-    if (typeFilter) pills.push(`<span class="filter-pill">${TYPE_ICONS[typeFilter]||''} ${esc(typeFilter)} <span class="filter-pill-x" data-cleartype="1">×</span></span>`);
+    if (typeFilter) pills.push(`<span class="filter-pill">${typeIconHtml(typeFilter, 11)} ${esc(typeFilter)} <span class="filter-pill-x" data-cleartype="1">×</span></span>`);
     if (selectedMonthFilter) pills.push(`<span class="filter-pill">📅 ${selectedMonthFilter} <span class="filter-pill-x" data-clearmonth="1">×</span></span>`);
     if (selectedDateFilter) pills.push(`<span class="filter-pill">📅 ${selectedDateFilter} <span class="filter-pill-x" data-cleardate="1">×</span></span>`);
     els.filterIndicator.innerHTML = pills.join('');
@@ -1927,7 +1927,7 @@
     }
 
     els.recordsList.innerHTML = `<div class="record-list">${paged.map(r => {
-      const icon = typeIconHtml(r.type);
+      const icon = typeIconHtml(r.type, 18);
       const tagsHtml = (r.tags||[]).map(t => `<span class="meta-tag">${esc(t)}</span>`).join('');
       const authorChars = [r.author, r.main_characters].filter(Boolean).map(s => esc(s)).join(' · ');
       const dateStr = r.review_date || '';
@@ -2487,7 +2487,7 @@
   function openView(id) {
     const r = allRecords.find(x => String(x.id) === String(id));
     if (!r) return;
-    const icon = typeIconHtml(r.type);
+    const icon = typeIconHtml(r.type, 18);
     const tagsHtml = (r.tags||[]).map(t => `<span class="meta-tag" style="font-size:13px;padding:4px 10px;">${esc(t)}</span>`).join('');
     document.getElementById('viewTitle').textContent = r.name;
     document.getElementById('viewBody').innerHTML = `

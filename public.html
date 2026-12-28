@@ -132,7 +132,7 @@
 
   const SUPABASE_URL = window.APP_CONFIG?.SUPABASE_URL || '';
   const SUPABASE_ANON_KEY = window.APP_CONFIG?.SUPABASE_ANON_KEY || '';
-  const { TYPE_ICONS, esc, getRatingLabel } = window.APP_COMMON;
+  const { typeIconSvg, esc, getRatingLabel } = window.APP_COMMON;
   const PAGE_SIZE = 20;
 
   let supabase, currentUser, allRecords = [], profiles = {}, currentPage = 1, typeFilter = '', sortMode = 'rating';
@@ -175,7 +175,7 @@
     const types = [...new Set(allRecords.map(r => r.type).filter(Boolean))];
     const allChip = `<span class="filter-chip ${typeFilter===''?'active':''}" data-type="">全部</span>`;
     document.getElementById('filterRow').innerHTML = allChip + types.map(t =>
-      `<span class="filter-chip ${typeFilter===t?'active':''}" data-type="${esc(t)}">${TYPE_ICONS[t]||''} ${esc(t)}</span>`
+      `<span class="filter-chip ${typeFilter===t?'active':''}" data-type="${esc(t)}">${typeIconSvg(t, 12, typeFilter===t)} ${esc(t)}</span>`
     ).join('');
   }
 
@@ -217,7 +217,7 @@
     document.getElementById('recordsList').innerHTML = `
       <div>${paged.map(g => {
         const b = g.base;
-        const icon = TYPE_ICONS[b.type] || '📌';
+        const icon = typeIconSvg(b.type, 13);
         const authorStr = [b.author, b.main_characters].filter(Boolean).map(s => esc(s)).join(' · ');
         const usersHtml = g.users.map(r => {
           const nickname = profiles[r.user_id] || '匿名';
