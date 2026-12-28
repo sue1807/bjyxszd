@@ -65,9 +65,9 @@
       margin: 0 auto;
       padding: 0 16px;
       height: 54px;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
     }
 
@@ -75,7 +75,8 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      flex-shrink: 0;
+      min-width: 0;
+      justify-self: start;
     }
 
     .brand-icon {
@@ -98,6 +99,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      justify-self: center;
     }
 
     .nav-link {
@@ -120,24 +122,33 @@
       font-weight: 600;
     }
 
-    .user-badge {
-      font-size: 11px;
-      color: var(--muted);
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 4px 10px;
-      max-width: 110px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-self: end;
     }
 
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: .15s;
+    }
+    .icon-btn:hover { color: var(--accent-deep); border-color: var(--accent); background: var(--soft); }
+    .icon-btn.spinning { animation: spin 0.8s linear infinite; }
+
     @media (max-width: 520px) {
-      .user-badge { display: none; }
       .header-title { font-size: 16px; letter-spacing: 1px; }
       .nav-link { font-size: 12px; padding: 5px 8px; }
-      .header-inner { padding: 0 12px; gap: 6px; }
+      .header-inner { padding: 0 12px; gap: 6px; grid-template-columns: auto 1fr auto; }
     }
 
     /* ── Page container ── */
@@ -312,100 +323,163 @@
       .wh-author { font-size: 9px; }
     }
 
-    /* ── Big calendar ── */
+    /* ── Big Gantt Calendar ── */
     .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      background: linear-gradient(135deg, #fdf0ec, #f8e8e4);
+      background: linear-gradient(135deg, #fbf1ec, #f7eae4);
       border-bottom: 1px solid var(--line);
     }
 
     .cal-wd {
       text-align: center;
-      padding: 6px 2px;
-      font-size: 11px;
+      padding: 8px 2px;
+      font-size: 12px;
       color: var(--muted);
       font-weight: 500;
     }
 
     .cal-grid {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+    }
+
+    .cal-week {
+      position: relative;
+      border-bottom: 1px solid var(--line);
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+    }
+    .cal-week:last-child { border-bottom: none; }
+
+    .week-bg {
+      position: absolute;
+      inset: 0;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      border-left: 1px solid var(--line);
-      border-top: 1px solid var(--line);
+      pointer-events: none;
     }
 
-    .cal-cell {
-      border-right: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      height: 88px;
-      padding: 3px 3px 4px;
-      background: var(--card);
+    .week-bg-cell {
+      border-right: 1px solid rgba(233,217,207,0.75);
+      background: var(--surface);
+    }
+    .week-bg-cell:last-child { border-right: none; }
+    .week-bg-cell.empty { background: var(--bg); }
+    .week-bg-cell.is-today { background: #fdf1ec; }
+
+    .week-dates {
       position: relative;
-      overflow: hidden;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      pointer-events: none;
     }
 
-    .cal-cell.empty { background: var(--bg); }
-
-    .cal-cell.is-today { background: #fff2ef; }
-
-    .cell-date {
+    .week-date-cell {
+      padding: 5px 6px 3px;
+      text-align: right;
       font-size: 11px;
       font-weight: 500;
       color: var(--muted);
-      text-align: right;
-      padding: 1px 2px 2px;
       line-height: 1;
+      font-variant-numeric: tabular-nums;
+      min-height: 24px;
     }
+    .week-date-cell.empty { color: transparent; }
 
     .cell-date-bubble {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 10px;
       background: var(--accent);
       color: #fff;
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 600;
     }
 
-    /* ── Book bars ── */
-    .book-bar {
+    .week-lanes {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-auto-rows: 23px;
+      row-gap: 4px;
+      padding: 2px 0 8px;
+      min-height: 56px;
+    }
+
+    /* ── Gantt Book Bars ── */
+    .gantt-bar {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      padding: 1px 2px;
-      border-radius: 3px;
-      margin-bottom: 2px;
-      font-size: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      height: 23px;
+      margin: 0 3px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 11px;
       font-weight: 500;
       cursor: pointer;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: filter .14s, transform .12s;
+      box-shadow: 0 1px 2px rgba(120,80,70,0.08);
+    }
+    .gantt-bar:hover {
+      filter: brightness(0.95);
+      transform: translateY(-0.5px);
+    }
+
+    .gantt-bar.cont-left {
+      margin-left: 0;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      border-left: none !important;
+      padding-left: 6px;
+    }
+    .gantt-bar.cont-right {
+      margin-right: 0;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      padding-right: 6px;
+    }
+
+    .gantt-bar.plan-bar {
+      background: var(--soft);
       color: var(--accent-deep);
-      line-height: 1.3;
-      transition: opacity .1s;
-      overflow: hidden;
-      background: none;
+      border: 1px dashed var(--accent);
+      box-shadow: none;
     }
 
-    .bar-thumb {
-      width: 22px;
-      height: 30px;
-      object-fit: cover;
-      border-radius: 2px;
+    .gantt-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .gantt-meta {
+      font-size: 10px;
+      opacity: 0.78;
       flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
     }
 
-    .bar-name {
-      width: 100%;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      text-align: left;
-      word-break: break-all;
+    @media (max-width: 520px) {
+      .cal-week { min-height: 72px; }
+      .week-lanes { grid-auto-rows: 20px; row-gap: 3px; padding: 1px 0 6px; min-height: 46px; }
+      .gantt-bar { height: 20px; font-size: 10px; padding: 0 4px; margin: 0 2px; border-radius: 4px; }
+      .gantt-meta { display: none; }
+      .week-date-cell { padding: 4px 4px 2px; font-size: 10px; min-height: 20px; }
     }
 
     /* ── Lightbox ── */
@@ -796,7 +870,12 @@
         <a href="reading-calendar.html" class="nav-link active">日历</a>
         <a href="public.html" class="nav-link">公共</a>
       </nav>
-      <span class="user-badge" id="userEmail"></span>
+      <div class="header-right">
+        <span id="userEmail" class="hidden"></span>
+        <button class="icon-btn" id="btnRefresh" title="刷新数据" aria-label="刷新数据">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -806,15 +885,20 @@
         <button class="nav-btn" id="btnPrev">‹</button>
         <span class="month-label" id="monthLabel"></span>
         <button class="nav-btn" id="btnNext">›</button>
-        <button class="refresh-btn" id="btnRefresh" title="刷新数据">↻</button>
         <button class="refresh-btn" id="btnGoWarehouse" title="小说仓库" style="width:auto;padding:0 10px;font-size:12px;gap:4px;display:flex;align-items:center;">🗄 去仓库</button>
       </div>
       <div class="data-status" id="dataStatus"></div>
 
       <div id="calendarWrap">
         <div class="legend">
-          <span class="legend-item" style="color:var(--accent-deep);font-size:12px;">✦ 已读</span>
-          <span class="legend-item" style="color:var(--accent-deep);font-size:12px;">▸ 计划</span>
+          <span class="legend-item" style="color:var(--accent-deep);font-size:12px;">
+            <span style="display:inline-block;width:18px;height:8px;border-radius:3px;background:#f3d8d3;border-left:3px solid #c9847a;"></span>
+            已读（起止跨天条）
+          </span>
+          <span class="legend-item" style="color:var(--muted);font-size:12px;">
+            <span style="display:inline-block;width:18px;height:8px;border-radius:3px;background:var(--soft);border:1px dashed var(--accent);"></span>
+            阅读计划
+          </span>
         </div>
         <div class="cal-weekdays" id="calWeekdays"></div>
         <div class="cal-grid" id="calGrid"></div>
@@ -1171,86 +1255,196 @@
     }
   }
 
-  // ── Render ──
+  // ── Render (Gantt-style Spanning Calendar) ──
+  const GANTT_PALETTE = [
+    { bg: '#f3d8d3', border: '#c9847a', text: '#7d3f37' }, // 豆沙粉
+    { bg: '#dcead2', border: '#85a56f', text: '#3d572d' }, // 鼠尾草绿
+    { bg: '#f5e7c6', border: '#cfa555', text: '#6e511c' }, // 暖杏黄
+    { bg: '#dbe6f2', border: '#7a9ec2', text: '#2f4d6b' }, // 淡雾蓝
+    { bg: '#e8ddf0', border: '#a384ba', text: '#553a6b' }, // 藕荷紫
+    { bg: '#f7dfd0', border: '#d68c64', text: '#7a4427' }  // 暖蜜桃
+  ];
+
   function renderCalendar() {
     const monthKey = `${calYear}-${String(calMonth).padStart(2,'0')}`;
     document.getElementById('monthLabel').textContent = `${calYear}年${calMonth}月`;
 
     const firstDay = new Date(calYear, calMonth - 1, 1);
     const lastDate = new Date(calYear, calMonth, 0).getDate();
-    const startWd = (firstDay.getDay() + 6) % 7;
+    const startWd = (firstDay.getDay() + 6) % 7; // Mon=0 .. Sun=6
     const monthStart = `${monthKey}-01`;
     const monthEnd = `${monthKey}-${String(lastDate).padStart(2,'0')}`;
     const today = todayStr();
 
-    // Build day → items map
-    const dayItems = {};
-    const addItem = (s, e, item) => {
-      if (!s) return;
-      if (s > monthEnd || e < monthStart) return;
-      for (let d = 1; d <= lastDate; d++) {
-        const k = `${monthKey}-${String(d).padStart(2,'0')}`;
-        if (k >= s && k <= e) {
-          if (!dayItems[k]) dayItems[k] = [];
-          dayItems[k].push(item);
-        }
-      }
-    };
+    // 1. Collect spanning events overlapping this month
+    const events = [];
+    const sortedRecs = [...allRecords]
+      .filter(r => r.start_date || r.review_date)
+      .sort((a, b) => (a.start_date || a.review_date).localeCompare(b.start_date || b.review_date));
 
-    allRecords.forEach(r => {
-      const d = r.review_date;
-      if (d) addItem(d, d, { kind: 'record', data: r });
+    sortedRecs.forEach((r, idx) => {
+      let s = r.start_date || r.review_date;
+      let e = r.review_date || r.start_date;
+      if (!s || !e) return;
+      if (s > e) { const tmp = s; s = e; e = tmp; }
+      if (s > monthEnd || e < monthStart) return;
+      const totalDays = Math.round((new Date(e) - new Date(s)) / 86400000) + 1;
+      events.push({
+        kind: 'record',
+        id: r.id,
+        name: r.name,
+        rating: r.rating,
+        start: s,
+        end: e,
+        totalDays,
+        palette: GANTT_PALETTE[idx % GANTT_PALETTE.length]
+      });
     });
 
     allPlans.forEach(p => {
-      const d = p.planned_start;
-      if (d) addItem(d, d, { kind: 'plan', data: p });
+      let s = p.planned_start;
+      let e = p.planned_end || p.planned_start;
+      if (!s) return;
+      if (s > e) { const tmp = s; s = e; e = tmp; }
+      if (s > monthEnd || e < monthStart) return;
+      const totalDays = Math.round((new Date(e) - new Date(s)) / 86400000) + 1;
+      events.push({
+        kind: 'plan',
+        id: p.id,
+        name: p.name,
+        start: s,
+        end: e,
+        totalDays
+      });
     });
 
-    // Weekdays
+    // 2. Render weekday header
     document.getElementById('calWeekdays').innerHTML =
       ['一','二','三','四','五','六','日'].map(w => `<div class="cal-wd">${w}</div>`).join('');
 
-    // Grid
-    let html = '';
-    for (let i = 0; i < startWd; i++) html += `<div class="cal-cell empty"></div>`;
-
-    for (let day = 1; day <= lastDate; day++) {
-      const k = `${monthKey}-${String(day).padStart(2,'0')}`;
-      const isToday = k === today;
-      const items = dayItems[k] || [];
-
-      // Deduplicate same book in same cell
-      const seen = new Set();
-      const unique = items.filter(item => {
-        const uid = item.kind + item.data.id;
-        if (seen.has(uid)) return false;
-        seen.add(uid); return true;
-      });
-
-      const dateHtml = isToday
-        ? `<div class="cell-date"><span class="cell-date-bubble">${day}</span></div>`
-        : `<div class="cell-date">${day}</div>`;
-
-      const barsHtml = unique.slice(0, 4).map(item => {
-        const name = esc(item.data.name);
-        if (item.kind === 'plan') {
-          const thumb = item.data.cover_url ? `<img class="bar-thumb" src="${esc(item.data.cover_url)}" />` : '';
-          return `<div class="book-bar plan-bar" data-planid="${item.data.id}" title="${name}"><span class="bar-name">▸ ${name}</span>${thumb}</div>`;
+    // 3. Build weeks array (each week has 7 day slots: null or { day, dateStr })
+    const totalCells = Math.ceil((startWd + lastDate) / 7) * 7;
+    const weeks = [];
+    for (let i = 0; i < totalCells; i += 7) {
+      const slots = [];
+      for (let c = 0; c < 7; c++) {
+        const dayNum = i + c - startWd + 1;
+        if (dayNum < 1 || dayNum > lastDate) {
+          slots.push(null);
+        } else {
+          slots.push({
+            day: dayNum,
+            dateStr: `${monthKey}-${String(dayNum).padStart(2,'0')}`
+          });
         }
-        const thumb = item.data.cover_url ? `<img class="bar-thumb" src="${esc(item.data.cover_url)}" />` : '';
-        return `<div class="book-bar rec-bar" data-recid="${item.data.id}" title="${name}"><span class="bar-name">✦ ${name}</span>${thumb}</div>`;
-      }).join('');
-
-      const moreHtml = unique.length > 4
-        ? `<div class="more-hint">+${unique.length - 4} 项</div>` : '';
-
-      html += `<div class="cal-cell${isToday ? ' is-today' : ''}">
-        ${dateHtml}${barsHtml}${moreHtml}
-      </div>`;
+      }
+      weeks.push(slots);
     }
 
-    document.getElementById('calGrid').innerHTML = html;
+    // 4. Render each week with greedy Gantt lane packing
+    const weeksHtml = weeks.map(slots => {
+      const validSlots = slots.filter(Boolean);
+      const weekStartStr = validSlots[0].dateStr;
+      const weekEndStr = validSlots[validSlots.length - 1].dateStr;
+
+      // Map events overlapping this week into column segments (1-indexed 1..7)
+      const segs = [];
+      events.forEach(ev => {
+        if (ev.start > weekEndStr || ev.end < weekStartStr) return;
+        let colStart = -1, colEnd = -1;
+        for (let c = 0; c < 7; c++) {
+          const sl = slots[c];
+          if (!sl) continue;
+          if (sl.dateStr >= ev.start && sl.dateStr <= ev.end) {
+            if (colStart === -1) colStart = c + 1;
+            colEnd = c + 1;
+          }
+        }
+        if (colStart === -1) return;
+        segs.push({
+          ev,
+          colStart,
+          colEnd,
+          span: colEnd - colStart + 1,
+          continuesLeft: ev.start < slots[colStart - 1].dateStr,
+          continuesRight: ev.end > slots[colEnd - 1].dateStr
+        });
+      });
+
+      // Sort: earlier start first, then longer span first, records before plans
+      segs.sort((a, b) =>
+        a.colStart - b.colStart ||
+        b.span - a.span ||
+        (a.ev.kind === 'record' ? -1 : 1) - (b.ev.kind === 'record' ? -1 : 1)
+      );
+
+      // Greedy lane assignment so overlapping books stack cleanly
+      const laneEndCols = [];
+      segs.forEach(seg => {
+        let lane = laneEndCols.findIndex(endCol => endCol < seg.colStart);
+        if (lane === -1) {
+          lane = laneEndCols.length;
+          laneEndCols.push(seg.colEnd);
+        } else {
+          laneEndCols[lane] = seg.colEnd;
+        }
+        seg.lane = lane + 1; // 1-indexed CSS grid-row
+      });
+
+      const bgHtml = slots.map(sl => {
+        if (!sl) return `<div class="week-bg-cell empty"></div>`;
+        return `<div class="week-bg-cell${sl.dateStr === today ? ' is-today' : ''}"></div>`;
+      }).join('');
+
+      const datesHtml = slots.map(sl => {
+        if (!sl) return `<div class="week-date-cell empty">·</div>`;
+        return sl.dateStr === today
+          ? `<div class="week-date-cell"><span class="cell-date-bubble">${sl.day}</span></div>`
+          : `<div class="week-date-cell">${sl.day}</div>`;
+      }).join('');
+
+      const lanesHtml = segs.map(seg => {
+        const ev = seg.ev;
+        const cls = [
+          'gantt-bar',
+          ev.kind === 'plan' ? 'plan-bar' : 'rec-bar',
+          seg.continuesLeft ? 'cont-left' : '',
+          seg.continuesRight ? 'cont-right' : ''
+        ].filter(Boolean).join(' ');
+
+        const dataAttr = ev.kind === 'plan' ? `data-planid="${ev.id}"` : `data-recid="${ev.id}"`;
+        const styleParts = [
+          `grid-column:${seg.colStart} / span ${seg.span}`,
+          `grid-row:${seg.lane}`
+        ];
+        if (ev.kind === 'record' && ev.palette) {
+          styleParts.push(`background:${ev.palette.bg}`);
+          styleParts.push(`color:${ev.palette.text}`);
+          if (!seg.continuesLeft) styleParts.push(`border-left:3px solid ${ev.palette.border}`);
+        }
+
+        const prefix = ev.kind === 'plan' ? '▸ ' : (seg.continuesLeft ? '↳ ' : '✦ ');
+        const metaText = ev.kind === 'record' && seg.span >= 2 && !seg.continuesRight
+          ? (ev.totalDays > 1 ? `${ev.totalDays}天` : (ev.rating ? `★${ev.rating}` : ''))
+          : '';
+        const tip = `${ev.name}（${ev.start === ev.end ? ev.start : ev.start + ' → ' + ev.end}${ev.totalDays > 1 ? ' · 共' + ev.totalDays + '天' : ''}）`;
+
+        return `<div class="${cls}" ${dataAttr} style="${styleParts.join(';')}" title="${esc(tip)}">
+          <span class="gantt-title">${prefix}${esc(ev.name)}</span>
+          ${metaText ? `<span class="gantt-meta">${esc(metaText)}</span>` : ''}
+        </div>`;
+      }).join('');
+
+      return `
+        <div class="cal-week">
+          <div class="week-bg">${bgHtml}</div>
+          <div class="week-dates">${datesHtml}</div>
+          <div class="week-lanes">${lanesHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('calGrid').innerHTML = weeksHtml;
   }
 
   // ── Record detail ──

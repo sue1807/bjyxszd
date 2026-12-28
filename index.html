@@ -274,9 +274,9 @@
       margin: 0 auto;
       padding: 0 16px;
       height: 54px;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
     }
 
@@ -284,7 +284,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      flex-shrink: 0;
+      justify-self: start;
     }
 
     .brand-icon {
@@ -306,6 +306,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      justify-self: center;
     }
 
     .nav-link {
@@ -332,7 +333,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
+      justify-self: end;
     }
 
     .nav-btn-exit {
@@ -369,7 +370,7 @@
       .user-badge { display: none; }
       .brand-name { font-size: 16px; letter-spacing: 1px; }
       .nav-link { font-size: 12px; padding: 5px 8px; }
-      .header-inner { padding: 0 12px; gap: 6px; }
+      .header-inner { padding: 0 12px; gap: 6px; grid-template-columns: auto 1fr auto; }
     }
     .user-badge:hover { background: var(--accent-light); color: var(--accent-deep); border-color: var(--accent-light); }
 
@@ -453,7 +454,6 @@
       align-items: stretch;
     }
 
-
     .panel {
       background: var(--surface);
       border-radius: var(--radius);
@@ -464,177 +464,130 @@
       flex-direction: column;
     }
 
-    .panel-head { display: none; }
+    /* Left card: Hero Reading Profile (from reading-stats) */
+    #statsPanel {
+      background: linear-gradient(155deg, #fdf6f2 0%, #f9ece6 58%, #f6e7df 100%);
+      border-color: #e8cfc6;
+    }
 
-    /* Stats */
     .stats-body {
-      padding: 10px 12px 10px;
+      padding: 14px 15px 14px;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
-      min-height: 0;
+      gap: 12px;
     }
 
-    .stat-kpi-row {
-      display: flex;
-      gap: 0;
-      padding: 2px 2px 8px;
-      border-bottom: 1px solid var(--line);
-      flex-shrink: 0;
-    }
-
-    .stat-kpi {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .stat-kpi + .stat-kpi {
-      border-left: 1px solid var(--line);
-      padding-left: 12px;
-    }
-
-    .stat-kpi-label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 400;
-      line-height: 1.3;
-    }
-
-    .stat-kpi-num {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--accent-deep);
-      line-height: 1.2;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ── 月度金币区 ── */
-    .coin-section {
-      padding: 2px 0 8px;
-      border-bottom: 1px solid var(--line);
-      flex-shrink: 0;
-    }
-    .coin-nav {
+    .hero-mini-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rank-badge-mini {
+      display: inline-flex;
+      align-items: center;
       gap: 4px;
-      margin-bottom: 6px;
-      line-height: 1;
-    }
-    .coin-nav-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 13px;
-      cursor: pointer;
-      padding: 2px 4px;
-      line-height: 1;
-      border-radius: 4px;
-      min-height: unset;
-      transition: color .15s;
-      font-family: inherit;
-    }
-    .coin-nav-btn:hover { color: var(--accent-deep); }
-    .coin-nav-slogan {
-      flex: 1;
-      text-align: right;
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: .2px;
-      pointer-events: none;
-    }
-    .coin-year-label {
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.78);
+      border: 1px solid rgba(201,132,122,0.28);
+      font-family: var(--font-serif);
       font-size: 12px;
       font-weight: 600;
       color: var(--accent-deep);
-      min-width: 32px;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-    }
-    .coin-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 5px;
-    }
-    .coin-item {
-      position: relative;
-      aspect-ratio: 1;
-      max-height: 28px;
-      margin: 0 auto;
-      width: 100%;
-      max-width: 28px;
-      border-radius: 50%;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .coin-fill {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      background: var(--accent-light);
-      z-index: 0;
-    }
-    .coin-label {
-      position: relative;
-      z-index: 1;
-      font-size: 10px;
-      font-weight: 600;
-      line-height: 1;
-      user-select: none;
-      font-variant-numeric: tabular-nums;
-    }
-    .coin-done   { background: var(--sage-soft); border: 1px solid #c7d9b8; }
-    .coin-done   .coin-label { font-size: 13px; }
-    .coin-empty  { background: var(--soft); border: 1px solid var(--line); }
-    .coin-empty  .coin-label { color: var(--muted); }
-    .coin-future { background: #f2ece6; }
-    .coin-future .coin-label { color: #c9bab3; }
-    .coin-progress { background: var(--soft); border: 1px solid var(--accent-light); }
-    .coin-progress .coin-label { color: var(--accent-deep); }
-
-    .stat-types {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px 8px;
-      padding: 2px 0 0;
-    }
-
-    .stat-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: var(--soft);
-      cursor: pointer;
-      transition: background .15s;
-      line-height: 1.4;
-    }
-
-    .stat-row:hover { background: var(--accent-light); }
-
-    .stat-row-name {
-      font-size: 11px;
-      color: var(--text);
       white-space: nowrap;
     }
 
-    .stat-row-count {
-      font-size: 12px;
-      font-weight: 600;
+    .hero-more-link {
+      font-size: 11px;
       color: var(--accent-deep);
-      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+      padding: 2px 6px;
+      border-radius: 10px;
+      transition: background .15s;
+    }
+    .hero-more-link:hover { background: rgba(255,255,255,0.65); }
+
+    .hero-mini-dur {
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(201,132,122,0.2);
     }
 
-    /* Calendar */
+    .hero-mini-dur-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .hero-mini-dur-val {
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .hero-mini-dur-val .big {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent-deep);
+    }
+    .hero-mini-dur-val .u {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 5px 0 2px;
+    }
+    .hero-mini-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .hero-mini-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .hero-mini-kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .hero-mini-kpi + .hero-mini-kpi {
+      border-left: 1px solid rgba(201,132,122,0.2);
+      padding-left: 8px;
+    }
+    .hero-mini-kpi-num {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .hero-mini-kpi-num span {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 1px;
+    }
+    .hero-mini-kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .hero-mini-kpi-sub {
+      font-size: 10px;
+      color: var(--muted);
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right card: Heatmap Calendar (from reading-stats) */
     .cal-body {
-      padding: 10px 10px 8px;
+      padding: 12px 12px 10px;
       display: flex;
       flex-direction: column;
       height: 100%;
@@ -644,8 +597,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       gap: 4px;
+    }
+
+    .cal-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
     }
 
     .cal-nav-btn {
@@ -654,28 +613,46 @@
       border: none;
       cursor: pointer;
       color: var(--accent-deep);
-      font-size: 14px;
+      font-size: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2px 6px;
+      padding: 2px 5px;
       min-height: unset;
       font-weight: 600;
       line-height: 1;
-      opacity: 0.8;
+      opacity: 0.85;
       border-radius: 6px;
     }
-
     .cal-nav-btn:hover { opacity: 1; background: var(--soft); }
 
     .cal-month-label {
       font-size: 12px;
       font-weight: 600;
       color: var(--accent-deep);
+      display: inline-flex;
+      align-items: center;
     }
 
     #calYearSelect, #calMonthSelect { font-size: 12px !important; width: auto !important; }
     .cal-month-label span { font-size: 12px !important; }
+
+    .cal-manqin-badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 14px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--accent-deep);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .cal-manqin-badge.full {
+      background: var(--sage-soft);
+      border-color: #c5d9b5;
+      color: var(--sage-deep);
+    }
 
     .cal-grid {
       display: grid;
@@ -687,14 +664,15 @@
       text-align: center;
       font-size: 10px;
       color: var(--muted);
-      padding: 2px 0;
-      line-height: 1.4;
+      padding: 1px 0 3px;
+      line-height: 1.2;
     }
 
     .cal-day {
-      aspect-ratio: 1 / 0.86;
-      border-radius: 6px;
-      box-shadow: inset 0 0 0 1px rgba(233,217,207,0.7);
+      aspect-ratio: 1 / 0.9;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid rgba(233,217,207,0.65);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -705,53 +683,42 @@
       position: relative;
       transition: .14s;
       font-variant-numeric: tabular-nums;
+      user-select: none;
     }
 
-    .cal-day:hover { background: var(--soft); }
-    .cal-day.empty { cursor: default; box-shadow: none; }
-    .cal-day.empty:hover { background: transparent; }
-
-    .cal-day.has-rec {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .cal-day.has-rec:hover {
-      filter: brightness(0.95);
-    }
-
+    .cal-day:hover { border-color: var(--accent); }
+    .cal-day.empty { cursor: default; background: transparent; border-color: transparent; }
+    .cal-day.empty:hover { border-color: transparent; }
+    .cal-day.is-today { border: 1.5px solid var(--accent-deep); }
+    .cal-day.lv-rec { background: #f6e4dc; border-color: #ebd0c4; }
+    .cal-day.lv-1 { background: #e6efe0; border-color: #d0dfc5; color: var(--sage-deep); font-weight: 600; }
+    .cal-day.lv-2 { background: #c5dab6; border-color: #afc99d; color: #3d522f; font-weight: 600; }
+    .cal-day.lv-3 { background: #8aa676; border-color: #779363; color: #fff; font-weight: 600; }
     .cal-day.selected {
       background: var(--accent) !important;
-      color: #fff;
-      box-shadow: none;
+      border-color: var(--accent-deep) !important;
+      color: #fff !important;
     }
 
-    .cal-day.has-checkin-only {
-      background: var(--sage-soft);
-      color: var(--sage-deep);
-      font-weight: 600;
-    }
-
-    .cal-checkin-dot {
-      position: absolute;
-      bottom: 2px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--sage-deep);
-    }
-
-    .cal-day.selected .cal-checkin-dot { background: rgba(255,255,255,0.88); }
-
-    .cal-dot {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--accent);
+    .cal-day-num { line-height: 1.05; }
+    .cal-day-mins {
+      font-size: 8px;
+      color: var(--muted);
+      line-height: 1;
       margin-top: 1px;
     }
-
-    .cal-day.selected .cal-dot { background: rgba(255,255,255,0.7); }
+    .cal-day.lv-3 .cal-day-mins,
+    .cal-day.selected .cal-day-mins { color: rgba(255,255,255,0.9); }
+    .cal-day-star {
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      font-size: 7px;
+      color: var(--accent-deep);
+      line-height: 1;
+    }
+    .cal-day.lv-3 .cal-day-star,
+    .cal-day.selected .cal-day-star { color: #fff8dc; }
 
     .cal-hint { display: none; }
 
@@ -1642,28 +1609,29 @@
 
     <!-- Dashboard -->
     <div class="dashboard-row">
-      <!-- Stats -->
+      <!-- Stats (Reading Profile Overview) -->
       <div class="panel" id="statsPanel">
-
         <div class="stats-body" id="statsOverview">
           <div style="color:var(--muted); font-size:13px; padding:12px 0;">加载中…</div>
         </div>
       </div>
 
-      <!-- Calendar -->
+      <!-- Calendar (Monthly Check-in Heatmap) -->
       <div class="panel" id="calPanel">
-
         <div class="cal-body">
           <div class="cal-nav">
-            <button class="cal-nav-btn" id="calPrev">❮</button>
-            <span class="cal-month-label" id="calMonthLabel" style="display:flex;align-items:center;gap:0;flex:1;min-width:0;justify-content:center;">
-              <select id="calYearSelect" style="border:none;background:transparent;font:inherit;font-size:11px;font-weight:600;color:var(--accent-deep);-webkit-text-fill-color:var(--accent-deep);cursor:pointer;outline:none;width:44px;padding:0;text-align:left;"></select><span style="font-size:11px;font-weight:600;color:var(--accent-deep);margin-left:4px;margin-right:8px;">年</span>
-              <select id="calMonthSelect" style="border:none;background:transparent;font:inherit;font-size:11px;font-weight:600;color:var(--accent-deep);-webkit-text-fill-color:var(--accent-deep);cursor:pointer;outline:none;width:28px;padding:0;text-align:left;"></select><span style="font-size:11px;font-weight:600;color:var(--accent-deep);margin-left:4px;">月</span>
-            </span>
-            <button class="cal-nav-btn" id="calNext">❯</button>
+            <div class="cal-nav-group">
+              <button class="cal-nav-btn" id="calPrev">❮</button>
+              <span class="cal-month-label" id="calMonthLabel">
+                <select id="calYearSelect" style="border:none;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--accent-deep);-webkit-text-fill-color:var(--accent-deep);cursor:pointer;outline:none;padding:0;"></select><span style="font-size:12px;font-weight:600;color:var(--accent-deep);margin:0 4px 0 1px;">年</span>
+                <select id="calMonthSelect" style="border:none;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--accent-deep);-webkit-text-fill-color:var(--accent-deep);cursor:pointer;outline:none;padding:0;"></select><span style="font-size:12px;font-weight:600;color:var(--accent-deep);margin-left:1px;">月</span>
+              </span>
+              <button class="cal-nav-btn" id="calNext">❯</button>
+            </div>
+            <span class="cal-manqin-badge" id="calManqinBadge">出勤 0/30</span>
           </div>
           <div id="calendarWrap"></div>
-          <div class="cal-hint" id="calHint">有记录的日期高亮显示</div>
+          <div class="cal-hint" id="calHint">点击日期筛选记录</div>
         </div>
       </div>
     </div>
@@ -2131,126 +2099,129 @@
     ).join('') || '<div style="font-size:13px;color:var(--muted);">先添加自定义标签吧</div>';
   }
 
-  // ── Stats ──
-  function renderStats() {
-    const counter = {};
-    allRecords.forEach(r => { counter[r.type || '未分类'] = (counter[r.type || '未分类'] || 0) + 1; });
-    const entries = Object.entries(counter).sort((a, b) => b[1] - a[1]);
+  // ── Stats (Reading Profile Overview + Type Filter Bar) ──
+  function parseDateStrLocal(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
 
-    if (!allRecords.length) {
-      els.statsOverview.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">还没有记录</div>`;
-      return;
+  function getActiveDateSet() {
+    const set = new Set();
+    allSessions.forEach(s => { if (s.session_date) set.add(s.session_date); });
+    allRecords.forEach(r => {
+      const s = r.start_date || r.review_date;
+      const e = r.review_date || r.start_date;
+      if (!s || !e || s > e) return;
+      const cur = parseDateStrLocal(s), end = parseDateStrLocal(e);
+      let guard = 0;
+      while (cur <= end && guard++ < 400) {
+        set.add(localDateStr(cur));
+        cur.setDate(cur.getDate() + 1);
+      }
+    });
+    return set;
+  }
+
+  function calcCurrentStreak(activeSet) {
+    const today = localDateStr();
+    const yestDate = new Date(); yestDate.setDate(yestDate.getDate() - 1);
+    const yesterday = localDateStr(yestDate);
+    let probe = activeSet.has(today) ? new Date() : (activeSet.has(yesterday) ? yestDate : null);
+    let streak = 0;
+    if (probe) {
+      while (activeSet.has(localDateStr(probe))) {
+        streak++;
+        probe.setDate(probe.getDate() - 1);
+      }
     }
+    return streak;
+  }
+
+  function getRankInfoIndex(totalMins) {
+    const hours = totalMins / 60;
+    const tiers = [
+      { min: 0,   badge: '🎤 开放麦新人',     next: 50,  nextName: '专职拍灯手',   tag: '刚上台试水' },
+      { min: 50,  badge: '💡 专职拍灯手',     next: 100, nextName: '熬夜炸场王',   tag: '好文必拍灯' },
+      { min: 100, badge: '🔥 熬夜炸场王',     next: 200, nextName: '个人专场选手', tag: '再看一章就睡' },
+      { min: 200, badge: '🎪 个人专场选手',   next: 300, nextName: '书海大王',     tag: '全是内部梗' },
+      { min: 300, badge: '🏆 书海大王',       next: 500, nextName: '精神状态已飞升', tag: '大王排面拉满' },
+      { min: 500, badge: '👑 精神状态已飞升', next: null, nextName: '',            tag: '阅尽千帆，梗接不完' }
+    ];
+    let cur = tiers[0];
+    for (const t of tiers) { if (hours >= t.min) cur = t; }
+    const nextText = cur.next
+      ? `${cur.tag} · 再读 ${Math.max(1, Math.ceil(cur.next - hours))} 小时升级「${cur.nextName}」`
+      : `${cur.tag} · 已达成满级排面`;
+    return { badge: cur.badge, nextText };
+  }
+
+  function formatShortMinsBadge(mins) {
+    const m = Math.max(0, Math.round(Number(mins) || 0));
+    if (m === 0) return '';
+    if (m < 60) return `${m}m`;
+    const h = m / 60;
+    return Number.isInteger(h) ? `${h}h` : `${h.toFixed(1)}h`;
+  }
+
+  function renderStats() {
+    const totalMins = allSessions.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+    const totalH = Math.floor(totalMins / 60);
+    const totalRemM = totalMins % 60;
+    const rank = getRankInfoIndex(totalMins);
+
+    const activeSet = getActiveDateSet();
+    const streak = calcCurrentStreak(activeSet);
+    const thisMonth = localDateStr().slice(0, 7);
+    const monthDays = [...activeSet].filter(d => d.startsWith(thisMonth)).length;
 
     const totalWords = allRecords.reduce((sum, r) => sum + (r.story_summary||'').length + (r.notes||'').length + (r.quick_review||'').length, 0);
-    const wordNum = totalWords >= 10000 ? (totalWords/10000).toFixed(1)+'万' : String(totalWords);
-    const wordLabel = wordNum + ' 字';
-
-    const now = new Date();
-    const nowYear = now.getFullYear();
-    const nowMonth = now.getMonth() + 1;
-    const nowDay = now.getDate();
-    const thisMonth = `${nowYear}-${String(nowMonth).padStart(2,'0')}`;
-    const monthCount = allRecords.filter(r => r.review_date && r.review_date.startsWith(thisMonth)).length;
-
-    // 判断某月是否满勤：全月每一天都被阅读记录区间覆盖，或有云端阅读打卡记录
-    const isMonthManqin = (yr, mo) => {
-      const total = new Date(yr, mo, 0).getDate();
-      const mKey = `${yr}-${String(mo).padStart(2,'0')}`;
-      for (let d = 1; d <= total; d++) {
-        const dk = `${mKey}-${String(d).padStart(2,'0')}`;
-        if (checkinDates.has(dk)) continue;
-        const covered = allRecords.some(r => {
-          const s = r.start_date || r.review_date;
-          const e = r.review_date || r.start_date;
-          if (!e) return false;
-          return s <= dk && dk <= e;
-        });
-        if (!covered) return false;
-      }
-      return true;
-    };
-
-    // 生成12个金币
-    const coinCells = Array.from({length: 12}, (_, i) => {
-      const m = i + 1;
-      const mKey = `${statsYear}-${String(m).padStart(2,'0')}`;
-      const isCurrent = statsYear === nowYear && m === nowMonth;
-      const isFuture = statsYear > nowYear || (statsYear === nowYear && m > nowMonth);
-
-      if (isFuture) {
-        return `<div class="coin-item coin-future"><span class="coin-label">${m}</span></div>`;
-      }
-      if (isCurrent) {
-        const daysInMonth = new Date(statsYear, m, 0).getDate();
-        const pct = Math.round((nowDay / daysInMonth) * 100);
-        return `<div class="coin-item coin-progress">
-          <div class="coin-fill" style="height:${pct}%"></div>
-          <span class="coin-label">${m}</span>
-        </div>`;
-      }
-      // 过去的月份：全月每天都有记录才满勤
-      if (isMonthManqin(statsYear, m)) {
-        return `<div class="coin-item coin-done"><span class="coin-label">🌸</span></div>`;
-      }
-      return `<div class="coin-item coin-empty"><span class="coin-label">${m}</span></div>`;
-    }).join('');
+    const wordStr = totalWords >= 10000 ? `${(totalWords/10000).toFixed(1)}万字` : `${totalWords}字`;
 
     els.statsOverview.innerHTML = `
-      <div class="stat-kpi-row">
-        <div class="stat-kpi" data-monthfilter="${thisMonth}" style="cursor:pointer;">
-          <span class="stat-kpi-label" style="pointer-events:none;">本月记录</span>
-          <span class="stat-kpi-num" style="pointer-events:none;">${monthCount}</span>
-        </div>
-        <div class="stat-kpi">
-          <span class="stat-kpi-label">累计书写</span>
-          <span class="stat-kpi-num">${wordLabel}</span>
-        </div>
+      <div class="hero-mini-top">
+        <span class="rank-badge-mini">${rank.badge}</span>
+        <a href="reading-stats.html" class="hero-more-link">完整阅历 →</a>
       </div>
-      <div class="coin-section">
-        <div class="coin-nav">
-          <button class="coin-nav-btn" id="coinPrev">‹</button>
-          <span class="coin-year-label">${statsYear}</span>
-          <button class="coin-nav-btn" id="coinNext">›</button>
-          <span class="coin-nav-slogan">谁是勤劳小蜜蜂</span>
+      <div class="hero-mini-dur">
+        <div class="hero-mini-dur-label">累计阅读时长</div>
+        <div class="hero-mini-dur-val">
+          <span class="big">${totalH}</span><span class="u">小时</span><span class="big">${totalRemM}</span><span class="u">分钟</span>
         </div>
-        <div class="coin-grid">${coinCells}</div>
+        <div class="hero-mini-sub">${esc(rank.nextText)}</div>
       </div>
-      <div class="stat-types">
-        ${entries.map(([type, count]) => `
-          <div class="stat-row" data-typefilter="${esc(type)}">
-            <span class="stat-row-name">${typeIconHtml(type)} ${esc(type)}</span>
-            <span class="stat-row-count">${count}</span>
-          </div>
-        `).join('')}
+      <div class="hero-mini-kpis">
+        <div class="hero-mini-kpi">
+          <div class="hero-mini-kpi-num">${streak}<span>天</span></div>
+          <div class="hero-mini-kpi-label">连续阅读</div>
+          <div class="hero-mini-kpi-sub">本月出勤 ${monthDays} 天</div>
+        </div>
+        <div class="hero-mini-kpi">
+          <div class="hero-mini-kpi-num">${activeSet.size}<span>天</span></div>
+          <div class="hero-mini-kpi-label">累计出勤</div>
+          <div class="hero-mini-kpi-sub">打卡+阅读</div>
+        </div>
+        <div class="hero-mini-kpi" data-monthfilter="${thisMonth}" style="cursor:pointer;" title="点击筛选本月记录">
+          <div class="hero-mini-kpi-num">${allRecords.length}<span>本</span></div>
+          <div class="hero-mini-kpi-label">已读书目</div>
+          <div class="hero-mini-kpi-sub">${wordStr}</div>
+        </div>
       </div>
     `;
-
-    // 绑定年份切换
-    document.getElementById('coinPrev').onclick = () => { statsYear--; renderStats(); };
-    document.getElementById('coinNext').onclick = () => { statsYear++; renderStats(); };
   }
 
-  // ── Calendar ──
-  function getDateKey(r) {
-    const raw = r.review_date || r.created_at;
-    if (!raw) return '';
-    const d = new Date(raw);
-    if (isNaN(d)) return '';
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  }
-
+  // ── Calendar (Monthly Check-in Heatmap) ──
   function renderCalendar() {
     const monthKey = `${calYear}-${String(calMonth).padStart(2,'0')}`;
-    const monthKey2 = `${calYear}-${String(calMonth).padStart(2,'0')}`;
-    // populate year select
+    const today = localDateStr();
     const yearSel = document.getElementById('calYearSelect');
     const monthSel = document.getElementById('calMonthSelect');
     if (yearSel && monthSel) {
-      const years = [...new Set(allRecords.map(r => r.review_date?.slice(0,4)).filter(Boolean))].sort();
+      const years = [...new Set([
+        ...allRecords.map(r => r.review_date?.slice(0,4)),
+        ...allSessions.map(s => s.session_date?.slice(0,4)),
+        String(calYear)
+      ].filter(Boolean))].sort();
       const currentYear = String(calYear);
-      if (!years.includes(currentYear)) years.push(currentYear);
-      years.sort();
       yearSel.innerHTML = years.map(y => `<option value="${y}" ${y===currentYear?'selected':''} style="color:var(--accent-deep);background:#fff;">${y}</option>`).join('');
       monthSel.innerHTML = Array.from({length:12},(_,i)=>{
         const m = i+1;
@@ -2262,67 +2233,57 @@
     const lastDate = new Date(calYear, calMonth, 0).getDate();
     const startWd = (firstDay.getDay() + 6) % 7;
 
-    const CAL_COLORS = ['#ecc9c3', '#f0dfb8', '#cfe0c2'];
-    // 按阅读日期排序后依次分配颜色，确保相邻书本颜色不同
-    const sortedForColor = [...allRecords]
-      .filter(r => r.review_date)
-      .sort((a, b) => a.review_date.localeCompare(b.review_date));
-    const recColorMap = {};
-    sortedForColor.forEach((r, i) => {
-      let idx = i % CAL_COLORS.length;
-      if (i > 0) {
-        const prev = recColorMap[sortedForColor[i - 1].id];
-        while (CAL_COLORS[idx] === prev) idx = (idx + 1) % CAL_COLORS.length;
-      }
-      recColorMap[r.id] = CAL_COLORS[idx];
-    });
-    const colorForRec = r => recColorMap[r.id] || CAL_COLORS[0];
-
     const monthStart = `${monthKey}-01`;
     const monthEnd = `${monthKey}-${String(lastDate).padStart(2,'0')}`;
-    const dayRecs = {};
+    const dayHasRec = new Set();
+    const dayFinished = new Set();
     allRecords.forEach(r => {
+      if (r.review_date && r.review_date.startsWith(monthKey)) dayFinished.add(r.review_date);
       const s = r.start_date || r.review_date;
       const e = r.review_date || r.start_date;
-      if (!s) return;
-      if (s > monthEnd || e < monthStart) return;
+      if (!s || s > monthEnd || e < monthStart) return;
       for (let day = 1; day <= lastDate; day++) {
         const k = `${monthKey}-${String(day).padStart(2,'0')}`;
-        if (k >= s && k <= e) { if (!dayRecs[k]) dayRecs[k] = []; dayRecs[k].push(r); }
+        if (k >= s && k <= e) dayHasRec.add(k);
       }
     });
 
     const wds = ['一','二','三','四','五','六','日'];
+    let activeDays = 0;
     let html = `<div class="cal-grid">`;
     html += wds.map(w => `<div class="cal-wd">${w}</div>`).join('');
     for (let i = 0; i < startWd; i++) html += `<div class="cal-day empty"></div>`;
+
     for (let day = 1; day <= lastDate; day++) {
       const k = `${monthKey}-${String(day).padStart(2,'0')}`;
-      const recs = dayRecs[k] || [];
       const hasCheckin = checkinDates.has(k);
       const mins = daySessionMinutes[k] || 0;
+      const hasRec = dayHasRec.has(k);
+      const finished = dayFinished.has(k);
       const sel = selectedDateFilter === k;
-      let bgStyle = '';
-      if (!sel && recs.length === 1) {
-        bgStyle = `background:${colorForRec(recs[0])};`;
-      } else if (!sel && recs.length >= 2) {
-        const c1 = colorForRec(recs[0]), c2 = colorForRec(recs[1]);
-        bgStyle = `background:linear-gradient(135deg,${c1} 50%,${c2} 50%);`;
-      }
-      const cls = [
-        'cal-day',
-        recs.length ? 'has-rec' : '',
-        (!recs.length && hasCheckin) ? 'has-checkin-only' : '',
-        sel ? 'selected' : ''
-      ].filter(Boolean).join(' ');
-      const titleTip = hasCheckin
-        ? (mins > 0 ? `${k} · 已打卡 ${formatDurationShort(mins)}` : `${k} · 已打卡`)
-        : '';
-      html += `<div class="${cls}" style="${bgStyle}" data-datefilter="${k}"${titleTip ? ` title="${esc(titleTip)}"` : ''}>${day}${hasCheckin ? '<span class="cal-checkin-dot"></span>' : ''}</div>`;
+      if (hasCheckin || hasRec) activeDays++;
+
+      let lv = '';
+      if (mins >= 60) lv = 'lv-3';
+      else if (mins >= 30) lv = 'lv-2';
+      else if (hasCheckin) lv = 'lv-1';
+      else if (hasRec) lv = 'lv-rec';
+
+      const cls = ['cal-day', lv, k === today ? 'is-today' : '', sel ? 'selected' : ''].filter(Boolean).join(' ');
+      const minsBadge = mins > 0 ? formatShortMinsBadge(mins) : (hasCheckin ? '✓' : '');
+      const titleTip = `${k}${mins > 0 ? ' · 阅读 ' + formatDurationShort(mins) : (hasCheckin ? ' · 已打卡' : '')}${finished ? ' · 有完读书评' : ''}`;
+      html += `<div class="${cls}" data-datefilter="${k}" title="${esc(titleTip)}">${finished ? '<span class="cal-day-star">✦</span>' : ''}<span class="cal-day-num">${day}</span>${minsBadge ? `<span class="cal-day-mins">${minsBadge}</span>` : ''}</div>`;
     }
     html += `</div>`;
     els.calendarWrap.innerHTML = html;
-    els.calHint.textContent = selectedDateFilter ? `📅 ${selectedDateFilter}` : '有记录的日期高亮显示';
+
+    const badge = document.getElementById('calManqinBadge');
+    if (badge) {
+      const full = activeDays >= lastDate;
+      badge.classList.toggle('full', full);
+      badge.textContent = full ? `🌸 满勤 ${activeDays}/${lastDate}` : `出勤 ${activeDays}/${lastDate}`;
+    }
+    els.calHint.textContent = selectedDateFilter ? `📅 ${selectedDateFilter}` : '点击日期筛选记录';
   }
 
   // ── Records ──
@@ -3209,13 +3170,17 @@
       selectedTags.has(tag) ? selectedTags.delete(tag) : selectedTags.add(tag);
       renderTagChips(); saveDraft();
     }
-    if (t.dataset.typefilter) {
-      els.searchInput.dataset.typefilter = t.dataset.typefilter;
+    const typeChip = t.closest('[data-typefilter]');
+    if (typeChip) {
+      els.searchInput.dataset.typefilter = typeChip.dataset.typefilter;
       currentPage = 1; renderRecords();
+      return;
     }
-    if (t.dataset.datefilter) {
-      selectedDateFilter = selectedDateFilter === t.dataset.datefilter ? '' : t.dataset.datefilter;
+    const dateCell = t.closest('[data-datefilter]');
+    if (dateCell) {
+      selectedDateFilter = selectedDateFilter === dateCell.dataset.datefilter ? '' : dateCell.dataset.datefilter;
       currentPage = 1; renderCalendar(); renderRecords();
+      return;
     }
     if (t.dataset.cleartype) {
       els.searchInput.dataset.typefilter = ''; renderRecords();
@@ -3223,10 +3188,12 @@
     if (t.dataset.cleardate) {
       selectedDateFilter = ''; renderCalendar(); renderRecords();
     }
-    if (t.dataset.monthfilter) {
-      selectedMonthFilter = selectedMonthFilter === t.dataset.monthfilter ? '' : t.dataset.monthfilter;
+    const monthEl = t.closest('[data-monthfilter]');
+    if (monthEl) {
+      selectedMonthFilter = selectedMonthFilter === monthEl.dataset.monthfilter ? '' : monthEl.dataset.monthfilter;
       selectedDateFilter = '';
       renderCalendar(); renderRecords();
+      return;
     }
     if (t.dataset.clearmonth) {
       selectedMonthFilter = ''; renderCalendar(); renderRecords();
