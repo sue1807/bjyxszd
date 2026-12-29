@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>共同书架 · 五谷丰登</title>
+  <meta name="theme-color" content="#ffffff" />
   <link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin />
   <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="common.css" />
@@ -17,8 +18,8 @@
 
     .search-wrap { position: relative; margin-bottom: 10px; }
     .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); display: inline-flex; align-items: center; pointer-events: none; }
-    #searchInput { width: 100%; padding: 11px 14px 11px 40px; font-size: 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); font: inherit; color: var(--text); outline: none; }
-    #searchInput:focus { border-color: var(--accent); background: #fff; }
+    #searchInput { width: 100%; padding: 10px 14px 10px 38px; font-size: 13.5px; background: var(--surface); border: 1px solid #d8d8d2; border-radius: 12px; box-shadow: var(--shadow); font: inherit; color: var(--text); outline: none; }
+    #searchInput:focus { border-color: var(--ink-border); background: #fff; box-shadow: 0 0 0 2px rgba(26,26,24,0.1); }
     input::placeholder { font-size: 13px; color: var(--muted); }
 
     .global-status { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
@@ -31,17 +32,19 @@
     .filter-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
     .filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .list-panel { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+    .list-panel { background: var(--surface); border-radius: var(--radius); border: 1px solid #dcdcd6; box-shadow: var(--shadow); overflow: hidden; }
     .list-head {
       padding: 12px 16px; display: flex; align-items: center;
-      background: linear-gradient(135deg, #fbf1ec, #f7eae4);
+      background-color: var(--surface);
+      background-image: radial-gradient(rgba(20,20,18,0.055) 0.75px, transparent 0.75px);
+      background-size: 9px 9px;
       border-bottom: 1px solid var(--line);
     }
     .list-head-title { font-family: var(--font-serif); font-size: 16px; font-weight: 600; color: var(--accent-deep); letter-spacing: 1px; }
 
-    .record-row { padding: 12px 16px; border-bottom: 1px solid #f2e8e2; }
+    .record-row { padding: 13px 16px; border-bottom: 1px solid #ededeb; }
     .record-row:last-child { border-bottom: none; }
-    .record-row-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 5px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+    .record-row-title { font-size: 15px; font-weight: 600; color: var(--accent-deep); margin-bottom: 5px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; letter-spacing: 0.2px; }
     .record-sub { font-size: 12px; font-weight: 400; color: var(--muted); }
     .meta-tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--soft); color: var(--muted); }
     .meta-rating { font-size: 12px; font-weight: 600; color: var(--accent-deep); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -50,14 +53,14 @@
     .user-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px 6px; margin: 0 -6px; cursor: pointer; border-radius: 8px; transition: background .15s; }
     .user-row:hover { background: var(--soft); }
     .user-row-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-    .meta-tag-sm { font-size: 11px; padding: 1px 7px; border-radius: 20px; background: var(--soft); border: 1px solid rgba(233,217,207,0.65); color: var(--muted); }
-    .quick-review { display: none; font-size: 12px; color: var(--accent-deep); padding: 6px 10px; margin: 4px 0 4px 12px; background: var(--soft); border-left: 2.5px solid var(--accent-light); border-radius: 6px; font-style: italic; }
+    .meta-tag-sm { font-size: 11px; padding: 1px 7px; border-radius: 20px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); }
+    .quick-review { display: none; font-size: 12px; color: var(--accent-deep); padding: 6px 10px; margin: 4px 0 4px 12px; background: var(--soft); border-left: 2.5px solid var(--ink-border); border-radius: 6px; font-style: italic; }
     .user-row.open + .quick-review { display: block; }
 
     .empty-state { padding: 48px 20px; text-align: center; color: var(--muted); font-size: 13px; }
     .empty-state-icon { font-size: 40px; margin-bottom: 10px; }
 
-    .pagination { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-top: 1px solid #f2e8e2; }
+    .pagination { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-top: 1px solid #e5e5e0; }
     .page-btn { min-width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 8px; }
     .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .page-btn:disabled { opacity: 0.4; cursor: default; }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>阅读阅历 · 五谷丰登</title>
-  <meta name="theme-color" content="#c9847a" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin />
   <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="common.css" />
@@ -40,12 +40,12 @@
 
     /* ── Setup notice banner ── */
     .setup-banner {
-      background: linear-gradient(135deg, #fff6f3, #fdf0ea);
-      border: 1px solid var(--accent-light);
+      background: var(--surface);
+      border: 1.25px solid var(--ink-border);
       border-radius: var(--radius);
       padding: 14px 16px;
       font-size: 12px;
-      color: #8f5046;
+      color: var(--text);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -67,9 +67,9 @@
     /* ── Shared Card ── */
     .card {
       background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
+      border: 1px solid #dcdcd6;
       box-shadow: var(--shadow);
+      border-radius: var(--radius);
       padding: 16px;
     }
 
@@ -83,40 +83,31 @@
 
     .card-title {
       font-family: var(--font-serif);
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 15.5px;
+      font-weight: 700;
       color: var(--accent-deep);
       display: flex;
       align-items: center;
       gap: 6px;
+      letter-spacing: 0.4px;
     }
 
     .card-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
     }
 
-    /* ── Hero Duokan Profile Card ── */
+    /* ── Hero Profile Card (Kindle E-Ink × B&W Manga) ── */
     .hero-card {
-      background: linear-gradient(155deg, #fdf6f2 0%, #f9ece6 58%, #f6e7df 100%);
-      border: 1px solid #e8cfc6;
-      border-radius: 22px;
-      box-shadow: 0 8px 28px rgba(160,100,80,0.10);
+      background-color: var(--surface);
+      background-image: radial-gradient(rgba(20,20,18,0.045) 0.75px, transparent 0.75px);
+      background-size: 11px 11px;
+      border: 1.25px solid var(--ink-border);
+      box-shadow: var(--manga-shadow);
+      border-radius: 16px;
       padding: 18px 18px 16px;
       position: relative;
       overflow: hidden;
-    }
-
-    .hero-card::after {
-      content: "";
-      position: absolute;
-      top: -36px;
-      right: -28px;
-      width: 130px;
-      height: 130px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(201,132,122,0.16) 0%, rgba(201,132,122,0) 70%);
-      pointer-events: none;
     }
 
     .hero-top {
@@ -132,7 +123,7 @@
     .rank-wrap {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .rank-badge {
@@ -140,12 +131,12 @@
       align-items: center;
       gap: 5px;
       width: fit-content;
-      padding: 4px 12px;
-      border-radius: 20px;
-      background: rgba(255,255,255,0.78);
-      border: 1px solid rgba(201,132,122,0.28);
+      padding: 3px 11px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid #d4d4ce;
       font-family: var(--font-serif);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--accent-deep);
     }
@@ -156,30 +147,30 @@
     }
 
     .btn-checkin-hero {
-      border: none;
-      border-radius: 22px;
-      padding: 8px 14px;
-      background: var(--accent);
-      color: #fff;
+      border: 1.25px solid var(--ink-border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      background: var(--surface);
+      color: var(--accent-deep);
       font: inherit;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(201,132,122,0.32);
-      transition: .18s;
+      transition: .16s;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
-    .btn-checkin-hero:hover { background: var(--accent-deep); transform: translateY(-1px); }
+    .btn-checkin-hero:hover { background: var(--soft); }
     .btn-checkin-hero.done {
       background: var(--sage);
-      box-shadow: 0 4px 14px rgba(143,170,123,0.34);
+      color: #fff;
+      border-color: var(--sage);
     }
-    .btn-checkin-hero.done:hover { background: #779462; }
+    .btn-checkin-hero.done:hover { background: var(--sage-hover); border-color: var(--sage-hover); }
 
-    /* Big reading time hero block (Duokan signature) */
+    /* Big reading time hero block */
     .hero-duration-block {
       display: flex;
       align-items: baseline;
@@ -187,7 +178,7 @@
       flex-wrap: wrap;
       gap: 8px;
       padding-bottom: 14px;
-      border-bottom: 1px solid rgba(201,132,122,0.18);
+      border-bottom: 1px solid #e6e6e0;
       margin-bottom: 14px;
     }
 
@@ -209,13 +200,14 @@
       line-height: 1.15;
     }
     .hero-duration-value .big-num {
-      font-size: 32px;
+      font-family: var(--font-serif);
+      font-size: 36px;
       font-weight: 700;
       color: var(--accent-deep);
-      letter-spacing: -0.5px;
+      letter-spacing: -0.6px;
     }
     .hero-duration-value .unit {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 400;
       color: var(--muted);
       margin: 0 6px 0 2px;
@@ -223,10 +215,10 @@
 
     .hero-week-chip {
       font-size: 11px;
-      color: var(--accent-deep);
-      background: rgba(255,255,255,0.68);
-      border: 1px solid rgba(201,132,122,0.2);
-      padding: 4px 10px;
+      color: #555550;
+      background: var(--surface);
+      border: 1px solid #d8d8d2;
+      padding: 3px 10px;
       border-radius: 14px;
       font-variant-numeric: tabular-nums;
     }
@@ -244,13 +236,14 @@
       padding: 2px 4px;
     }
     .hero-kpi + .hero-kpi {
-      border-left: 1px solid rgba(201,132,122,0.18);
+      border-left: 1px solid #e6e6e0;
       padding-left: 12px;
     }
     .hero-kpi-num {
-      font-size: 20px;
+      font-family: var(--font-serif);
+      font-size: 21px;
       font-weight: 700;
-      color: var(--text);
+      color: var(--accent-deep);
       font-variant-numeric: tabular-nums;
       line-height: 1.2;
     }
@@ -316,13 +309,13 @@
       font-weight: 600;
     }
 
-    /* ── Bar Chart (Duokan style) ── */
+    /* ── Bar Chart (Kindle E-Ink style) ── */
     .chart-shell {
       position: relative;
       padding: 14px 4px 6px 34px;
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--bg);
-      border: 1px solid rgba(234,216,208,0.75);
+      border: 1px solid var(--line);
     }
 
     .chart-gridlines {
@@ -337,7 +330,7 @@
       pointer-events: none;
     }
     .chart-gridline {
-      border-top: 1px dashed rgba(180,145,135,0.28);
+      border-top: 1px dashed #cfcfca;
       position: relative;
     }
     .chart-gridline span {
@@ -387,23 +380,22 @@
       width: 68%;
       max-width: 24px;
       min-width: 4px;
-      border-radius: 6px 6px 2px 2px;
-      background: linear-gradient(180deg, #d7978e 0%, #c9847a 100%);
+      border-radius: 4px 4px 1px 1px;
+      background: #8a8a83;
       transition: height .32s ease, opacity .15s, background .15s;
       position: relative;
     }
     .bar-fill.zero {
-      height: 3px !important;
-      background: rgba(201,132,122,0.18);
+      height: 2px !important;
+      background: #deded8;
     }
     .bar-col.is-today .bar-fill:not(.zero) {
-      background: linear-gradient(180deg, #a0bd8a 0%, #83a36c 100%);
+      background: #5a8c66;
     }
     .bar-col.selected .bar-fill {
-      background: linear-gradient(180deg, #b86c61 0%, #9b5147 100%) !important;
-      box-shadow: 0 2px 8px rgba(176,107,98,0.35);
+      background: #42423e !important;
     }
-    .bar-col:hover .bar-fill { opacity: 0.85; }
+    .bar-col:hover .bar-fill { opacity: 0.82; }
 
     .bar-val {
       font-size: 9px;
@@ -443,9 +435,9 @@
     .detail-box {
       margin-top: 12px;
       padding: 12px;
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--bg);
-      border: 1px solid rgba(234,216,208,0.8);
+      border: 1px solid var(--line);
     }
     .detail-box-head {
       display: flex;
@@ -460,9 +452,9 @@
       color: var(--accent-deep);
     }
     .btn-mini {
-      border: 1px solid var(--line);
+      border: 1px solid #d4d4ce;
       background: var(--surface);
-      color: var(--accent-deep);
+      color: #444440;
       font: inherit;
       font-size: 11px;
       font-weight: 500;
@@ -471,7 +463,7 @@
       cursor: pointer;
       transition: .15s;
     }
-    .btn-mini:hover { background: var(--accent-light); border-color: var(--accent); }
+    .btn-mini:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .session-list {
       display: flex;
@@ -486,7 +478,7 @@
       padding: 8px 10px;
       border-radius: 10px;
       background: var(--surface);
-      border: 1px solid rgba(234,216,208,0.7);
+      border: 1px solid var(--line);
     }
     .session-main { flex: 1; min-width: 0; }
     .session-book {
@@ -502,18 +494,19 @@
       font-size: 10px;
       padding: 1px 6px;
       border-radius: 8px;
-      background: #f2e8e4;
+      background: var(--soft);
+      border: 1px solid var(--line);
       color: var(--muted);
       font-weight: 400;
     }
-    .src-tag.koreader { background: #e8eef8; color: #3d64a8; }
+    .src-tag.koreader { background: var(--accent); border-color: var(--accent); color: #fff; }
     .session-note {
       font-size: 11px;
       color: var(--accent-deep);
       margin-top: 4px;
       padding: 3px 8px;
       background: var(--soft);
-      border-left: 2.5px solid var(--accent-light);
+      border-left: 2.5px solid var(--ink-border);
       border-radius: 4px;
       word-break: break-word;
     }
@@ -539,7 +532,7 @@
       padding: 2px 5px;
       border-radius: 6px;
     }
-    .btn-del-x:hover { color: var(--danger); background: #fceaea; }
+    .btn-del-x:hover { color: #fff; background: var(--accent); }
 
     /* ── Heatmap Calendar Card ── */
     .manqin-pill {
@@ -547,15 +540,15 @@
       padding: 3px 10px;
       border-radius: 20px;
       background: var(--soft);
-      border: 1px solid var(--line);
-      color: var(--accent-deep);
+      border: 1px solid #d8d8d2;
+      color: #444440;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
     }
     .manqin-pill.full {
-      background: var(--sage-soft);
-      border-color: #c5d9b5;
-      color: var(--sage-deep);
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
     }
 
     .heat-weekdays {
@@ -576,9 +569,9 @@
     }
     .heat-cell {
       aspect-ratio: 1 / 0.88;
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--bg);
-      border: 1px solid rgba(234,216,208,0.65);
+      border: 1px solid #e2e2dd;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -588,7 +581,7 @@
       transition: transform .12s, border-color .12s;
       user-select: none;
     }
-    .heat-cell:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .heat-cell:hover { transform: translateY(-1px); border-color: var(--ink-border); }
     .heat-cell.empty {
       background: transparent;
       border-color: transparent;
@@ -596,12 +589,13 @@
     }
     .heat-cell.empty:hover { transform: none; }
     .heat-cell.is-today {
-      border: 1.5px solid var(--accent-deep);
+      border: 1.5px solid var(--ink-border);
+      font-weight: 700;
     }
-    .heat-cell.lv-rec { background: #f7e6df; }
-    .heat-cell.lv-1 { background: #e6efe0; border-color: #d0dfc5; }
-    .heat-cell.lv-2 { background: #c5dab6; border-color: #afc99d; }
-    .heat-cell.lv-3 { background: #8faa7b; border-color: #7c9768; color: #fff; }
+    .heat-cell.lv-rec { background: #f0f0ec; border-color: #e0e0da; }
+    .heat-cell.lv-1 { background: #e6e6e0; border-color: #d6d6cf; }
+    .heat-cell.lv-2 { background: #c4c4bd; border-color: #b2b2aa; color: #2a2a27; }
+    .heat-cell.lv-3 { background: #5a5a54; border-color: #484843; color: #fff; }
 
     .heat-day-num {
       font-size: 12px;
@@ -616,6 +610,7 @@
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
+    .heat-cell.lv-2 .heat-day-mins { color: #262624; }
     .heat-cell.lv-3 .heat-day-mins { color: rgba(255,255,255,0.9); }
     .heat-star {
       position: absolute;
@@ -625,7 +620,7 @@
       color: var(--accent-deep);
       line-height: 1;
     }
-    .heat-cell.lv-3 .heat-star { color: #fff8dc; }
+    .heat-cell.lv-3 .heat-star { color: #ffffff; }
 
     .heat-legend {
       display: flex;
@@ -646,10 +641,10 @@
       width: 11px;
       height: 11px;
       border-radius: 3px;
-      border: 1px solid rgba(180,150,140,0.25);
+      border: 1px solid #b8b8b2;
     }
 
-    /* ── Book Footprint Ranking (Duokan style) ── */
+    /* ── Book Footprint Ranking (Kindle E-Ink progress bars) ── */
     .book-foot-list {
       display: flex;
       flex-direction: column;
@@ -659,7 +654,7 @@
       padding: 10px 12px;
       border-radius: 12px;
       background: var(--bg);
-      border: 1px solid rgba(234,216,208,0.75);
+      border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -688,15 +683,15 @@
       font-variant-numeric: tabular-nums;
     }
     .book-foot-bar-bg {
-      height: 6px;
+      height: 7px;
       border-radius: 4px;
-      background: #ede3dd;
+      background: var(--surface);
+      border: 1px solid var(--ink-border);
       overflow: hidden;
     }
     .book-foot-bar-fill {
       height: 100%;
-      border-radius: 4px;
-      background: linear-gradient(90deg, var(--accent-light), var(--accent));
+      background: var(--accent);
     }
     .book-foot-meta {
       display: flex;
@@ -718,7 +713,7 @@
       font-size: 11px;
       color: var(--accent-deep);
       background: var(--soft);
-      border-left: 2.5px solid var(--accent-light);
+      border-left: 2.5px solid var(--ink-border);
       padding: 4px 8px;
       border-radius: 4px;
       line-height: 1.5;
@@ -726,10 +721,10 @@
     .date-fixed-box {
       width: 100%;
       min-height: 38px;
-      border: 1.5px solid var(--line);
+      border: 1.25px solid var(--line);
       border-radius: 10px;
       padding: 9px 12px;
-      background: #f3ece7;
+      background: var(--soft);
       color: var(--accent-deep);
       font-size: 14px;
       font-weight: 500;
@@ -741,8 +736,9 @@
 
     /* ── Kindle Sync Card ── */
     .kindle-card {
-      background: linear-gradient(135deg, #faf6f1, #f3ece4);
-      border: 1px solid #e1cfc7;
+      background: var(--surface);
+      border: 1px solid #dcdcd6;
+      box-shadow: var(--shadow);
       border-radius: var(--radius);
       padding: 15px 16px;
       display: flex;
@@ -770,12 +766,14 @@
       font-weight: 500;
       padding: 1px 7px;
       border-radius: 10px;
-      background: #efe2dc;
+      background: var(--soft);
+      border: 1px solid var(--line);
       color: var(--accent-deep);
     }
     .kindle-badge.synced {
-      background: #e4efe0;
-      color: #4d7042;
+      background: var(--sage-soft);
+      border-color: #c2dbc7;
+      color: var(--sage-deep);
     }
     .kindle-desc {
       font-size: 12px;
@@ -784,8 +782,8 @@
     }
     .token-box {
       background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 11px;
+      border: 1px solid var(--ink-border);
+      border-radius: 10px;
       padding: 10px 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
@@ -797,24 +795,24 @@
     /* ── Dialogs & Forms ── */
     dialog {
       width: min(460px, calc(100vw - 20px));
-      border: none;
-      border-radius: 20px;
+      border: 1.5px solid var(--ink-border);
+      border-radius: 16px;
       padding: 0;
-      box-shadow: 0 24px 60px rgba(60,30,25,0.2);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.16);
       margin: auto;
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
     }
     dialog::backdrop {
-      background: rgba(50,30,25,0.42);
-      backdrop-filter: blur(3px);
+      background: rgba(0,0,0,0.38);
+      backdrop-filter: blur(2px);
     }
     .modal-head {
       padding: 15px 18px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1.25px solid var(--ink-border);
     }
     .modal-title {
       font-size: 16px;
@@ -898,17 +896,17 @@
     .btn-primary:disabled { opacity: 0.5; cursor: default; }
 
     .btn-secondary {
-      background: #f0e5e0;
-      color: var(--accent-deep);
-      border: none;
-      border-radius: 11px;
-      padding: 9px 14px;
+      background: var(--soft);
+      color: #3a3a37;
+      border: 1px solid #d8d8d2;
+      border-radius: 10px;
+      padding: 8px 14px;
       font: inherit;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-secondary:hover { background: var(--accent-light); }
+    .btn-secondary:hover { background: var(--accent-light); color: var(--accent-deep); border-color: #c2c2bc; }
 
     .btn-ghost {
       background: transparent;
@@ -937,7 +935,7 @@
     }
 
     .sql-pre {
-      background: #f2ebe5;
+      background: var(--soft);
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 10px;
@@ -945,7 +943,7 @@
       line-height: 1.5;
       overflow-x: auto;
       white-space: pre;
-      color: #4b3936;
+      color: var(--text);
       margin: 8px 0;
     }
 
@@ -1098,9 +1096,9 @@
       <div class="heat-legend-scale">
         <span>少</span>
         <span class="swatch" style="background:var(--bg);"></span>
-        <span class="swatch" style="background:#e6efe0;"></span>
-        <span class="swatch" style="background:#c5dab6;"></span>
-        <span class="swatch" style="background:#8faa7b;"></span>
+        <span class="swatch" style="background:#e6e6e0;"></span>
+        <span class="swatch" style="background:#c4c4bd;"></span>
+        <span class="swatch" style="background:#5a5a54;"></span>
         <span>多</span>
         <span style="margin-left:6px;">✦ 完读书评</span>
       </div>

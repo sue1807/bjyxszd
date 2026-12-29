@@ -4,6 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>导入记录 · 五谷丰登</title>
+  <meta name="theme-color" content="#ffffff"/>
   <link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin/>
   <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="common.css"/>
@@ -12,11 +13,11 @@
     .top-bar{margin-bottom:14px;}
     h1{font-family:var(--font-serif);color:var(--accent-deep);font-size:20px;font-weight:700;letter-spacing:.5px;}
     .sub{color:var(--muted);font-size:12px;margin-top:3px;}
-    .card{background:var(--surface);border-radius:16px;border:1px solid var(--line);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
-    .mode-tabs{display:inline-flex;background:#efe6e1;border-radius:10px;padding:3px;gap:3px;margin-bottom:14px;}
-    .mode-tab{border:none;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:500;padding:6px 14px;border-radius:8px;cursor:pointer;transition:.15s;}
-    .mode-tab.active{background:#fff;color:var(--accent-deep);box-shadow:0 1px 4px rgba(140,90,80,0.12);}
-    .upload-area{border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;background:var(--bg);}
+    .card{background:var(--surface);border-radius:14px;border:1px solid #dcdcd6;box-shadow:var(--shadow);padding:16px;margin-bottom:14px;}
+    .mode-tabs{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px;margin-bottom:14px;}
+    .mode-tab{border:none;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:500;padding:5px 14px;border-radius:7px;cursor:pointer;transition:.15s;}
+    .mode-tab.active{background:var(--surface);color:var(--accent-deep);box-shadow:0 1px 2px rgba(0,0,0,0.08);font-weight:600;}
+    .upload-area{border:1.25px dashed #b8b8b0;border-radius:12px;padding:24px 16px;text-align:center;background:var(--bg);}
     .upload-icon{font-size:30px;margin-bottom:6px;}
     .upload-label{font-size:14px;color:var(--accent-deep);font-weight:500;margin-bottom:6px;}
     .upload-hint{font-size:12px;color:var(--muted);margin-bottom:12px;}
@@ -31,16 +32,16 @@
     .year-inline{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
     .year-inline input{width:76px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;color:var(--text);font:inherit;font-size:12px;outline:none;}
     .status{font-size:13px;line-height:1.7;color:var(--muted);}
-    .progress-bar{height:6px;background:#efe6e1;border-radius:3px;margin:8px 0 12px;}
-    .progress-fill{height:100%;background:var(--accent);border-radius:3px;width:0%;transition:width .25s;}
+    .progress-bar{height:7px;background:var(--surface);border:1px solid var(--ink-border);border-radius:4px;margin:8px 0 12px;overflow:hidden;}
+    .progress-fill{height:100%;background:var(--accent);width:0%;transition:width .25s;}
     .actions{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap;}
     .btn{padding:8px 16px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:.15s;}
     .btn-primary{background:var(--accent);color:#fff;}
-    .btn-primary:hover{background:var(--accent-deep);}
+    .btn-primary:hover{background:#333330;}
     .btn-primary:disabled{opacity:.5;cursor:default;}
-    .btn-ghost{background:#f0e6e1;color:var(--accent-deep);}
-    .btn-ghost:hover{background:var(--accent-light);}
-    .badge{font-size:11px;background:#fff0ee;color:var(--accent-deep);padding:4px 10px;border-radius:20px;margin-left:auto;}
+    .btn-ghost{background:var(--soft);color:#3a3a37;border:1px solid #d8d8d2;}
+    .btn-ghost:hover{background:var(--accent-light);color:var(--accent-deep);}
+    .badge{font-size:11px;background:var(--soft);border:1px solid #d8d8d2;color:var(--accent-deep);padding:3px 10px;border-radius:20px;margin-left:auto;}
     .hidden{display:none!important;}
     .tip{font-size:11px;color:var(--muted);line-height:1.9;padding-left:16px;margin-top:12px;}
     a.back{font-size:13px;color:var(--accent-deep);text-decoration:none;font-weight:500;}
@@ -49,8 +50,8 @@
     .rec-list{display:flex;flex-direction:column;gap:10px;}
     .rec-item{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 13px;}
     .rec-item.skip{opacity:.56;}
-    .rec-item.done{border-color:#bfd8b8;background:#f4faf2;}
-    .rec-item.error{border-color:#e6b8b8;background:#fff4f4;}
+    .rec-item.done{border-color:var(--ink-border);background:#ecece8;}
+    .rec-item.error{border:1.5px dashed var(--ink-border);background:#f7f7f4;}
     .rec-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px;}
     .rec-chk{width:15px;height:15px;cursor:pointer;accent-color:var(--accent);}
     .rec-name{font-size:14px;font-weight:600;color:var(--accent-deep);}
@@ -64,11 +65,11 @@
       color:var(--text);font:inherit;font-size:12px;outline:none;
     }
     .rec-controls input[type="number"]{width:62px;}
-    .tag{display:inline-block;background:#f2e8e4;color:var(--accent-deep);border-radius:12px;padding:1px 7px;font-size:10px;margin:1px;}
+    .tag{display:inline-block;background:var(--soft);border:1px solid var(--line);color:var(--accent-deep);border-radius:12px;padding:1px 7px;font-size:10px;margin:1px;}
     .rec-toggle{border:none;background:transparent;color:var(--accent-deep);font:inherit;font-size:11px;cursor:pointer;padding:2px 6px;border-radius:6px;}
     .rec-toggle:hover{background:var(--accent-light);}
     .rec-detail{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
-    .rec-detail-block{font-size:12px;background:var(--surface);border:1px solid rgba(234,216,208,0.75);border-radius:9px;padding:8px 10px;white-space:pre-wrap;line-height:1.7;}
+    .rec-detail-block{font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 10px;white-space:pre-wrap;line-height:1.7;}
     .rec-detail-label{font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:2px;}
   </style>
 </head>
