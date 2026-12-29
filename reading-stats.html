@@ -739,10 +739,10 @@
       user-select: none;
     }
 
-    /* ── Kindle Sync Placeholder Card ── */
+    /* ── Kindle Sync Card ── */
     .kindle-card {
       background: linear-gradient(135deg, #faf6f1, #f3ece4);
-      border: 1px dashed #d7bfb5;
+      border: 1px solid #e1cfc7;
       border-radius: var(--radius);
       padding: 15px 16px;
       display: flex;
@@ -763,6 +763,7 @@
       align-items: center;
       gap: 6px;
       margin-bottom: 4px;
+      flex-wrap: wrap;
     }
     .kindle-badge {
       font-size: 10px;
@@ -772,10 +773,25 @@
       background: #efe2dc;
       color: var(--accent-deep);
     }
+    .kindle-badge.synced {
+      background: #e4efe0;
+      color: #4d7042;
+    }
     .kindle-desc {
       font-size: 12px;
       color: var(--muted);
       line-height: 1.6;
+    }
+    .token-box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.5;
     }
 
     /* ── Dialogs & Forms ── */
@@ -1103,18 +1119,18 @@
     <div class="book-foot-list" id="bookFootList"></div>
   </section>
 
-  <!-- 5. Kindle KOReader Future Integration Card -->
+  <!-- 5. Kindle KOReader Wireless Sync Card -->
   <section class="kindle-card">
     <div class="kindle-info">
       <div class="kindle-title">
-        <span>📱 Kindle 阅读抓取</span>
-        <span class="kindle-badge">预留接口 · 待越狱接入</span>
+        <span>📱 Kindle 无线同步</span>
+        <span class="kindle-badge" id="kindleBadge">KOReader 自动静默同步</span>
       </div>
-      <div class="kindle-desc">
-        已为 <strong>KOReader（statistics.sqlite3）</strong> 预留云端字段（单书时长、页数、去重键 <code>external_key</code>）。后续完成 Kindle 越狱安装后，可直接导入或无线同步每日阅读时长，自动点亮上方全部图表与满勤。
+      <div class="kindle-desc" id="kindleDesc">
+        通过 <code>wugufengdeng.koplugin</code> 插件，在 Kindle 退出/合上书本时自动静默同步每日单书阅读时长与页数到云端，自动去重。
       </div>
     </div>
-    <button class="btn-secondary" id="btnKindlePreview">查看接入规划</button>
+    <button class="btn-secondary" id="btnKindlePreview">无线同步配置</button>
   </section>
 
 </main>
@@ -1218,12 +1234,62 @@ create policy "reading_sessions_insert_own" on public.reading_sessions for inser
 create policy "reading_sessions_update_own" on public.reading_sessions for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "reading_sessions_delete_own" on public.reading_sessions for delete using (auth.uid() = user_id);`;
 
+  const KOREADER_SYNC_SQL = `create table if not exists public.koreader_sync_tokens (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  token text not null unique,
+  created_at timestamptz not null default now(),
+  last_synced_at timestamptz
+);
+
+alter table public.koreader_sync_tokens enable row level security;
+
+drop policy if exists "koreader_sync_tokens_select_own" on public.koreader_sync_tokens;
+create policy "koreader_sync_tokens_select_own" on public.koreader_sync_tokens for select using (auth.uid() = user_id);
+drop policy if exists "koreader_sync_tokens_insert_own" on public.koreader_sync_tokens;
+create policy "koreader_sync_tokens_insert_own" on public.koreader_sync_tokens for insert with check (auth.uid() = user_id);
+drop policy if exists "koreader_sync_tokens_update_own" on public.koreader_sync_tokens;
+create policy "koreader_sync_tokens_update_own" on public.koreader_sync_tokens for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "koreader_sync_tokens_delete_own" on public.koreader_sync_tokens;
+create policy "koreader_sync_tokens_delete_own" on public.koreader_sync_tokens for delete using (auth.uid() = user_id);
+
+create or replace function public.sync_koreader_sessions(p_token text, p_sessions jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_user_id uuid; v_item jsonb; v_date date; v_book text; v_mins integer; v_pages integer; v_ext_key text; v_synced integer := 0; v_now timestamptz := now();
+begin
+  if p_token is null or length(btrim(p_token)) < 16 then raise exception 'INVALID_SYNC_TOKEN' using errcode = '28000'; end if;
+  select user_id into v_user_id from public.koreader_sync_tokens where token = btrim(p_token) limit 1;
+  if v_user_id is null then raise exception 'INVALID_SYNC_TOKEN' using errcode = '28000'; end if;
+  if p_sessions is null or jsonb_typeof(p_sessions) <> 'array' then raise exception 'INVALID_PAYLOAD' using errcode = '22023'; end if;
+  if jsonb_array_length(p_sessions) > 500 then raise exception 'BATCH_TOO_LARGE' using errcode = '22023'; end if;
+  for v_item in select * from jsonb_array_elements(p_sessions) loop
+    begin v_date := (v_item->>'session_date')::date; exception when others then v_date := null; end;
+    v_book := left(btrim(coalesce(v_item->>'book_name', '')), 200);
+    v_ext_key := left(btrim(coalesce(v_item->>'external_key', '')), 200);
+    begin v_mins := greatest(0, least(1440, coalesce((v_item->>'duration_minutes')::integer, 0))); exception when others then v_mins := 0; end;
+    begin v_pages := greatest(0, least(50000, coalesce((v_item->>'pages_read')::integer, 0))); exception when others then v_pages := 0; end;
+    if v_date is null or v_ext_key = '' or (v_mins = 0 and v_pages = 0) then continue; end if;
+    insert into public.reading_sessions (user_id, session_date, book_name, duration_minutes, pages_read, source, note, external_key, updated_at)
+    values (v_user_id, v_date, v_book, v_mins, v_pages, 'koreader', '', v_ext_key, v_now)
+    on conflict (user_id, external_key) where external_key is not null
+    do update set session_date = excluded.session_date, book_name = excluded.book_name, duration_minutes = excluded.duration_minutes, pages_read = excluded.pages_read, updated_at = v_now;
+    v_synced := v_synced + 1;
+  end loop;
+  update public.koreader_sync_tokens set last_synced_at = v_now where user_id = v_user_id;
+  return jsonb_build_object('ok', true, 'synced', v_synced, 'synced_at', v_now);
+end; $$;
+
+revoke all on function public.sync_koreader_sessions(text, jsonb) from public;
+grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, authenticated;`;
+
   let supabase = null;
   let currentUser = null;
   let allRecords = [];
   let allPlans = [];
   let allSessions = [];
   let tableReady = true;
+  let kindleSyncTableReady = true;
+  let kindleTokenRow = null;
 
   // Chart state
   let chartMode = 'week'; // 'week' | 'month' | 'year'
@@ -1327,7 +1393,7 @@ create policy "reading_sessions_delete_own" on public.reading_sessions for delet
     const btn = document.getElementById('btnRefresh');
     btn.classList.add('spinning');
     try {
-      const [recRes, planRes, sessRes] = await Promise.all([
+      const [recRes, planRes, sessRes, tokenRes] = await Promise.all([
         supabase.from('spirit_records')
           .select('id,name,type,rating,author,start_date,review_date,story_summary,notes,quick_review')
           .eq('user_id', currentUser.id)
@@ -1339,7 +1405,11 @@ create policy "reading_sessions_delete_own" on public.reading_sessions for delet
           .select('id,session_date,book_name,duration_minutes,pages_read,source,note,created_at')
           .eq('user_id', currentUser.id)
           .order('session_date', { ascending: false })
-          .order('created_at', { ascending: false })
+          .order('created_at', { ascending: false }),
+        supabase.from('koreader_sync_tokens')
+          .select('token,created_at,last_synced_at')
+          .eq('user_id', currentUser.id)
+          .maybeSingle()
       ]);
 
       allRecords = recRes.data || [];
@@ -1356,7 +1426,19 @@ create policy "reading_sessions_delete_own" on public.reading_sessions for delet
         allSessions = sessRes.data || [];
       }
 
+      if (tokenRes.error) {
+        const tmsg = String(tokenRes.error.message || '');
+        if (tokenRes.error.code === '42P01' || tmsg.includes('koreader_sync_tokens') || tmsg.includes('schema cache')) {
+          kindleSyncTableReady = false;
+        }
+        kindleTokenRow = null;
+      } else {
+        kindleSyncTableReady = true;
+        kindleTokenRow = tokenRes.data || null;
+      }
+
       document.getElementById('setupBanner').classList.toggle('hidden', tableReady);
+      renderKindleCard();
       updateBookSuggestions();
       renderAll();
     } finally {
@@ -1812,19 +1894,180 @@ create policy "reading_sessions_delete_own" on public.reading_sessions for delet
     document.getElementById('infoDialog').showModal();
   }
 
+  function formatLocalDateTime(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function generateSyncToken() {
+    const bytes = new Uint8Array(18);
+    crypto.getRandomValues(bytes);
+    return 'wgfd_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function buildConfigLuaText(token) {
+    const safeUrl = String(SUPABASE_URL).replace(/["\\]/g, '');
+    const safeKey = String(SUPABASE_ANON_KEY).replace(/["\\]/g, '');
+    const safeTok = String(token).replace(/["\\]/g, '');
+    return `-- 五谷丰登 · KOReader 无线同步个人配置（请勿上传到公开仓库）
+return {
+    supabase_url = "${safeUrl}",
+    supabase_anon_key = "${safeKey}",
+    sync_token = "${safeTok}",
+    auto_sync_on_close = true,
+    silent_toast = false,
+}
+`;
+  }
+
+  function downloadConfigLua(token) {
+    const blob = new Blob([buildConfigLuaText(token)], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'config.lua';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function renderKindleCard() {
+    const badge = document.getElementById('kindleBadge');
+    const desc = document.getElementById('kindleDesc');
+    if (!badge || !desc) return;
+    if (!kindleSyncTableReady) {
+      badge.classList.remove('synced');
+      badge.textContent = '待执行同步 SQL';
+      desc.innerHTML = '在 Supabase 运行 <code>supabase_koreader_sync.sql</code> 后，即可在此一键生成同步令牌并下载 Kindle 插件配置文件。';
+    } else if (kindleTokenRow?.token) {
+      badge.classList.add('synced');
+      const last = formatLocalDateTime(kindleTokenRow.last_synced_at);
+      badge.textContent = last ? `已绑定 · 上次同步 ${last}` : '已绑定 · 待首次同步';
+      desc.innerHTML = 'Kindle（<code>wugufengdeng.koplugin</code>）退出或合上书本连网时会自动静默同步每日单书阅读时长与页数。';
+    } else {
+      badge.classList.remove('synced');
+      badge.textContent = '未生成令牌';
+      desc.innerHTML = '通过 <code>wugufengdeng.koplugin</code> 插件，在 Kindle 退出/合上书本时自动静默同步每日阅读时长到云端。点击右侧生成同步配置。';
+    }
+  }
+
+  async function upsertKindleToken() {
+    const newToken = generateSyncToken();
+    const { data, error } = await supabase
+      .from('koreader_sync_tokens')
+      .upsert({ user_id: currentUser.id, token: newToken }, { onConflict: 'user_id' })
+      .select('token,created_at,last_synced_at')
+      .single();
+    if (error) throw error;
+    kindleTokenRow = data;
+    kindleSyncTableReady = true;
+    renderKindleCard();
+    return data;
+  }
+
   function showKindlePlanModal() {
-    document.getElementById('infoDialogTitle').textContent = 'Kindle KOReader 自动抓取规划';
-    document.getElementById('infoDialogBody').innerHTML = `
-      <div style="font-size:13px;line-height:1.8;color:var(--text);display:flex;flex-direction:column;gap:10px;">
-        <div>等你完成 Kindle 越狱并安装 <strong>KOReader</strong> 后，阅读时长会自动保存在设备目录 <code>koreader/settings/statistics.sqlite3</code> 中。</div>
-        <div style="background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;">
-          <div style="font-weight:600;color:var(--accent-deep);margin-bottom:4px;">后续支持两种同步方式：</div>
-          <div>1. <strong>本地文件一键导入</strong>：本页增加 <code>statistics.sqlite3</code> 上传入口，浏览器内解析每本书每日阅读时长与页数，按 <code>external_key</code> 去重写入云端。</div>
-          <div style="margin-top:4px;">2. <strong>Kindle 无线自动同步</strong>：通过轻量 KOReader 插件，在 Kindle 连 Wi-Fi 时自动把阅读数据推送到 Supabase <code>reading_sessions</code> 表。</div>
+    document.getElementById('infoDialogTitle').textContent = 'Kindle 无线同步配置（KOReader）';
+    const body = document.getElementById('infoDialogBody');
+
+    if (!kindleSyncTableReady) {
+      body.innerHTML = `
+        <div style="font-size:13px;line-height:1.75;color:var(--text);display:flex;flex-direction:column;gap:10px;">
+          <div><strong>第 1 步：</strong>打开 Supabase 控制台 → <strong>SQL Editor</strong> → 粘贴运行以下脚本（同仓库中的 <code>supabase_koreader_sync.sql</code>）：</div>
+          <pre class="sql-pre">${esc(KOREADER_SYNC_SQL)}</pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" id="btnCopyKoSql" style="flex:1;">📋 一键复制同步 SQL</button>
+            <button class="btn-secondary" id="btnRecheckKoSql">我已运行，刷新检测</button>
+          </div>
+          <div class="status-msg" id="koSyncTip"></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);">当前页面已全部基于 <code>reading_sessions</code> 渲染，后续接入 Kindle 时无需重构页面或改表。</div>
+      `;
+      document.getElementById('btnCopyKoSql').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(KOREADER_SYNC_SQL);
+          document.getElementById('koSyncTip').textContent = '✓ 已复制，去 Supabase SQL Editor 粘贴点击 Run 后回到这里刷新检测';
+        } catch {
+          document.getElementById('koSyncTip').textContent = '复制失败，请手动选中上方 SQL 复制';
+        }
+      };
+      document.getElementById('btnRecheckKoSql').onclick = async () => {
+        document.getElementById('koSyncTip').textContent = '正在检测…';
+        await loadAllData();
+        showKindlePlanModal();
+      };
+      document.getElementById('infoDialog').showModal();
+      return;
+    }
+
+    const tok = kindleTokenRow?.token || '';
+    const lastSync = formatLocalDateTime(kindleTokenRow?.last_synced_at);
+
+    body.innerHTML = `
+      <div style="font-size:13px;line-height:1.75;color:var(--text);display:flex;flex-direction:column;gap:12px;">
+        ${tok ? `
+          <div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">
+              个人同步令牌（Kindle 无需存账号密码${lastSync ? ` · 上次同步 ${esc(lastSync)}` : ''}）
+            </div>
+            <div class="token-box">${esc(tok)}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" id="btnDownloadConfigLua" style="flex:1;">⬇ 一键下载 config.lua</button>
+            <button class="btn-secondary" id="btnCopyKoToken">复制令牌</button>
+            <button class="btn-ghost" id="btnRotateKoToken">重置令牌</button>
+          </div>
+        ` : `
+          <div style="color:var(--muted);">点击下方按钮为当前账号生成一个专属同步令牌（Kindle 插件凭令牌安全写入你的阅读时长，不保存邮箱密码）。</div>
+          <button class="btn-primary" id="btnGenKoToken">✨ 生成 Kindle 同步令牌</button>
+        `}
+        <div class="status-msg" id="koSyncTip"></div>
+        <div style="background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.7;">
+          <div style="font-weight:600;color:var(--accent-deep);margin-bottom:4px;">Kindle 安装步骤（30 秒）</div>
+          <div>1. 点击上方 <strong>一键下载 config.lua</strong>，放进仓库的 <code>koreader/wugufengdeng.koplugin/</code> 文件夹内。</div>
+          <div>2. 将整个 <code>wugufengdeng.koplugin</code> 文件夹复制到 Kindle 的 <code>koreader/plugins/</code> 目录（USB 数据线或 KOReader Wi-Fi SSH 均可）。</div>
+          <div>3. 重启 KOReader。之后每次<strong>退出/合上书本</strong>且连着 Wi-Fi 时自动静默同步；也可在 KOReader 顶部 <strong>工具 → 五谷丰登同步</strong> 里随时手动同步。</div>
+        </div>
       </div>
     `;
+
+    const tipEl = document.getElementById('koSyncTip');
+    if (tok) {
+      document.getElementById('btnDownloadConfigLua').onclick = () => {
+        downloadConfigLua(tok);
+        tipEl.textContent = '✓ 已下载 config.lua，放到 koreader/wugufengdeng.koplugin/ 目录即可';
+      };
+      document.getElementById('btnCopyKoToken').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(tok);
+          tipEl.textContent = '✓ 已复制同步令牌';
+        } catch {
+          tipEl.textContent = '复制失败，请手动复制上方令牌';
+        }
+      };
+      document.getElementById('btnRotateKoToken').onclick = async () => {
+        if (!confirm('重置后旧令牌将立即失效，需要重新下载 config.lua 替换到 Kindle。确定重置？')) return;
+        tipEl.textContent = '正在重置令牌…';
+        try {
+          await upsertKindleToken();
+          showKindlePlanModal();
+        } catch (err) {
+          tipEl.textContent = '重置失败：' + (err.message || err);
+        }
+      };
+    } else {
+      document.getElementById('btnGenKoToken').onclick = async () => {
+        tipEl.textContent = '正在生成同步令牌…';
+        try {
+          await upsertKindleToken();
+          showKindlePlanModal();
+        } catch (err) {
+          tipEl.textContent = '生成失败：' + (err.message || err);
+        }
+      };
+    }
     document.getElementById('infoDialog').showModal();
   }
 
