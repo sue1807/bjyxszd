@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#ffffff" />
   <link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin />
   <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="common.css" />
+  <link rel="stylesheet" href="common.css?v=20261229" />
   <style>
     .container { max-width: 720px; margin: 0 auto; padding: 16px 16px 68px; }
 
@@ -128,10 +128,12 @@
   </div>
 </div>
 
+<script src="vendor/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="common.js"></script>
-<script type="module">
-  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+<script src="common.js?v=20261229"></script>
+<script>
+(function () {
+  const { createClient } = window.supabase;
 
   const SUPABASE_URL = window.APP_CONFIG?.SUPABASE_URL || '';
   const SUPABASE_ANON_KEY = window.APP_CONFIG?.SUPABASE_ANON_KEY || '';
@@ -278,6 +280,7 @@
   });
   document.getElementById('btnRefresh')?.addEventListener('click', loadData);
   init();
+})();
 </script>
 </body>
 </html>

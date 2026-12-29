@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#ffffff" />
   <link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin />
   <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="common.css" />
+  <link rel="stylesheet" href="common.css?v=20261229" />
   <style>
     /* ─── AUTH ─────────────────────────────── */
     .auth-wrap {
@@ -1579,10 +1579,13 @@
   </div>
 </dialog>
 
+<script src="vendor/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="common.js"></script>
-<script type="module">
-  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+<script src="common.js?v=20261229"></script>
+<script>
+(function () {
+  function boot() {
+  const { createClient } = window.supabase;
 
   const SUPABASE_URL = window.APP_CONFIG?.SUPABASE_URL || '';
   const SUPABASE_ANON_KEY = window.APP_CONFIG?.SUPABASE_ANON_KEY || '';
@@ -2917,6 +2920,13 @@
     document.getElementById('imgLightbox').close();
     document.getElementById('imgLightboxImg').src = '';
   });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
 </script>
 <dialog id="aboutDialog" style="border:1.5px solid #1e1e1c;border-radius:16px;padding:0;max-width:360px;width:92%;box-shadow:0 12px 36px rgba(0,0,0,0.16);">
   <div style="padding:20px 20px 24px;">

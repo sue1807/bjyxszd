@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#ffffff"/>
   <link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin/>
   <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="common.css"/>
+  <link rel="stylesheet" href="common.css?v=20261229"/>
   <style>
     .page-wrap{max-width:720px;margin:0 auto;padding:18px 16px 64px;}
     .top-bar{margin-bottom:14px;}
@@ -440,8 +440,7 @@ async function showParsedPreview(parsed){
   try{
     document.getElementById('statusBox').textContent='正在校验登录状态与书架重复项…';
     if(!window._sb){
-      var mod=await import('https://esm.sh/@supabase/supabase-js@2');
-      window._sb=mod.createClient(window.APP_CONFIG.SUPABASE_URL,window.APP_CONFIG.SUPABASE_ANON_KEY);
+      window._sb=window.supabase.createClient(window.APP_CONFIG.SUPABASE_URL,window.APP_CONFIG.SUPABASE_ANON_KEY);
     }
     var sessRes=await window._sb.auth.getSession();
     var user=sessRes.data&&sessRes.data.session&&sessRes.data.session.user;
@@ -624,7 +623,8 @@ document.getElementById('btnReset').addEventListener('click',function(){
   document.getElementById('previewCard').classList.add('hidden');
 });
 </script>
+<script src="vendor/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=20261229"></script>
 </body>
 </html>
