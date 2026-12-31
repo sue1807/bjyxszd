@@ -4,13 +4,6 @@
 (function () {
   const TYPE_OPTIONS = ['BL小说', '文学小说', '非虚构书籍', '广播剧'];
 
-  const TYPE_ICONS = {
-    'BL小说': 'BL',
-    '文学小说': '文',
-    '非虚构书籍': '非',
-    '广播剧': '剧'
-  };
-
   function typeIconSvg(type, size = 13, inheritColor = false) {
     const s = Number(size) || 13;
     const base = `width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-0.16em;flex-shrink:0;" aria-hidden="true"`;
@@ -129,7 +122,6 @@
 
   window.APP_COMMON = {
     TYPE_OPTIONS,
-    TYPE_ICONS,
     typeIconSvg,
     TAG_LIBRARY,
     esc,
