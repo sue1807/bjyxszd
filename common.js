@@ -95,6 +95,16 @@
     return rem ? `${h} 小时 ${rem} 分` : `${h} 小时`;
   }
 
+  function countPlainChars(text) {
+    const m = String(text || '').match(/[\u4e00-\u9fff\u3400-\u4dbfA-Za-z0-9]/g);
+    return m ? m.length : 0;
+  }
+
+  function countRecordWords(rec) {
+    if (!rec) return 0;
+    return countPlainChars(rec.story_summary) + countPlainChars(rec.notes);
+  }
+
   function compressImage(file, maxW = 1600, quality = 0.82) {
     return new Promise((res, rej) => {
       const reader = new FileReader();
@@ -130,6 +140,8 @@
     getRankInfo,
     formatHm,
     formatDurationCN,
+    countPlainChars,
+    countRecordWords,
     compressImage
   };
 })();

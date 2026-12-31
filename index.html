@@ -1581,7 +1581,7 @@
 
 <script src="vendor/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="common.js?v=20261229"></script>
+<script src="common.js?v=20261231"></script>
 <script>
 (function () {
   function boot() {
@@ -1592,7 +1592,7 @@
   const {
     TYPE_OPTIONS, typeIconSvg, TAG_LIBRARY,
     esc, localDateStr, getRatingLabel, getRankInfo,
-    formatHm, formatDurationCN, compressImage
+    formatHm, formatDurationCN, countRecordWords, compressImage
   } = window.APP_COMMON;
   const typeIconHtml = (t, size = 14) => typeIconSvg(t, size);
   const formatDurationShort = mins => formatDurationCN(mins).replace(/\s+/g, '');
@@ -1800,7 +1800,7 @@
       ? (todayMins > 0 ? `✓ 今日已读 ${formatDurationShort(todayMins)}` : '✓ 今日已打卡')
       : '✓ 今日打卡';
 
-    const totalWords = allRecords.reduce((sum, r) => sum + (r.story_summary||'').length + (r.notes||'').length + (r.quick_review||'').length, 0);
+    const totalWords = allRecords.reduce((sum, r) => sum + countRecordWords(r), 0);
     const wordStr = totalWords >= 10000 ? `${(totalWords/10000).toFixed(1)}万字` : `${totalWords}字`;
 
     els.statsOverview.innerHTML = `
@@ -1959,7 +1959,7 @@
       const tagsHtml = (r.tags||[]).map(t => `<span class="meta-tag">${esc(t)}</span>`).join('');
       const authorChars = [r.author, r.main_characters].filter(Boolean).map(s => esc(s)).join(' · ');
       const dateStr = r.review_date || '';
-      const words = (r.story_summary||'').length + (r.notes||'').length + (r.quick_review||'').length;
+      const words = countRecordWords(r);
       const wordStr = words > 0 ? (words >= 10000 ? (words/10000).toFixed(1)+'万字' : words+'字') : '';
       return `
         <div class="record-row" data-view="${r.id}">

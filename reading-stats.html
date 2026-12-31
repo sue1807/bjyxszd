@@ -1868,14 +1868,14 @@
 
 <script src="vendor/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="common.js?v=20261229"></script>
+<script src="common.js?v=20261231"></script>
 <script>
 (function () {
   const { createClient } = window.supabase;
 
   const SUPABASE_URL = window.APP_CONFIG?.SUPABASE_URL || '';
   const SUPABASE_ANON_KEY = window.APP_CONFIG?.SUPABASE_ANON_KEY || '';
-  const { typeIconSvg, esc, localDateStr, getRatingLabel, getRankInfo, formatDurationCN: formatDuration, formatHm: formatShortMins } = window.APP_COMMON;
+  const { typeIconSvg, esc, localDateStr, getRatingLabel, getRankInfo, formatDurationCN: formatDuration, formatHm: formatShortMins, countRecordWords } = window.APP_COMMON;
 
   const SETUP_SQL = `create table if not exists public.reading_sessions (
   id uuid primary key default gen_random_uuid(),
@@ -2259,8 +2259,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     document.getElementById('kpiActiveDays').innerHTML = `${activeSet.size}<span>天</span>`;
     document.getElementById('kpiMonthDays').textContent = `本月出勤 ${monthActiveDays} 天`;
 
-    const totalWords = allRecords.reduce((sum, r) =>
-      sum + (r.story_summary || '').length + (r.notes || '').length + (r.quick_review || '').length, 0);
+    const totalWords = allRecords.reduce((sum, r) => sum + countRecordWords(r), 0);
     const wordText = totalWords >= 10000 ? `${(totalWords / 10000).toFixed(1)}万字` : `${totalWords}字`;
     document.getElementById('kpiBooks').innerHTML = `${allRecords.length}<span>本</span>`;
     document.getElementById('kpiWords').textContent = `累计 ${wordText}笔记`;
@@ -2857,8 +2856,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
 
     const books = [...bookMap.values()];
     const totalMins = yearSessions.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
-    const totalWords = yearRecs.reduce((sum, r) =>
-      sum + (r.story_summary || '').length + (r.notes || '').length + (r.quick_review || '').length, 0);
+    const totalWords = yearRecs.reduce((sum, r) => sum + countRecordWords(r), 0);
 
     const byDur = [...books].filter(b => b.mins > 0).sort((a, b) => b.mins - a.mins);
     const byRating = [...books].filter(b => b.rating != null).sort((a, b) => b.rating - a.rating || b.mins - a.mins);
