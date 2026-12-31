@@ -2123,7 +2123,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     try {
       const [recRes, planRes, sessRes, tokenRes] = await Promise.all([
         supabase.from('spirit_records')
-          .select('id,name,type,rating,author,start_date,review_date,story_summary,notes,quick_review')
+          .select('id,name,type,rating,author,main_characters,start_date,review_date,story_summary,notes,quick_review')
           .eq('user_id', currentUser.id)
           .order('review_date', { ascending: false, nullsFirst: false }),
         supabase.from('reading_plans')
@@ -2787,10 +2787,10 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
           rating: null,
           ratingLabel: '',
           author: '',
+          mainCharacters: '',
           type: '',
           summary: '',
           notes: '',
-          quickReview: '',
           latestNote: '',
           sources: new Set(),
           finished: false
@@ -2813,10 +2813,10 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
         b.ratingLabel = getRatingLabel(r.rating);
       }
       if (r.author) b.author = r.author;
+      if (r.main_characters) b.mainCharacters = r.main_characters;
       if (r.type) b.type = r.type;
       if (r.story_summary) b.summary = r.story_summary;
       if (r.notes) b.notes = r.notes;
-      if (r.quick_review) b.quickReview = r.quick_review;
     });
 
     // Also attach metadata from allRecords if book was reviewed in another year
@@ -2841,6 +2841,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
       if (s.source) b.sources.add(s.source);
       const gr = globalRecMap.get(b.name);
       if (gr && !b.author && gr.author) b.author = gr.author;
+      if (gr && !b.mainCharacters && gr.main_characters) b.mainCharacters = gr.main_characters;
       if (gr && !b.type && gr.type) b.type = gr.type;
       if (gr && b.rating == null && gr.rating != null && gr.rating !== '') {
         b.rating = Number(gr.rating);
@@ -2969,6 +2970,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
         : (b.recordDays > 0 ? `阅读 ${b.recordDays} 天` : '已读记录');
       const metaLeft = [
         b.author ? esc(b.author) : '',
+        b.mainCharacters ? esc(b.mainCharacters) : '',
         b.sessionDays.size > 0 ? `打卡 ${b.sessionDays.size} 天` : '',
         b.reviewDate ? `${esc(b.reviewDate)} 完结` : (b.lastDate ? `最近 ${esc(b.lastDate)}` : '')
       ].filter(Boolean).join(' · ');
@@ -3193,12 +3195,14 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
   }
 
   function renderDayCardCanvas(dateStr) {
-    const W = 900, H = 1200;
+    const W = 900;
+    const info = formatFullCNDate(dateStr);
+    const { books, totalMins } = aggregateBooksForDate(dateStr);
+    const rowH = 98;
+    const H = Math.max(1200, 266 + 124 + 24 + 84 + books.length * rowH + 120);
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
-    const info = formatFullCNDate(dateStr);
-    const { books, totalMins } = aggregateBooksForDate(dateStr);
     const box = drawEInkShell(ctx, W, H, 'DAILY READING TICKET', info.ymd, `${info.weekday} · 阅读日票`, '平时飞行模式省电看书 · 连网自动记账');
 
     // KPI box
@@ -3227,7 +3231,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     ctx.fillText(formatDuration(totalMins), box.x0 + 28, box.top + 58);
     ctx.fillText(`${books.length} 本`, midX + 28, box.top + 58);
 
-    // Book list card
+    // Book list card (shows ALL books of the day)
     const listY = box.top + kpiH + 24;
     const listH = box.bottom - listY;
     ctx.fillStyle = '#fcfcfa';
@@ -3239,7 +3243,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
 
     ctx.fillStyle = '#2b2b27';
     ctx.font = `700 21px ${POSTER_SERIF}`;
-    ctx.fillText('阅读书籍明细', box.x0 + 26, listY + 24);
+    ctx.fillText(`阅读书籍明细（共 ${books.length} 本）`, box.x0 + 26, listY + 24);
     ctx.strokeStyle = '#e6e6de';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -3256,10 +3260,8 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
       return canvas;
     }
 
-    const shown = books.slice(0, 6);
     let y = listY + 84;
-    const rowH = Math.min(104, Math.floor((listH - 108) / shown.length));
-    shown.forEach((b, idx) => {
+    books.forEach((b, idx) => {
       const pct = totalMins > 0 ? Math.round((b.mins / totalMins) * 100) : 0;
       const durTxt = b.mins > 0 ? formatDuration(b.mins) : '✓ 已打卡';
       const pctTxt = idx === 0 && books.length > 1 ? `最多 ${pct}%` : (pct > 0 ? `${pct}%` : '');
@@ -3286,7 +3288,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
       }
       drawThinProgress(ctx, box.x0 + 26, y + 58, box.w - 52, 7, Math.max(4, pct), idx === 0);
 
-      if (idx < shown.length - 1) {
+      if (idx < books.length - 1) {
         ctx.strokeStyle = '#ecece5';
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -3296,14 +3298,6 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
       }
       y += rowH;
     });
-
-    if (books.length > shown.length) {
-      ctx.fillStyle = '#86867f';
-      ctx.font = `400 15px ${POSTER_SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(`其余 ${books.length - shown.length} 本已收录于五谷丰登`, W / 2, listY + listH - 30);
-      ctx.textAlign = 'left';
-    }
     return canvas;
   }
 
@@ -3323,7 +3317,8 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     const recDays = calcRecordDays(rec);
     const daysDisplay = daySet.size > 0 ? daySet.size : recDays;
     const subtitleParts = [
-      rec?.author ? `作者：${rec.author}` : '',
+      rec?.author ? rec.author : '',
+      rec?.main_characters ? rec.main_characters : '',
       rec?.type ? rec.type : ''
     ].filter(Boolean);
 
@@ -3406,7 +3401,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
 
     ctx.fillStyle = '#2b2b27';
     ctx.font = `700 21px ${POSTER_SERIF}`;
-    ctx.fillText('书评与阅读笔记', box.x0 + 28, revY + 26);
+    ctx.fillText('阅读笔记与梗概', box.x0 + 28, revY + 26);
     ctx.strokeStyle = '#e6e6de';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -3415,8 +3410,9 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     ctx.stroke();
 
     const sessNote = sess.find(s => s.note && s.note.trim())?.note || '';
-    const excerpt = (rec?.quick_review || rec?.notes || rec?.story_summary || sessNote || '').trim();
-    if (!excerpt) {
+    const longNote = (rec?.notes || rec?.story_summary || sessNote || '').trim();
+
+    if (!longNote) {
       ctx.fillStyle = '#86867f';
       ctx.font = `400 20px ${POSTER_SANS}`;
       ctx.textAlign = 'center';
@@ -3424,9 +3420,9 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
       ctx.textAlign = 'left';
     } else {
       ctx.fillStyle = '#3b3b36';
-      ctx.font = `400 22px ${POSTER_SERIF}`;
-      const lines = wrapLinesCN(ctx, excerpt, box.w - 64, 11);
-      let ly = revY + 90;
+      ctx.font = `400 21px ${POSTER_SERIF}`;
+      const lines = wrapLinesCN(ctx, longNote, box.w - 64, 11);
+      let ly = revY + 88;
       lines.forEach(line => {
         ctx.fillText(line, box.x0 + 32, ly);
         ly += 40;
@@ -3435,41 +3431,228 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     return canvas;
   }
 
-  function renderMonthCardCanvas(year, month) {
-    const W = 900, H = 1200;
-    const canvas = document.createElement('canvas');
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext('2d');
+  function calcCatalogListHeight(count) {
+    if (!count) return 180;
+    if (count <= 10) return 76 + count * 76 + 18;
+    const rowsCount = Math.ceil(count / 2);
+    return 74 + rowsCount * 58 + 22;
+  }
 
+  function drawCatalogBookList(ctx, box, listY, listH, title, books, totalMins) {
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, listY, box.w, listH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#55554f';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#2b2b27';
+    ctx.font = `700 20px ${POSTER_SERIF}`;
+    ctx.fillText(title, box.x0 + 26, listY + 22);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7c7c75';
+    ctx.font = `400 14px ${POSTER_SANS}`;
+    ctx.fillText(`全部收录 · 共 ${books.length} 本`, box.x1 - 26, listY + 25);
+    ctx.textAlign = 'left';
+
+    ctx.strokeStyle = '#e6e6de';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(box.x0 + 26, listY + 58);
+    ctx.lineTo(box.x1 - 26, listY + 58);
+    ctx.stroke();
+
+    if (!books.length) {
+      ctx.fillStyle = '#86867f';
+      ctx.font = `400 19px ${POSTER_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('暂无单书记录', box.x0 + box.w / 2, listY + listH / 2);
+      ctx.textAlign = 'left';
+      return;
+    }
+
+    if (books.length <= 10) {
+      let y = listY + 76;
+      const stepY = 76;
+      books.forEach((b, idx) => {
+        const pct = totalMins > 0 && b.mins > 0 ? Math.round((b.mins / totalMins) * 100) : 0;
+        const rightParts = [];
+        if (b.mins > 0) rightParts.push(formatDuration(b.mins));
+        if (b.rating != null) rightParts.push(`★ ${b.rating}${b.ratingLabel ? ' · ' + b.ratingLabel : ''}`);
+        else if (b.mins <= 0) rightParts.push(b.recordDays > 0 ? `${b.recordDays} 天` : '已读');
+        const rightTxt = rightParts.join(' · ');
+
+        ctx.font = `500 16px ${POSTER_SANS}`;
+        const rw = ctx.measureText(rightTxt).width;
+        const titleMaxW = Math.max(200, box.w - 52 - rw - 16);
+
+        ctx.fillStyle = '#2c2c28';
+        ctx.font = `600 18px ${POSTER_SANS}`;
+        ctx.fillText(fitOneLine(ctx, `${idx + 1}. ${b.name}`, titleMaxW), box.x0 + 26, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = b.mins > 0 ? '#3a5f42' : '#44443f';
+        ctx.font = `500 16px ${POSTER_SANS}`;
+        ctx.fillText(rightTxt, box.x1 - 26, y + 1);
+        ctx.textAlign = 'left';
+
+        const sub = [b.author, b.mainCharacters].filter(Boolean).join(' · ');
+        if (sub) {
+          ctx.fillStyle = '#7c7c75';
+          ctx.font = `400 13.5px ${POSTER_SANS}`;
+          ctx.fillText(fitOneLine(ctx, sub, box.w - 52), box.x0 + 26, y + 27);
+        }
+        if (b.mins > 0) {
+          drawThinProgress(ctx, box.x0 + 26, y + (sub ? 49 : 34), box.w - 52, 6, Math.max(4, pct), idx === 0);
+        }
+        if (idx < books.length - 1) {
+          ctx.strokeStyle = '#efefe9';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(box.x0 + 26, y + stepY - 10);
+          ctx.lineTo(box.x1 - 26, y + stepY - 10);
+          ctx.stroke();
+        }
+        y += stepY;
+      });
+      return;
+    }
+
+    // Crisp 2-column editorial catalog for > 10 books (书名 + 评分/时长 + 作者·角色名)
+    const padX = 24;
+    const colGap = 24;
+    const colW = Math.floor((box.w - padX * 2 - colGap) / 2);
+    const rowStep = 58;
+    const startY = listY + 74;
+
+    const midLineX = box.x0 + padX + colW + colGap / 2;
+    const rowsCount = Math.ceil(books.length / 2);
+    ctx.strokeStyle = '#ecece5';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(midLineX, startY - 4);
+    ctx.lineTo(midLineX, startY + rowsCount * rowStep - 10);
+    ctx.stroke();
+
+    books.forEach((b, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const cx = box.x0 + padX + col * (colW + colGap);
+      const cy = startY + row * rowStep;
+
+      const rightParts = [];
+      if (b.mins > 0) rightParts.push(formatShortMins(b.mins));
+      if (b.rating != null) rightParts.push(`★${b.rating}`);
+      else if (b.mins <= 0) rightParts.push(b.recordDays > 0 ? `${b.recordDays}天` : '已读');
+      const rightTxt = rightParts.join(' ');
+
+      ctx.font = `500 13.5px ${POSTER_SANS}`;
+      const rw = ctx.measureText(rightTxt).width;
+      const titleMaxW = Math.max(120, colW - rw - 12);
+
+      ctx.fillStyle = '#2c2c28';
+      ctx.font = `600 15.5px ${POSTER_SANS}`;
+      ctx.fillText(fitOneLine(ctx, `${idx + 1}. ${b.name}`, titleMaxW), cx, cy + 4);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = b.mins > 0 ? '#3a5f42' : '#555550';
+      ctx.font = `500 13.5px ${POSTER_SANS}`;
+      ctx.fillText(rightTxt, cx + colW, cy + 5);
+      ctx.textAlign = 'left';
+
+      const sub = [b.author, b.mainCharacters].filter(Boolean).join(' · ');
+      if (sub) {
+        ctx.fillStyle = '#85857e';
+        ctx.font = `400 12.5px ${POSTER_SANS}`;
+        ctx.fillText(fitOneLine(ctx, sub, colW - 4), cx, cy + 27);
+      }
+
+      ctx.strokeStyle = '#efefe9';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + rowStep - 8);
+      ctx.lineTo(cx + colW, cy + rowStep - 8);
+      ctx.stroke();
+    });
+  }
+
+  function renderMonthCardCanvas(year, month) {
+    const W = 900;
     const mKey = `${year}-${String(month).padStart(2, '0')}`;
     const lastDate = new Date(year, month, 0).getDate();
     const startWd = (new Date(year, month - 1, 1).getDay() + 6) % 7;
 
     const mSessions = allSessions.filter(s => (s.session_date || '').startsWith(mKey));
-    const mRecs = allRecords.filter(r => (r.review_date || '').startsWith(mKey));
+    const mRecs = allRecords.filter(r => (r.review_date || r.start_date || '').startsWith(mKey));
+    const globalRecMap = new Map();
+    allRecords.forEach(r => { if (r.name) globalRecMap.set(r.name.trim(), r); });
     const dayMins = {};
     const bookMap = new Map();
     let totalMins = 0;
+
+    const ensureMonthBook = (name) => {
+      const nm = (name || '').trim();
+      if (!nm) return null;
+      if (!bookMap.has(nm)) {
+        bookMap.set(nm, { name: nm, mins: 0, rating: null, ratingLabel: '', author: '', mainCharacters: '', reviewDate: '', recordDays: 0 });
+      }
+      return bookMap.get(nm);
+    };
+
+    mRecs.forEach(r => {
+      const b = ensureMonthBook(r.name);
+      if (!b) return;
+      if (r.rating != null && r.rating !== '') { b.rating = Number(r.rating); b.ratingLabel = getRatingLabel(r.rating); }
+      if (r.author) b.author = r.author;
+      if (r.main_characters) b.mainCharacters = r.main_characters;
+      if (r.review_date) b.reviewDate = r.review_date;
+      b.recordDays = Math.max(b.recordDays, calcRecordDays(r));
+    });
 
     mSessions.forEach(s => {
       const m = Number(s.duration_minutes) || 0;
       dayMins[s.session_date] = (dayMins[s.session_date] || 0) + m;
       totalMins += m;
-      const nm = (s.book_name || '').trim();
-      if (nm) bookMap.set(nm, (bookMap.get(nm) || 0) + m);
+      const b = ensureMonthBook(s.book_name);
+      if (b) {
+        b.mins += m;
+        const gr = globalRecMap.get(b.name);
+        if (gr && !b.author && gr.author) b.author = gr.author;
+        if (gr && !b.mainCharacters && gr.main_characters) b.mainCharacters = gr.main_characters;
+        if (gr && b.rating == null && gr.rating != null && gr.rating !== '') {
+          b.rating = Number(gr.rating);
+          b.ratingLabel = getRatingLabel(gr.rating);
+        }
+      }
     });
+
+    const allMonthBooks = [...bookMap.values()].sort((a, b) =>
+      b.mins - a.mins || (b.rating || 0) - (a.rating || 0) || (b.reviewDate || '').localeCompare(a.reviewDate || '')
+    );
     const activeDays = Object.keys(dayMins).length;
+
+    const kpiH = 104;
+    const rowsNeeded = Math.ceil((startWd + lastDate) / 7);
+    const cellGap = 8;
+    const calPad = 22;
+    const cellH = rowsNeeded <= 5 ? 54 : 46;
+    const calH = 44 + rowsNeeded * cellH + (rowsNeeded - 1) * cellGap + 20;
+    const listNeededH = calcCatalogListHeight(allMonthBooks.length);
+    const H = Math.max(1200, 266 + kpiH + 20 + calH + 20 + listNeededH + 100);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
 
     const box = drawEInkShell(
       ctx, W, H,
       'MONTHLY READING REPORT',
       `${year}年${month}月 · 阅读月卡`,
       `本月出勤 ${activeDays}/${lastDate} 天 · 共 ${formatDuration(totalMins)}`,
-      '月度阅读热力与单书存档'
+      '月度阅读热力与全部书单存档'
     );
 
     // 3 KPIs strip
-    const kpiH = 104;
     ctx.fillStyle = '#fcfcfa';
     rrect(ctx, box.x0, box.top, box.w, kpiH, 15);
     ctx.fill();
@@ -3480,7 +3663,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     const kpis = [
       { label: '阅读天数', val: `${activeDays} 天` },
       { label: '月累计时长', val: formatDuration(totalMins) },
-      { label: '完读书评', val: `${mRecs.length} 本` }
+      { label: '本月书目', val: `${allMonthBooks.length} 本` }
     ];
     const cw = box.w / 3;
     kpis.forEach((k, i) => {
@@ -3502,12 +3685,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
 
     // Miniature 7-col E-Ink calendar card
     const calY = box.top + kpiH + 20;
-    const rowsNeeded = Math.ceil((startWd + lastDate) / 7);
-    const cellGap = 8;
-    const calPad = 22;
     const cellW = Math.floor((box.w - calPad * 2 - cellGap * 6) / 7);
-    const cellH = rowsNeeded <= 5 ? 54 : 46;
-    const calH = 44 + rowsNeeded * cellH + (rowsNeeded - 1) * cellGap + 20;
 
     ctx.fillStyle = '#fcfcfa';
     rrect(ctx, box.x0, calY, box.w, calH, 16);
@@ -3564,76 +3742,39 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     }
     ctx.textAlign = 'left';
 
-    // Top books of the month
+    // Complete list of all books this month
     const listY = calY + calH + 20;
     const listH = box.bottom - listY;
-    ctx.fillStyle = '#fcfcfa';
-    rrect(ctx, box.x0, listY, box.w, listH, 16);
-    ctx.fill();
-    ctx.strokeStyle = '#55554f';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    ctx.fillStyle = '#2b2b27';
-    ctx.font = `700 19px ${POSTER_SERIF}`;
-    ctx.fillText('本月阅读书单', box.x0 + 24, listY + 20);
-
-    const topBooks = [...bookMap.entries()]
-      .map(([name, mins]) => ({ name, mins }))
-      .sort((a, b) => b.mins - a.mins)
-      .slice(0, 4);
-
-    if (!topBooks.length && mRecs.length) {
-      mRecs.slice(0, 4).forEach(r => topBooks.push({ name: r.name, mins: 0, rating: r.rating }));
-    }
-
-    if (!topBooks.length) {
-      ctx.fillStyle = '#86867f';
-      ctx.font = `400 18px ${POSTER_SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText('本月暂无单书记录', W / 2, listY + listH / 2);
-      ctx.textAlign = 'left';
-      return canvas;
-    }
-
-    let y = listY + 58;
-    const stepY = Math.floor((listH - 72) / topBooks.length);
-    topBooks.forEach((b, idx) => {
-      const pct = totalMins > 0 && b.mins > 0 ? Math.round((b.mins / totalMins) * 100) : 0;
-      ctx.fillStyle = '#2c2c28';
-      ctx.font = `600 18px ${POSTER_SANS}`;
-      ctx.fillText(fitOneLine(ctx, `${idx + 1}. ${b.name}`, box.w - 200), box.x0 + 24, y);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#555550';
-      ctx.font = `500 17px ${POSTER_SANS}`;
-      ctx.fillText(b.mins > 0 ? formatDuration(b.mins) : (b.rating ? `★ ${b.rating}` : '已读'), box.x1 - 24, y);
-      ctx.textAlign = 'left';
-      if (b.mins > 0) {
-        drawThinProgress(ctx, box.x0 + 24, y + 29, box.w - 48, 6, Math.max(4, pct), idx === 0);
-      }
-      y += stepY;
-    });
+    drawCatalogBookList(ctx, box, listY, listH, '本月全部阅读书单', allMonthBooks, totalMins);
     return canvas;
   }
 
   function renderYearCardCanvas(year) {
-    const W = 900, H = 1200;
+    const W = 900;
+    const data = getYearReportData(year);
+    const rank = getRankInfo(data.totalMins);
+    const sorted = [...data.books].sort((a, b) =>
+      b.mins - a.mins || (b.rating || 0) - (a.rating || 0) || (b.lastDate || '').localeCompare(a.lastDate || '')
+    );
+
+    const kpiH = 108;
+    const chH = 196;
+    const listNeededH = calcCatalogListHeight(sorted.length);
+    const H = Math.max(1200, 266 + kpiH + 20 + chH + 20 + listNeededH + 100);
+
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
-    const data = getYearReportData(year);
-    const rank = getRankInfo(data.totalMins);
 
     const box = drawEInkShell(
       ctx, W, H,
       `ANNUAL REPORT · ${data.year}`,
       `${data.year} 年度阅读卡`,
       `${rank.badge} · 这一年与文字相伴的轨迹`,
-      `${data.year} 年度书房存档`
+      `${data.year} 年度全部书目存档`
     );
 
     // 4 KPI box
-    const kpiH = 108;
     ctx.fillStyle = '#fcfcfa';
     rrect(ctx, box.x0, box.top, box.w, kpiH, 16);
     ctx.fill();
@@ -3674,7 +3815,6 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
 
     // 12-Month Rhythm Bar Chart
     const chY = box.top + kpiH + 20;
-    const chH = 196;
     ctx.fillStyle = '#fcfcfa';
     rrect(ctx, box.x0, chY, box.w, chH, 16);
     ctx.fill();
@@ -3726,82 +3866,10 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     });
     ctx.textAlign = 'left';
 
-    // Top 5 Annual Books Card
+    // Complete list of ALL annual books
     const listY = chY + chH + 20;
     const listH = box.bottom - listY;
-    ctx.fillStyle = '#fcfcfa';
-    rrect(ctx, box.x0, listY, box.w, listH, 16);
-    ctx.fill();
-    ctx.strokeStyle = '#55554f';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    ctx.fillStyle = '#2b2b27';
-    ctx.font = `700 20px ${POSTER_SERIF}`;
-    ctx.fillText(`${data.year} 年度精选书单`, box.x0 + 26, listY + 22);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#7c7c75';
-    ctx.font = `400 14px ${POSTER_SANS}`;
-    ctx.fillText(`共 ${data.totalBooks} 本`, box.x1 - 26, listY + 25);
-    ctx.textAlign = 'left';
-
-    ctx.strokeStyle = '#e6e6de';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(box.x0 + 26, listY + 58);
-    ctx.lineTo(box.x1 - 26, listY + 58);
-    ctx.stroke();
-
-    const sorted = [...data.books].sort((a, b) =>
-      b.mins - a.mins || (b.rating || 0) - (a.rating || 0) || (b.lastDate || '').localeCompare(a.lastDate || '')
-    );
-    const top5 = sorted.slice(0, 5);
-
-    if (!top5.length) {
-      ctx.fillStyle = '#86867f';
-      ctx.font = `400 19px ${POSTER_SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(`${data.year}年暂无阅读书目记录`, W / 2, listY + listH / 2);
-      ctx.textAlign = 'left';
-      return canvas;
-    }
-
-    let y = listY + 76;
-    const stepY = Math.min(82, Math.floor((listH - 102) / top5.length));
-    top5.forEach((b, idx) => {
-      const pct = data.totalMins > 0 && b.mins > 0 ? Math.round((b.mins / data.totalMins) * 100) : 0;
-      const rightTxt = b.mins > 0
-        ? formatDuration(b.mins)
-        : (b.rating != null ? `★ ${b.rating} · ${b.ratingLabel}` : (b.recordDays > 0 ? `${b.recordDays} 天` : '已读'));
-
-      ctx.fillStyle = '#2c2c28';
-      ctx.font = `600 19px ${POSTER_SANS}`;
-      ctx.fillText(fitOneLine(ctx, `${idx + 1}. ${b.name}`, box.w - 230), box.x0 + 26, y);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#44443f';
-      ctx.font = `500 18px ${POSTER_SANS}`;
-      ctx.fillText(rightTxt, box.x1 - 26, y);
-      ctx.textAlign = 'left';
-
-      if (b.mins > 0) {
-        drawThinProgress(ctx, box.x0 + 26, y + 32, box.w - 52, 6, Math.max(4, pct), idx === 0);
-      } else if (b.rating != null || b.author) {
-        ctx.fillStyle = '#7c7c75';
-        ctx.font = `400 14px ${POSTER_SANS}`;
-        const sub = [b.author, b.rating != null ? `★${b.rating} ${b.ratingLabel}` : '', b.reviewDate].filter(Boolean).join(' · ');
-        ctx.fillText(fitOneLine(ctx, sub, box.w - 52), box.x0 + 26, y + 30);
-      }
-      y += stepY;
-    });
-
-    if (data.totalBooks > top5.length) {
-      ctx.fillStyle = '#86867f';
-      ctx.font = `400 14px ${POSTER_SANS}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(`还有 ${data.totalBooks - top5.length} 本书收录于五谷丰登 ${data.year} 年报`, W / 2, listY + listH - 28);
-      ctx.textAlign = 'left';
-    }
+    drawCatalogBookList(ctx, box, listY, listH, `${data.year} 年度全部书单`, sorted, data.totalMins);
     return canvas;
   }
 
