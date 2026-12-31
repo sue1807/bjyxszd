@@ -34,7 +34,49 @@ create policy "koreader_sync_tokens_delete_own"
   on public.koreader_sync_tokens for delete
   using (auth.uid() = user_id);
 
--- 2. Kindle 端调用的安全同步 RPC（按 external_key 幂等去重，重复同步只更新最新时长）
+-- 2. 已手动删除的 KOReader 记录黑名单（防复活：网页端删除后自动记录 external_key，后续同步自动跳过）
+create table if not exists public.koreader_deleted_keys (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  external_key text not null,
+  deleted_at timestamptz not null default now(),
+  primary key (user_id, external_key)
+);
+
+alter table public.koreader_deleted_keys enable row level security;
+
+drop policy if exists "koreader_deleted_keys_select_own" on public.koreader_deleted_keys;
+create policy "koreader_deleted_keys_select_own"
+  on public.koreader_deleted_keys for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "koreader_deleted_keys_delete_own" on public.koreader_deleted_keys;
+create policy "koreader_deleted_keys_delete_own"
+  on public.koreader_deleted_keys for delete
+  using (auth.uid() = user_id);
+
+create or replace function public.remember_deleted_koreader_session()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if old.external_key is not null and btrim(old.external_key) <> '' then
+    insert into public.koreader_deleted_keys (user_id, external_key, deleted_at)
+    values (old.user_id, btrim(old.external_key), now())
+    on conflict (user_id, external_key) do update set deleted_at = now();
+  end if;
+  return old;
+end;
+$$;
+
+drop trigger if exists trg_reading_sessions_remember_deleted on public.reading_sessions;
+create trigger trg_reading_sessions_remember_deleted
+  before delete on public.reading_sessions
+  for each row
+  execute function public.remember_deleted_koreader_session();
+
+-- 3. KOReader 同步插件调用的安全写入 RPC（按 external_key 幂等去重，跳过已删除记录）
 create or replace function public.sync_koreader_sessions(
   p_token text,
   p_sessions jsonb
@@ -100,6 +142,14 @@ begin
     end;
 
     if v_date is null or v_ext_key = '' or (v_mins = 0 and v_pages = 0) then
+      continue;
+    end if;
+
+    -- 若该条 KOReader 记录已在网页端手动删除，则跳过不再重新写入
+    if exists (
+      select 1 from public.koreader_deleted_keys
+      where user_id = v_user_id and external_key = v_ext_key
+    ) then
       continue;
     end if;
 

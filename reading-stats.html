@@ -232,24 +232,25 @@
       opacity: 0.85;
     }
 
-    /* ── 2. Kindle-style 3-Tab Pill Switcher ── */
+    /* ── 2. Kindle-style 4-Tab Pill Switcher ── */
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
     .main-tab-btn {
       border: 1px solid #d4d4ce;
       background: var(--surface);
       color: var(--text);
       font: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
-      padding: 9px 10px;
+      padding: 9px 6px;
       border-radius: 12px;
       cursor: pointer;
       transition: .16s;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
     }
     .main-tab-btn:hover {
       border-color: var(--ink-border);
@@ -906,6 +907,192 @@
     }
     .btn-mini:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
+    .btn-card-trigger {
+      border: 1px solid #d4d4ce;
+      background: var(--surface);
+      color: var(--accent-deep);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: .15s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .btn-card-trigger:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* ── Tab 4: 年报（年度阅读统计卡 + 12月节奏 + 全年书单）── */
+    .year-hero-box {
+      border: 1px solid #dcdcd6;
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 14px 15px;
+      margin-bottom: 14px;
+    }
+    .year-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .year-kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .year-kpi + .year-kpi {
+      border-left: 1px solid #e6e6e0;
+      padding-left: 10px;
+    }
+    .year-kpi-val {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--accent-deep);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .year-kpi-val span {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+    .year-kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .year-highlights {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid #e6e6e0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+    .year-hl-chip {
+      background: var(--surface);
+      border: 1px solid #e0e0da;
+      border-radius: 10px;
+      padding: 4px 10px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .year-hl-chip strong {
+      color: var(--accent-deep);
+      font-weight: 600;
+    }
+
+    .year-rhythm-box {
+      border: 1px solid #e4e4de;
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 11px 12px 9px;
+      margin-bottom: 14px;
+    }
+    .year-rhythm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .year-rhythm-bars {
+      height: 76px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      align-items: end;
+    }
+    .yr-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .yr-track {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .yr-fill {
+      width: 72%;
+      max-width: 18px;
+      border-radius: 2px 2px 0 0;
+      background: #9a9a92;
+      transition: height .25s ease;
+    }
+    .yr-fill.peak { background: var(--sage); }
+    .yr-fill.zero { height: 2px !important; background: #e5e5df; }
+    .yr-lbl {
+      font-size: 9.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .yr-col.is-peak .yr-lbl { color: var(--sage-deep); font-weight: 600; }
+
+    .year-books-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .year-books-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-deep);
+    }
+
+    /* ── Unified Card Poster Preview Modal (日卡/书卡/月卡/年卡) ── */
+    dialog#cardPosterDialog {
+      width: min(440px, calc(100vw - 20px));
+    }
+    .poster-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .poster-preview-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      border: 1px solid #dcdcd6;
+      background: #f5f5f2;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .poster-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .poster-tip {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
     .session-list {
       display: flex;
       flex-direction: column;
@@ -1304,8 +1491,11 @@
     @media (max-width: 480px) {
       .hero-duration-value .big-num { font-size: 27px; }
       .hero-kpi-num { font-size: 18px; }
-      .main-tabs { gap: 7px; }
-      .main-tab-btn { font-size: 12.5px; padding: 8px 6px; }
+      .main-tabs { gap: 5px; }
+      .main-tab-btn { font-size: 12px; padding: 8px 4px; }
+      .year-kpis { grid-template-columns: repeat(2, 1fr); gap: 10px 8px; }
+      .year-kpi + .year-kpi { border-left: none; padding-left: 0; }
+      .year-kpi:nth-child(even) { border-left: 1px solid #e6e6e0; padding-left: 10px; }
       .heat-cell { border-radius: 6px; }
       .heat-day-num { font-size: 11.5px; }
       .heat-day-mins { font-size: 8.5px; }
@@ -1396,11 +1586,12 @@
     </div>
   </section>
 
-  <!-- 2. Kindle-style 3-Tab Switcher -->
+  <!-- 2. Kindle-style 4-Tab Switcher -->
   <div class="main-tabs" id="mainTabs" role="tablist">
     <button type="button" class="main-tab-btn active" data-tab="daily" role="tab">每日时长</button>
     <button type="button" class="main-tab-btn" data-tab="books" role="tab">阅读书籍</button>
     <button type="button" class="main-tab-btn" data-tab="totals" role="tab">累计时长</button>
+    <button type="button" class="main-tab-btn" data-tab="year" role="tab">年报</button>
   </div>
 
   <!-- Tab Panel 1: 每日时长（月历热力 + 当日阅读详情预览，点击弹出完整日票详情）-->
@@ -1411,7 +1602,10 @@
         <span class="month-title-txt" id="heatMonthLabel">-</span>
         <button type="button" class="nav-pill-btn" id="btnHeatNext" title="下个月">›</button>
       </div>
-      <span class="manqin-pill" id="heatManqinBadge">出勤 0/30 天</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="manqin-pill" id="heatManqinBadge">出勤 0/30 天</span>
+        <button type="button" class="btn-card-trigger" id="btnOpenMonthCard" title="预览或保存月卡">月卡</button>
+      </div>
     </div>
 
     <div class="heat-weekdays">
@@ -1509,6 +1703,62 @@
     </div>
   </section>
 
+  <!-- Tab Panel 4: 年报（年度阅读统计 + 月度节奏 + 全年书单 + 年卡预览）-->
+  <section class="card hidden" id="tabPanelYear">
+    <div class="month-bar">
+      <div class="month-nav-center">
+        <button type="button" class="nav-pill-btn" id="btnYearPrev" title="上一年">‹</button>
+        <span class="month-title-txt" id="yearTitleLabel">-</span>
+        <button type="button" class="nav-pill-btn" id="btnYearNext" title="下一年">›</button>
+      </div>
+      <button type="button" class="btn-card-trigger" id="btnOpenYearCard" title="预览或保存年度阅读卡">生成年卡</button>
+    </div>
+
+    <div class="year-hero-box">
+      <div class="year-kpis">
+        <div class="year-kpi">
+          <div class="year-kpi-val" id="yearKpiBooks">0<span>本</span></div>
+          <div class="year-kpi-label">全年书目</div>
+        </div>
+        <div class="year-kpi">
+          <div class="year-kpi-val" id="yearKpiDur">0<span>分</span></div>
+          <div class="year-kpi-label">累计时长</div>
+        </div>
+        <div class="year-kpi">
+          <div class="year-kpi-val" id="yearKpiDays">0<span>天</span></div>
+          <div class="year-kpi-label">出勤天数</div>
+        </div>
+        <div class="year-kpi">
+          <div class="year-kpi-val" id="yearKpiWords">0<span>字</span></div>
+          <div class="year-kpi-label">书评笔记</div>
+        </div>
+      </div>
+      <div class="year-highlights hidden" id="yearHighlights"></div>
+    </div>
+
+    <div class="year-rhythm-box">
+      <div class="year-rhythm-head">
+        <span>月度阅读节奏</span>
+        <span id="yearRhythmMeta">-</span>
+      </div>
+      <div class="year-rhythm-bars" id="yearRhythmBars"></div>
+    </div>
+
+    <div class="year-books-head">
+      <span class="year-books-title" id="yearBooksCount">全年书单</span>
+      <div class="seg-tabs" id="yearSortTabs">
+        <button type="button" class="seg-tab active" data-sort="duration">按时长</button>
+        <button type="button" class="seg-tab" data-sort="date">按时间</button>
+      </div>
+    </div>
+    <div class="book-foot-list" id="yearBookList"></div>
+    <div class="book-pager hidden" id="yearBookPager">
+      <button type="button" class="pager-btn" id="btnYearBookPrev">上一页</button>
+      <span class="pager-info" id="yearBookPageInfo">第 1 页，共 1 页</span>
+      <button type="button" class="pager-btn" id="btnYearBookNext">下一页</button>
+    </div>
+  </section>
+
   <!-- Kindle KOReader Wireless Sync Card -->
   <section class="kindle-card">
     <div class="kindle-info">
@@ -1529,9 +1779,29 @@
 <dialog id="dayDetailDialog">
   <div class="modal-head">
     <span class="modal-title">阅读详情</span>
-    <button type="button" class="btn-ghost" id="btnCloseDayDetail">返回</button>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button type="button" class="btn-card-trigger" id="btnOpenDayCardFromModal">日卡</button>
+      <button type="button" class="btn-ghost" id="btnCloseDayDetail">返回</button>
+    </div>
   </div>
   <div class="modal-body" id="dayDetailBody"></div>
+</dialog>
+
+<!-- Unified Reading Card Preview & Export Dialog (日卡 / 书卡 / 月卡 / 年卡) -->
+<dialog id="cardPosterDialog">
+  <div class="modal-head">
+    <span class="modal-title" id="cardPosterTitle">阅读卡片</span>
+    <button type="button" class="btn-ghost" id="btnCloseCardPoster">关闭</button>
+  </div>
+  <div class="modal-body">
+    <div class="poster-preview-wrap">
+      <img id="cardPosterImg" class="poster-preview-img" alt="阅读卡片预览" />
+      <div class="poster-actions">
+        <button type="button" class="btn-primary" id="btnDownloadCardPoster" style="flex:1;">⬇ 保存图片（PNG）</button>
+      </div>
+      <div class="poster-tip">手机端也可长按上方卡片直接保存到相册</div>
+    </div>
+  </div>
 </dialog>
 
 <!-- Checkin / Reading Session Dialog -->
@@ -1605,7 +1875,7 @@
 
   const SUPABASE_URL = window.APP_CONFIG?.SUPABASE_URL || '';
   const SUPABASE_ANON_KEY = window.APP_CONFIG?.SUPABASE_ANON_KEY || '';
-  const { typeIconSvg, esc, localDateStr, getRankInfo, formatDurationCN: formatDuration, formatHm: formatShortMins } = window.APP_COMMON;
+  const { typeIconSvg, esc, localDateStr, getRatingLabel, getRankInfo, formatDurationCN: formatDuration, formatHm: formatShortMins } = window.APP_COMMON;
 
   const SETUP_SQL = `create table if not exists public.reading_sessions (
   id uuid primary key default gen_random_uuid(),
@@ -1653,6 +1923,34 @@ create policy "koreader_sync_tokens_update_own" on public.koreader_sync_tokens f
 drop policy if exists "koreader_sync_tokens_delete_own" on public.koreader_sync_tokens;
 create policy "koreader_sync_tokens_delete_own" on public.koreader_sync_tokens for delete using (auth.uid() = user_id);
 
+create table if not exists public.koreader_deleted_keys (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  external_key text not null,
+  deleted_at timestamptz not null default now(),
+  primary key (user_id, external_key)
+);
+alter table public.koreader_deleted_keys enable row level security;
+drop policy if exists "koreader_deleted_keys_select_own" on public.koreader_deleted_keys;
+create policy "koreader_deleted_keys_select_own" on public.koreader_deleted_keys for select using (auth.uid() = user_id);
+drop policy if exists "koreader_deleted_keys_delete_own" on public.koreader_deleted_keys;
+create policy "koreader_deleted_keys_delete_own" on public.koreader_deleted_keys for delete using (auth.uid() = user_id);
+
+create or replace function public.remember_deleted_koreader_session()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if old.external_key is not null and btrim(old.external_key) <> '' then
+    insert into public.koreader_deleted_keys (user_id, external_key, deleted_at)
+    values (old.user_id, btrim(old.external_key), now())
+    on conflict (user_id, external_key) do update set deleted_at = now();
+  end if;
+  return old;
+end; $$;
+
+drop trigger if exists trg_reading_sessions_remember_deleted on public.reading_sessions;
+create trigger trg_reading_sessions_remember_deleted
+  before delete on public.reading_sessions for each row
+  execute function public.remember_deleted_koreader_session();
+
 create or replace function public.sync_koreader_sessions(p_token text, p_sessions jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
@@ -1670,6 +1968,7 @@ begin
     begin v_mins := greatest(0, least(1440, coalesce((v_item->>'duration_minutes')::integer, 0))); exception when others then v_mins := 0; end;
     begin v_pages := greatest(0, least(50000, coalesce((v_item->>'pages_read')::integer, 0))); exception when others then v_pages := 0; end;
     if v_date is null or v_ext_key = '' or (v_mins = 0 and v_pages = 0) then continue; end if;
+    if exists (select 1 from public.koreader_deleted_keys where user_id = v_user_id and external_key = v_ext_key) then continue; end if;
     insert into public.reading_sessions (user_id, session_date, book_name, duration_minutes, pages_read, source, note, external_key, updated_at)
     values (v_user_id, v_date, v_book, v_mins, v_pages, 'koreader', '', v_ext_key, v_now)
     on conflict (user_id, external_key) where external_key is not null
@@ -1692,8 +1991,8 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
   let kindleSyncTableReady = true;
   let kindleTokenRow = null;
 
-  // Main 3-tab state
-  let activeMainTab = 'daily'; // 'daily' | 'books' | 'totals'
+  // Main 4-tab state
+  let activeMainTab = 'daily'; // 'daily' | 'books' | 'totals' | 'year'
 
   // Tab 1: Daily heatmap + selected date state
   let heatYear = new Date().getFullYear();
@@ -1711,6 +2010,16 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
   let chartMode = 'week'; // 'week' | 'month' | 'year'
   let chartCursor = new Date();
   let selectedChartKey = '';
+
+  // Tab 4: Annual Report state
+  let selectedReportYear = new Date().getFullYear();
+  let yearSort = 'duration'; // 'duration' | 'date'
+  let yearBookPage = 1;
+  const YEAR_BOOK_PAGE_SIZE = 8;
+
+  // Unified Card Poster state
+  let currentPosterDataUrl = '';
+  let currentPosterFilename = 'wugufengdeng-card.png';
 
   function parseDateStr(str) {
     const [y, m, d] = str.split('-').map(Number);
@@ -1892,6 +2201,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     renderHeatmap();
     renderBookFootprints();
     renderChart();
+    renderYearReport();
     if (document.getElementById('dayDetailDialog').open) {
       openDayDetailModal(modalDetailDate || selectedHeatDate, true);
     }
@@ -1905,6 +2215,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     document.getElementById('tabPanelDaily').classList.toggle('hidden', tab !== 'daily');
     document.getElementById('tabPanelBooks').classList.toggle('hidden', tab !== 'books');
     document.getElementById('tabPanelTotals').classList.toggle('hidden', tab !== 'totals');
+    document.getElementById('tabPanelYear').classList.toggle('hidden', tab !== 'year');
   }
 
   // ── 1. Hero Card ──
@@ -2262,6 +2573,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
           </div>
           <div class="book-foot-meta">
             <span>共读 ${b.days.size} 天${b.pages > 0 ? ` · ${b.pages} 页` : ''} · 最近 ${esc(b.lastDate)}</span>
+            <button type="button" class="btn-card-trigger" data-book-card="${esc(b.name)}">书卡</button>
           </div>
           ${b.latestNote ? `<div class="book-foot-note">${esc(b.latestNote)}</div>` : ''}
         </div>
@@ -2423,6 +2735,1120 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
         </div>
       `;
     }).join('');
+  }
+
+  // ── 5. Tab 4: Annual Report (年报) ──
+  function calcRecordDays(rec) {
+    if (!rec) return 0;
+    const s = rec.start_date || rec.review_date;
+    const e = rec.review_date || rec.start_date;
+    if (!s || !e || s > e) return 0;
+    return Math.max(1, Math.round((parseDateStr(e) - parseDateStr(s)) / 86400000) + 1);
+  }
+
+  function getYearReportData(year) {
+    const yPrefix = `${year}-`;
+    const yearRecs = allRecords.filter(r => {
+      const dt = r.review_date || r.start_date || '';
+      return dt.startsWith(yPrefix);
+    });
+    const yearSessions = allSessions.filter(s => (s.session_date || '').startsWith(yPrefix));
+
+    const activeDaySet = new Set();
+    yearSessions.forEach(s => { if (s.session_date) activeDaySet.add(s.session_date); });
+    yearRecs.forEach(r => {
+      const s = r.start_date || r.review_date;
+      const e = r.review_date || r.start_date;
+      if (!s || !e || s > e) return;
+      const cur = parseDateStr(s);
+      const end = parseDateStr(e);
+      let guard = 0;
+      while (cur <= end && guard++ < 400) {
+        const ds = localDateStr(cur);
+        if (ds.startsWith(yPrefix)) activeDaySet.add(ds);
+        cur.setDate(cur.getDate() + 1);
+      }
+    });
+
+    const bookMap = new Map();
+    const ensureBook = (name) => {
+      const key = (name || '').trim();
+      if (!key) return null;
+      if (!bookMap.has(key)) {
+        bookMap.set(key, {
+          name: key,
+          mins: 0,
+          pages: 0,
+          sessionDays: new Set(),
+          firstDate: '',
+          lastDate: '',
+          reviewDate: '',
+          recordDays: 0,
+          rating: null,
+          ratingLabel: '',
+          author: '',
+          type: '',
+          summary: '',
+          notes: '',
+          quickReview: '',
+          latestNote: '',
+          sources: new Set(),
+          finished: false
+        });
+      }
+      return bookMap.get(key);
+    };
+
+    yearRecs.forEach(r => {
+      const b = ensureBook(r.name);
+      if (!b) return;
+      b.finished = true;
+      b.reviewDate = r.review_date || b.reviewDate;
+      if (r.start_date && (!b.firstDate || r.start_date < b.firstDate)) b.firstDate = r.start_date;
+      const dt = r.review_date || r.start_date || '';
+      if (dt && (!b.lastDate || dt > b.lastDate)) b.lastDate = dt;
+      b.recordDays = Math.max(b.recordDays, calcRecordDays(r));
+      if (r.rating != null && r.rating !== '') {
+        b.rating = Number(r.rating);
+        b.ratingLabel = getRatingLabel(r.rating);
+      }
+      if (r.author) b.author = r.author;
+      if (r.type) b.type = r.type;
+      if (r.story_summary) b.summary = r.story_summary;
+      if (r.notes) b.notes = r.notes;
+      if (r.quick_review) b.quickReview = r.quick_review;
+    });
+
+    // Also attach metadata from allRecords if book was reviewed in another year
+    const globalRecMap = new Map();
+    allRecords.forEach(r => { if (r.name) globalRecMap.set(r.name.trim(), r); });
+
+    const monthMins = Array(12).fill(0);
+    const monthBooks = Array(12).fill(0);
+
+    yearSessions.forEach(s => {
+      const mIdx = parseInt((s.session_date || '').slice(5, 7), 10) - 1;
+      const mins = Number(s.duration_minutes) || 0;
+      if (mIdx >= 0 && mIdx < 12) monthMins[mIdx] += mins;
+      const b = ensureBook(s.book_name);
+      if (!b) return;
+      b.mins += mins;
+      b.pages += Number(s.pages_read) || 0;
+      b.sessionDays.add(s.session_date);
+      if (!b.firstDate || s.session_date < b.firstDate) b.firstDate = s.session_date;
+      if (!b.lastDate || s.session_date > b.lastDate) b.lastDate = s.session_date;
+      if (!b.latestNote && s.note && s.note.trim()) b.latestNote = s.note.trim();
+      if (s.source) b.sources.add(s.source);
+      const gr = globalRecMap.get(b.name);
+      if (gr && !b.author && gr.author) b.author = gr.author;
+      if (gr && !b.type && gr.type) b.type = gr.type;
+      if (gr && b.rating == null && gr.rating != null && gr.rating !== '') {
+        b.rating = Number(gr.rating);
+        b.ratingLabel = getRatingLabel(gr.rating);
+      }
+    });
+
+    yearRecs.forEach(r => {
+      const dt = r.review_date || r.start_date || '';
+      const mIdx = parseInt(dt.slice(5, 7), 10) - 1;
+      if (mIdx >= 0 && mIdx < 12) monthBooks[mIdx] += 1;
+    });
+
+    const books = [...bookMap.values()];
+    const totalMins = yearSessions.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+    const totalWords = yearRecs.reduce((sum, r) =>
+      sum + (r.story_summary || '').length + (r.notes || '').length + (r.quick_review || '').length, 0);
+
+    const byDur = [...books].filter(b => b.mins > 0).sort((a, b) => b.mins - a.mins);
+    const byRating = [...books].filter(b => b.rating != null).sort((a, b) => b.rating - a.rating || b.mins - a.mins);
+
+    return {
+      year,
+      books,
+      finishedCount: yearRecs.length,
+      totalBooks: books.length,
+      totalMins,
+      activeDays: activeDaySet.size,
+      totalWords,
+      monthMins,
+      monthBooks,
+      topDurationBook: byDur[0] || null,
+      topRatedBook: byRating[0] || null
+    };
+  }
+
+  function renderYearReport() {
+    const data = getYearReportData(selectedReportYear);
+    document.getElementById('yearTitleLabel').textContent = `${data.year}年`;
+
+    const durH = Math.floor(data.totalMins / 60);
+    const durM = data.totalMins % 60;
+    const durHtml = data.totalMins >= 60
+      ? `${durH}<span>h</span>${durM ? `${durM}<span>m</span>` : ''}`
+      : `${durM}<span>分</span>`;
+    const wordHtml = data.totalWords >= 10000
+      ? `${(data.totalWords / 10000).toFixed(1)}<span>万字</span>`
+      : `${data.totalWords}<span>字</span>`;
+
+    document.getElementById('yearKpiBooks').innerHTML = `${data.totalBooks}<span>本</span>`;
+    document.getElementById('yearKpiDur').innerHTML = durHtml;
+    document.getElementById('yearKpiDays').innerHTML = `${data.activeDays}<span>天</span>`;
+    document.getElementById('yearKpiWords').innerHTML = wordHtml;
+
+    const hlWrap = document.getElementById('yearHighlights');
+    const chips = [];
+    if (data.topDurationBook) {
+      chips.push(`<span class="year-hl-chip">最久陪伴：<strong>《${esc(data.topDurationBook.name)}》</strong> · ${formatDuration(data.topDurationBook.mins)}</span>`);
+    }
+    if (data.topRatedBook) {
+      chips.push(`<span class="year-hl-chip">年度高分：<strong>《${esc(data.topRatedBook.name)}》</strong> ★${data.topRatedBook.rating} ${esc(data.topRatedBook.ratingLabel)}</span>`);
+    }
+    if (chips.length) {
+      hlWrap.classList.remove('hidden');
+      hlWrap.innerHTML = chips.join('');
+    } else {
+      hlWrap.classList.add('hidden');
+      hlWrap.innerHTML = '';
+    }
+
+    // 12-month rhythm mini bars (use session minutes if any exist in this year, else finished book count)
+    const useMins = data.totalMins > 0;
+    const series = useMins ? data.monthMins : data.monthBooks;
+    const peakVal = Math.max(...series, 0);
+    const peakIdx = peakVal > 0 ? series.indexOf(peakVal) : -1;
+    document.getElementById('yearRhythmMeta').textContent = peakIdx >= 0
+      ? `${useMins ? '按阅读时长' : '按完读书目'} · ${peakIdx + 1}月最猛（${useMins ? formatDuration(peakVal) : `${peakVal}本`}）`
+      : '暂无月度数据';
+
+    document.getElementById('yearRhythmBars').innerHTML = series.map((val, idx) => {
+      const pct = peakVal > 0 && val > 0 ? Math.max(10, Math.round((val / peakVal) * 100)) : 0;
+      const isPeak = idx === peakIdx && val > 0;
+      const tip = `${idx + 1}月：${useMins ? formatDuration(val) : `${val}本`}`;
+      return `
+        <div class="yr-col${isPeak ? ' is-peak' : ''}" title="${tip}">
+          <div class="yr-track">
+            <div class="yr-fill${val === 0 ? ' zero' : (isPeak ? ' peak' : '')}" style="height:${pct}%;"></div>
+          </div>
+          <span class="yr-lbl">${idx + 1}</span>
+        </div>
+      `;
+    }).join('');
+
+    // Annual book list
+    const list = [...data.books];
+    if (yearSort === 'duration') {
+      list.sort((a, b) => b.mins - a.mins || (b.rating || 0) - (a.rating || 0) || (b.lastDate || '').localeCompare(a.lastDate || ''));
+    } else {
+      list.sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || '') || b.mins - a.mins);
+    }
+
+    document.getElementById('yearBooksCount').textContent = `全年书单（共 ${list.length} 本${data.finishedCount > 0 ? ` · 已评 ${data.finishedCount} 本` : ''}）`;
+    const listEl = document.getElementById('yearBookList');
+    const pager = document.getElementById('yearBookPager');
+
+    if (!list.length) {
+      listEl.innerHTML = `<div class="empty-tip">${data.year}年暂无阅读书目记录，可点上方箭头切换其他年份</div>`;
+      pager.classList.add('hidden');
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(list.length / YEAR_BOOK_PAGE_SIZE));
+    yearBookPage = Math.min(Math.max(1, yearBookPage), totalPages);
+    const startIdx = (yearBookPage - 1) * YEAR_BOOK_PAGE_SIZE;
+    const slice = list.slice(startIdx, startIdx + YEAR_BOOK_PAGE_SIZE);
+
+    listEl.innerHTML = slice.map((b, i) => {
+      const rankNum = startIdx + i + 1;
+      const pct = data.totalMins > 0 && b.mins > 0 ? Math.round((b.mins / data.totalMins) * 100) : 0;
+      const icon = typeIconSvg(b.type || '', 13);
+      const ratingBadge = b.rating != null
+        ? `<span class="book-foot-rated">★ ${b.rating} · ${esc(b.ratingLabel)}</span>`
+        : `<span class="book-foot-rated">${b.finished ? '已入书架' : '在读中'}</span>`;
+      const durText = b.mins > 0
+        ? `阅读 ${formatDuration(b.mins)}`
+        : (b.recordDays > 0 ? `阅读 ${b.recordDays} 天` : '已读记录');
+      const metaLeft = [
+        b.author ? esc(b.author) : '',
+        b.sessionDays.size > 0 ? `打卡 ${b.sessionDays.size} 天` : '',
+        b.reviewDate ? `${esc(b.reviewDate)} 完结` : (b.lastDate ? `最近 ${esc(b.lastDate)}` : '')
+      ].filter(Boolean).join(' · ');
+
+      return `
+        <div class="book-foot-item">
+          <div class="book-foot-top">
+            <span class="book-foot-name">
+              <span class="book-foot-idx">${rankNum}.</span>
+              ${icon}
+              <span class="book-foot-name-txt">${esc(b.name)}</span>
+              ${b.sources.has('koreader') ? '<span class="src-tag koreader">Kindle</span>' : ''}
+            </span>
+            ${ratingBadge}
+          </div>
+          <div class="book-foot-stats-line">
+            <span class="book-foot-dur">${durText}</span>
+            <span class="book-foot-pct">${pct > 0 ? `${pct}%` : ''}</span>
+          </div>
+          ${b.mins > 0 ? `
+            <div class="thin-bar-bg">
+              <div class="thin-bar-fill${rankNum === 1 ? ' top-one' : ''}" style="width:${Math.max(4, pct)}%;"></div>
+            </div>
+          ` : ''}
+          <div class="book-foot-meta">
+            <span>${metaLeft || '五谷丰登云端记录'}</span>
+            <button type="button" class="btn-card-trigger" data-book-card="${esc(b.name)}">书卡</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (totalPages > 1) {
+      pager.classList.remove('hidden');
+      document.getElementById('yearBookPageInfo').textContent = `第 ${yearBookPage} 页，共 ${totalPages} 页`;
+      document.getElementById('btnYearBookPrev').disabled = yearBookPage <= 1;
+      document.getElementById('btnYearBookNext').disabled = yearBookPage >= totalPages;
+    } else {
+      pager.classList.add('hidden');
+    }
+  }
+
+  // ── 6. Unified E-Ink Card Poster Renderer (日卡 / 书卡 / 月卡 / 年卡) ──
+  const POSTER_SERIF = '"Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif';
+  const POSTER_SANS = '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+
+  function rrect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function wrapLinesCN(ctx, text, maxW, maxLines) {
+    const raw = String(text || '').replace(/\r/g, '').split('\n');
+    const out = [];
+    for (const para of raw) {
+      if (!para.trim()) continue;
+      let line = '';
+      for (const ch of para) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxW && line) {
+          out.push(line);
+          line = ch;
+          if (out.length >= maxLines) break;
+        } else {
+          line = test;
+        }
+      }
+      if (out.length >= maxLines) break;
+      if (line) out.push(line);
+      if (out.length >= maxLines) break;
+    }
+    if (out.length === maxLines) {
+      const fullLen = out.join('').length;
+      const cleanTotal = String(text || '').replace(/\s+/g, '').length;
+      if (cleanTotal > fullLen) {
+        let last = out[maxLines - 1];
+        while (last.length > 1 && ctx.measureText(last + '…').width > maxW) {
+          last = last.slice(0, -1);
+        }
+        out[maxLines - 1] = last + '…';
+      }
+    }
+    return out;
+  }
+
+  function fitOneLine(ctx, text, maxW) {
+    let s = String(text || '');
+    if (ctx.measureText(s).width <= maxW) return s;
+    while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+    return s + '…';
+  }
+
+  function drawEInkShell(ctx, W, H, kicker, title, subtitle, footerLeft) {
+    // Outer warm paper background
+    ctx.fillStyle = '#f1f1eb';
+    ctx.fillRect(0, 0, W, H);
+
+    const m = 34;
+    const fx = m, fy = m, fw = W - m * 2, fh = H - m * 2;
+
+    // Subtle manga offset shadow
+    ctx.fillStyle = '#e2e2da';
+    rrect(ctx, fx + 7, fy + 7, fw, fh, 26);
+    ctx.fill();
+
+    // Main E-Ink frame
+    ctx.fillStyle = '#f7f7f3';
+    rrect(ctx, fx, fy, fw, fh, 26);
+    ctx.fill();
+    ctx.strokeStyle = '#4e4e48';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Header band with subtle halftone dots
+    const hdrH = 206;
+    ctx.save();
+    rrect(ctx, fx + 1.5, fy + 1.5, fw - 3, fh - 3, 24);
+    ctx.clip();
+
+    ctx.fillStyle = '#fcfcfa';
+    ctx.fillRect(fx, fy, fw, hdrH);
+
+    ctx.fillStyle = '#e6e6de';
+    for (let dy = fy + 18; dy < fy + hdrH - 10; dy += 16) {
+      for (let dx = fx + 18; dx < fx + fw - 14; dx += 16) {
+        ctx.beginPath();
+        ctx.arc(dx, dy, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.strokeStyle = '#e2e2da';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy + hdrH);
+    ctx.lineTo(fx + fw, fy + hdrH);
+    ctx.stroke();
+
+    // Footer band
+    const footH = 66;
+    const footY = fy + fh - footH;
+    ctx.fillStyle = '#fcfcfa';
+    ctx.fillRect(fx, footY, fw, footH);
+    ctx.strokeStyle = '#e2e2da';
+    ctx.beginPath();
+    ctx.moveTo(fx, footY);
+    ctx.lineTo(fx + fw, footY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Re-stroke outer border crisp
+    ctx.strokeStyle = '#4e4e48';
+    ctx.lineWidth = 2.4;
+    rrect(ctx, fx, fy, fw, fh, 26);
+    ctx.stroke();
+
+    // Kicker pill
+    ctx.font = `500 15px ${POSTER_SANS}`;
+    const kw = ctx.measureText(kicker).width;
+    const pw = kw + 48;
+    const ph = 32;
+    const px = (W - pw) / 2;
+    const py = fy + 30;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, px, py, pw, ph, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#d2d2ca';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = '#5a8c66';
+    ctx.beginPath();
+    ctx.arc(px + 18, py + ph / 2, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#555550';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillText(kicker, px + 30, py + ph / 2 + 1);
+
+    // Main title
+    ctx.font = `700 38px ${POSTER_SERIF}`;
+    ctx.fillStyle = '#2b2b27';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(fitOneLine(ctx, title, fw - 72), W / 2, py + ph + 22);
+
+    // Subtitle
+    ctx.font = `400 18px ${POSTER_SANS}`;
+    ctx.fillStyle = '#7b7b74';
+    ctx.fillText(fitOneLine(ctx, subtitle, fw - 72), W / 2, py + ph + 76);
+
+    // Footer text
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `400 15px ${POSTER_SANS}`;
+    ctx.fillStyle = '#7f7f78';
+    ctx.fillText(footerLeft || '五谷丰登 · 墨水屏阅历', fx + 34, footY + 33);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#3a5f42';
+    ctx.fillText('● 五谷丰登', fx + fw - 34, footY + 33);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+
+    return { x0: fx + 34, x1: fx + fw - 34, w: fw - 68, top: fy + hdrH + 26, bottom: footY - 22 };
+  }
+
+  function drawThinProgress(ctx, x, y, w, h, pct, isTop) {
+    ctx.fillStyle = '#e5e5de';
+    rrect(ctx, x, y, w, h, h / 2);
+    ctx.fill();
+    const fillW = Math.max(h, Math.round(w * Math.min(100, Math.max(0, pct)) / 100));
+    if (pct > 0) {
+      ctx.fillStyle = isTop ? '#343430' : '#6c6c65';
+      rrect(ctx, x, y, fillW, h, h / 2);
+      ctx.fill();
+    }
+  }
+
+  function renderDayCardCanvas(dateStr) {
+    const W = 900, H = 1200;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const info = formatFullCNDate(dateStr);
+    const { books, totalMins } = aggregateBooksForDate(dateStr);
+    const box = drawEInkShell(ctx, W, H, 'DAILY READING TICKET', info.ymd, `${info.weekday} · 阅读日票`, '平时飞行模式省电看书 · 连网自动记账');
+
+    // KPI box
+    const kpiH = 124;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, box.top, box.w, kpiH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#d6d6ce';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    const midX = box.x0 + box.w / 2;
+    ctx.strokeStyle = '#e6e6de';
+    ctx.beginPath();
+    ctx.moveTo(midX, box.top + 22);
+    ctx.lineTo(midX, box.top + kpiH - 22);
+    ctx.stroke();
+
+    ctx.fillStyle = '#7c7c75';
+    ctx.font = `400 17px ${POSTER_SANS}`;
+    ctx.fillText('当日总阅读时长', box.x0 + 28, box.top + 24);
+    ctx.fillText('当日阅读书籍', midX + 28, box.top + 24);
+
+    ctx.fillStyle = '#2b2b27';
+    ctx.font = `700 34px ${POSTER_SERIF}`;
+    ctx.fillText(formatDuration(totalMins), box.x0 + 28, box.top + 58);
+    ctx.fillText(`${books.length} 本`, midX + 28, box.top + 58);
+
+    // Book list card
+    const listY = box.top + kpiH + 24;
+    const listH = box.bottom - listY;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, listY, box.w, listH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#55554f';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#2b2b27';
+    ctx.font = `700 21px ${POSTER_SERIF}`;
+    ctx.fillText('阅读书籍明细', box.x0 + 26, listY + 24);
+    ctx.strokeStyle = '#e6e6de';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(box.x0 + 26, listY + 62);
+    ctx.lineTo(box.x1 - 26, listY + 62);
+    ctx.stroke();
+
+    if (!books.length) {
+      ctx.fillStyle = '#86867f';
+      ctx.font = `400 20px ${POSTER_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('当日暂无阅读时长记录', W / 2, listY + listH / 2 - 12);
+      ctx.textAlign = 'left';
+      return canvas;
+    }
+
+    const shown = books.slice(0, 6);
+    let y = listY + 84;
+    const rowH = Math.min(104, Math.floor((listH - 108) / shown.length));
+    shown.forEach((b, idx) => {
+      const pct = totalMins > 0 ? Math.round((b.mins / totalMins) * 100) : 0;
+      const durTxt = b.mins > 0 ? formatDuration(b.mins) : '✓ 已打卡';
+      const pctTxt = idx === 0 && books.length > 1 ? `最多 ${pct}%` : (pct > 0 ? `${pct}%` : '');
+
+      ctx.font = `600 21px ${POSTER_SANS}`;
+      ctx.fillStyle = '#2c2c28';
+      ctx.fillText(fitOneLine(ctx, `${idx + 1}. ${b.name}`, box.w - 220), box.x0 + 26, y);
+
+      ctx.textAlign = 'right';
+      ctx.font = `600 20px ${POSTER_SANS}`;
+      ctx.fillStyle = '#2c2c28';
+      ctx.fillText(durTxt, box.x1 - 26, y);
+      if (pctTxt) {
+        ctx.font = `400 15px ${POSTER_SANS}`;
+        ctx.fillStyle = '#7c7c75';
+        ctx.fillText(pctTxt, box.x1 - 26, y + 28);
+      }
+      ctx.textAlign = 'left';
+
+      if (b.pages > 0) {
+        ctx.font = `400 15px ${POSTER_SANS}`;
+        ctx.fillStyle = '#7c7c75';
+        ctx.fillText(`约 ${b.pages} 页`, box.x0 + 26, y + 30);
+      }
+      drawThinProgress(ctx, box.x0 + 26, y + 58, box.w - 52, 7, Math.max(4, pct), idx === 0);
+
+      if (idx < shown.length - 1) {
+        ctx.strokeStyle = '#ecece5';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(box.x0 + 26, y + rowH - 14);
+        ctx.lineTo(box.x1 - 26, y + rowH - 14);
+        ctx.stroke();
+      }
+      y += rowH;
+    });
+
+    if (books.length > shown.length) {
+      ctx.fillStyle = '#86867f';
+      ctx.font = `400 15px ${POSTER_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`其余 ${books.length - shown.length} 本已收录于五谷丰登`, W / 2, listY + listH - 30);
+      ctx.textAlign = 'left';
+    }
+    return canvas;
+  }
+
+  function renderBookCardCanvas(bookName) {
+    const W = 900, H = 1200;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const cleanName = (bookName || '').trim();
+    const rec = allRecords.find(r => (r.name || '').trim() === cleanName) || null;
+    const sess = allSessions.filter(s => (s.book_name || '').trim() === cleanName);
+    const totalMins = sess.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+    const totalPages = sess.reduce((sum, s) => sum + (Number(s.pages_read) || 0), 0);
+    const daySet = new Set(sess.map(s => s.session_date).filter(Boolean));
+    const sortedDates = [...daySet].sort();
+    const recDays = calcRecordDays(rec);
+    const daysDisplay = daySet.size > 0 ? daySet.size : recDays;
+    const subtitleParts = [
+      rec?.author ? `作者：${rec.author}` : '',
+      rec?.type ? rec.type : ''
+    ].filter(Boolean);
+
+    const box = drawEInkShell(
+      ctx, W, H,
+      'BOOK READING CARD',
+      `《${cleanName}》`,
+      subtitleParts.join(' · ') || '五谷丰登 · 个人书签卡',
+      '一书一世界 · 五谷丰登书房存档'
+    );
+
+    // Status & Rating highlight strip
+    const stripH = 68;
+    ctx.fillStyle = '#eaf1eb';
+    rrect(ctx, box.x0, box.top, box.w, stripH, 14);
+    ctx.fill();
+    ctx.strokeStyle = '#c2dac6';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#3a5f42';
+    ctx.font = `700 22px ${POSTER_SERIF}`;
+    ctx.textBaseline = 'middle';
+    const statusLeft = rec && rec.rating != null && rec.rating !== ''
+      ? `★ ${rec.rating} · ${getRatingLabel(rec.rating)}`
+      : (rec ? '已读完 · 已入书架' : '正在阅读中');
+    ctx.fillText(statusLeft, box.x0 + 24, box.top + stripH / 2);
+
+    ctx.textAlign = 'right';
+    ctx.font = `500 17px ${POSTER_SANS}`;
+    const dateRight = rec?.review_date
+      ? `${rec.review_date} 完结`
+      : (sortedDates.length ? `最近阅读 ${sortedDates[sortedDates.length - 1]}` : '云端记录');
+    ctx.fillText(dateRight, box.x1 - 24, box.top + stripH / 2);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+
+    // 3 KPIs box
+    const kpiY = box.top + stripH + 22;
+    const kpiH = 120;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, kpiY, box.w, kpiH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#d6d6ce';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    const cols = [
+      { label: '累计阅读时长', val: totalMins > 0 ? formatDuration(totalMins) : (daysDisplay > 0 ? `${daysDisplay} 天` : '—') },
+      { label: '阅读出勤', val: daysDisplay > 0 ? `${daysDisplay} 天` : '—' },
+      { label: totalPages > 0 ? '记录页数' : '记录来源', val: totalPages > 0 ? `${totalPages} 页` : (sess.some(s => s.source === 'koreader') ? 'Kindle' : '书架') }
+    ];
+    const colW = box.w / 3;
+    cols.forEach((c, i) => {
+      const cx = box.x0 + i * colW;
+      if (i > 0) {
+        ctx.strokeStyle = '#e6e6de';
+        ctx.beginPath();
+        ctx.moveTo(cx, kpiY + 22);
+        ctx.lineTo(cx, kpiY + kpiH - 22);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#7c7c75';
+      ctx.font = `400 16px ${POSTER_SANS}`;
+      ctx.fillText(c.label, cx + 24, kpiY + 24);
+      ctx.fillStyle = '#2b2b27';
+      ctx.font = `700 26px ${POSTER_SERIF}`;
+      ctx.fillText(fitOneLine(ctx, c.val, colW - 36), cx + 24, kpiY + 58);
+    });
+
+    // Review / Note Excerpt Card
+    const revY = kpiY + kpiH + 24;
+    const revH = box.bottom - revY;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, revY, box.w, revH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#55554f';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#2b2b27';
+    ctx.font = `700 21px ${POSTER_SERIF}`;
+    ctx.fillText('书评与阅读笔记', box.x0 + 28, revY + 26);
+    ctx.strokeStyle = '#e6e6de';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(box.x0 + 28, revY + 64);
+    ctx.lineTo(box.x1 - 28, revY + 64);
+    ctx.stroke();
+
+    const sessNote = sess.find(s => s.note && s.note.trim())?.note || '';
+    const excerpt = (rec?.quick_review || rec?.notes || rec?.story_summary || sessNote || '').trim();
+    if (!excerpt) {
+      ctx.fillStyle = '#86867f';
+      ctx.font = `400 20px ${POSTER_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('读完后去五谷丰登写下你的书评吧 ✦', W / 2, revY + revH / 2 - 10);
+      ctx.textAlign = 'left';
+    } else {
+      ctx.fillStyle = '#3b3b36';
+      ctx.font = `400 22px ${POSTER_SERIF}`;
+      const lines = wrapLinesCN(ctx, excerpt, box.w - 64, 11);
+      let ly = revY + 90;
+      lines.forEach(line => {
+        ctx.fillText(line, box.x0 + 32, ly);
+        ly += 40;
+      });
+    }
+    return canvas;
+  }
+
+  function renderMonthCardCanvas(year, month) {
+    const W = 900, H = 1200;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const mKey = `${year}-${String(month).padStart(2, '0')}`;
+    const lastDate = new Date(year, month, 0).getDate();
+    const startWd = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+
+    const mSessions = allSessions.filter(s => (s.session_date || '').startsWith(mKey));
+    const mRecs = allRecords.filter(r => (r.review_date || '').startsWith(mKey));
+    const dayMins = {};
+    const bookMap = new Map();
+    let totalMins = 0;
+
+    mSessions.forEach(s => {
+      const m = Number(s.duration_minutes) || 0;
+      dayMins[s.session_date] = (dayMins[s.session_date] || 0) + m;
+      totalMins += m;
+      const nm = (s.book_name || '').trim();
+      if (nm) bookMap.set(nm, (bookMap.get(nm) || 0) + m);
+    });
+    const activeDays = Object.keys(dayMins).length;
+
+    const box = drawEInkShell(
+      ctx, W, H,
+      'MONTHLY READING REPORT',
+      `${year}年${month}月 · 阅读月卡`,
+      `本月出勤 ${activeDays}/${lastDate} 天 · 共 ${formatDuration(totalMins)}`,
+      '月度阅读热力与单书存档'
+    );
+
+    // 3 KPIs strip
+    const kpiH = 104;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, box.top, box.w, kpiH, 15);
+    ctx.fill();
+    ctx.strokeStyle = '#d6d6ce';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    const kpis = [
+      { label: '阅读天数', val: `${activeDays} 天` },
+      { label: '月累计时长', val: formatDuration(totalMins) },
+      { label: '完读书评', val: `${mRecs.length} 本` }
+    ];
+    const cw = box.w / 3;
+    kpis.forEach((k, i) => {
+      const x = box.x0 + i * cw;
+      if (i > 0) {
+        ctx.strokeStyle = '#e6e6de';
+        ctx.beginPath();
+        ctx.moveTo(x, box.top + 20);
+        ctx.lineTo(x, box.top + kpiH - 20);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#7c7c75';
+      ctx.font = `400 15px ${POSTER_SANS}`;
+      ctx.fillText(k.label, x + 22, box.top + 20);
+      ctx.fillStyle = '#2b2b27';
+      ctx.font = `700 25px ${POSTER_SERIF}`;
+      ctx.fillText(fitOneLine(ctx, k.val, cw - 32), x + 22, box.top + 50);
+    });
+
+    // Miniature 7-col E-Ink calendar card
+    const calY = box.top + kpiH + 20;
+    const rowsNeeded = Math.ceil((startWd + lastDate) / 7);
+    const cellGap = 8;
+    const calPad = 22;
+    const cellW = Math.floor((box.w - calPad * 2 - cellGap * 6) / 7);
+    const cellH = rowsNeeded <= 5 ? 54 : 46;
+    const calH = 44 + rowsNeeded * cellH + (rowsNeeded - 1) * cellGap + 20;
+
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, calY, box.w, calH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#d6d6ce';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    const wds = ['一', '二', '三', '四', '五', '六', '日'];
+    ctx.font = `500 14px ${POSTER_SANS}`;
+    ctx.fillStyle = '#86867f';
+    ctx.textAlign = 'center';
+    wds.forEach((w, i) => {
+      ctx.fillText(w, box.x0 + calPad + i * (cellW + cellGap) + cellW / 2, calY + 14);
+    });
+
+    const finishedSet = new Set(mRecs.map(r => r.review_date));
+    for (let d = 1; d <= lastDate; d++) {
+      const idx = startWd + d - 1;
+      const col = idx % 7;
+      const row = Math.floor(idx / 7);
+      const cx = box.x0 + calPad + col * (cellW + cellGap);
+      const cy = calY + 42 + row * (cellH + cellGap);
+      const k = `${mKey}-${String(d).padStart(2, '0')}`;
+      const mins = dayMins[k] || 0;
+
+      let bg = '#fcfcfa', bd = '#e6e6de', numC = '#555550', subC = '#7c7c75';
+      if (mins >= 60) { bg = '#5c5c56'; bd = '#4e4e48'; numC = '#ffffff'; subC = 'rgba(255,255,255,0.88)'; }
+      else if (mins >= 30) { bg = '#c8c8c1'; bd = '#b6b6ae'; numC = '#2b2b27'; subC = '#343430'; }
+      else if (mins > 0 || dayMins[k] !== undefined) { bg = '#e8e8e2'; bd = '#d8d8d0'; numC = '#2b2b27'; subC = '#555550'; }
+
+      ctx.fillStyle = bg;
+      rrect(ctx, cx, cy, cellW, cellH, 8);
+      ctx.fill();
+      ctx.strokeStyle = bd;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = numC;
+      ctx.font = `600 16px ${POSTER_SANS}`;
+      ctx.fillText(String(d), cx + cellW / 2, cy + (mins > 0 ? 7 : Math.floor((cellH - 16) / 2)));
+
+      if (mins > 0) {
+        ctx.fillStyle = subC;
+        ctx.font = `400 11px ${POSTER_SANS}`;
+        ctx.fillText(formatCellMins(mins), cx + cellW / 2, cy + 29);
+      }
+      if (finishedSet.has(k)) {
+        ctx.fillStyle = mins >= 60 ? '#ffffff' : '#5a8c66';
+        ctx.beginPath();
+        ctx.arc(cx + cellW - 8, cy + 8, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.textAlign = 'left';
+
+    // Top books of the month
+    const listY = calY + calH + 20;
+    const listH = box.bottom - listY;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, listY, box.w, listH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#55554f';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#2b2b27';
+    ctx.font = `700 19px ${POSTER_SERIF}`;
+    ctx.fillText('本月阅读书单', box.x0 + 24, listY + 20);
+
+    const topBooks = [...bookMap.entries()]
+      .map(([name, mins]) => ({ name, mins }))
+      .sort((a, b) => b.mins - a.mins)
+      .slice(0, 4);
+
+    if (!topBooks.length && mRecs.length) {
+      mRecs.slice(0, 4).forEach(r => topBooks.push({ name: r.name, mins: 0, rating: r.rating }));
+    }
+
+    if (!topBooks.length) {
+      ctx.fillStyle = '#86867f';
+      ctx.font = `400 18px ${POSTER_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('本月暂无单书记录', W / 2, listY + listH / 2);
+      ctx.textAlign = 'left';
+      return canvas;
+    }
+
+    let y = listY + 58;
+    const stepY = Math.floor((listH - 72) / topBooks.length);
+    topBooks.forEach((b, idx) => {
+      const pct = totalMins > 0 && b.mins > 0 ? Math.round((b.mins / totalMins) * 100) : 0;
+      ctx.fillStyle = '#2c2c28';
+      ctx.font = `600 18px ${POSTER_SANS}`;
+      ctx.fillText(fitOneLine(ctx, `${idx + 1}. ${b.name}`, box.w - 200), box.x0 + 24, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#555550';
+      ctx.font = `500 17px ${POSTER_SANS}`;
+      ctx.fillText(b.mins > 0 ? formatDuration(b.mins) : (b.rating ? `★ ${b.rating}` : '已读'), box.x1 - 24, y);
+      ctx.textAlign = 'left';
+      if (b.mins > 0) {
+        drawThinProgress(ctx, box.x0 + 24, y + 29, box.w - 48, 6, Math.max(4, pct), idx === 0);
+      }
+      y += stepY;
+    });
+    return canvas;
+  }
+
+  function renderYearCardCanvas(year) {
+    const W = 900, H = 1200;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const data = getYearReportData(year);
+    const rank = getRankInfo(data.totalMins);
+
+    const box = drawEInkShell(
+      ctx, W, H,
+      `ANNUAL REPORT · ${data.year}`,
+      `${data.year} 年度阅读卡`,
+      `${rank.badge} · 这一年与文字相伴的轨迹`,
+      `${data.year} 年度书房存档`
+    );
+
+    // 4 KPI box
+    const kpiH = 108;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, box.top, box.w, kpiH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#d6d6ce';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    const durShort = data.totalMins >= 60
+      ? `${Math.floor(data.totalMins / 60)}h${data.totalMins % 60 ? `${data.totalMins % 60}m` : ''}`
+      : `${data.totalMins}分`;
+    const wordShort = data.totalWords >= 10000
+      ? `${(data.totalWords / 10000).toFixed(1)}万字`
+      : `${data.totalWords}字`;
+
+    const kpis = [
+      { label: '全年书目', val: `${data.totalBooks} 本` },
+      { label: '累计时长', val: durShort },
+      { label: '出勤天数', val: `${data.activeDays} 天` },
+      { label: '书评笔记', val: wordShort }
+    ];
+    const cw = box.w / 4;
+    kpis.forEach((k, i) => {
+      const x = box.x0 + i * cw;
+      if (i > 0) {
+        ctx.strokeStyle = '#e6e6de';
+        ctx.beginPath();
+        ctx.moveTo(x, box.top + 20);
+        ctx.lineTo(x, box.top + kpiH - 20);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#7c7c75';
+      ctx.font = `400 15px ${POSTER_SANS}`;
+      ctx.fillText(k.label, x + 18, box.top + 20);
+      ctx.fillStyle = '#2b2b27';
+      ctx.font = `700 24px ${POSTER_SERIF}`;
+      ctx.fillText(fitOneLine(ctx, k.val, cw - 24), x + 18, box.top + 52);
+    });
+
+    // 12-Month Rhythm Bar Chart
+    const chY = box.top + kpiH + 20;
+    const chH = 196;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, chY, box.w, chH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#d6d6ce';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    const useMins = data.totalMins > 0;
+    const series = useMins ? data.monthMins : data.monthBooks;
+    const peakVal = Math.max(...series, 0);
+    const peakIdx = peakVal > 0 ? series.indexOf(peakVal) : -1;
+
+    ctx.fillStyle = '#2b2b27';
+    ctx.font = `700 18px ${POSTER_SERIF}`;
+    ctx.fillText('月度阅读节奏', box.x0 + 24, chY + 18);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7c7c75';
+    ctx.font = `400 14px ${POSTER_SANS}`;
+    ctx.fillText(peakIdx >= 0 ? `${peakIdx + 1}月峰值 · ${useMins ? formatDuration(peakVal) : `${peakVal}本`}` : '暂无月度数据', box.x1 - 24, chY + 21);
+    ctx.textAlign = 'left';
+
+    const barAreaX = box.x0 + 26;
+    const barAreaW = box.w - 52;
+    const barBaseY = chY + chH - 36;
+    const barMaxH = 96;
+    ctx.strokeStyle = '#d8d8d0';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(barAreaX, barBaseY);
+    ctx.lineTo(barAreaX + barAreaW, barBaseY);
+    ctx.stroke();
+
+    const slotW = barAreaW / 12;
+    series.forEach((v, idx) => {
+      const bw = Math.min(28, slotW * 0.54);
+      const bx = barAreaX + idx * slotW + (slotW - bw) / 2;
+      const bh = peakVal > 0 && v > 0 ? Math.max(8, Math.round((v / peakVal) * barMaxH)) : 0;
+      const isPeak = idx === peakIdx && v > 0;
+
+      if (bh > 0) {
+        ctx.fillStyle = isPeak ? '#5a8c66' : '#8c8c85';
+        rrect(ctx, bx, barBaseY - bh, bw, bh, 3);
+        ctx.fill();
+      }
+      ctx.fillStyle = isPeak ? '#3a5f42' : '#7c7c75';
+      ctx.font = `${isPeak ? '700' : '400'} 13px ${POSTER_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${idx + 1}月`, bx + bw / 2, barBaseY + 10);
+    });
+    ctx.textAlign = 'left';
+
+    // Top 5 Annual Books Card
+    const listY = chY + chH + 20;
+    const listH = box.bottom - listY;
+    ctx.fillStyle = '#fcfcfa';
+    rrect(ctx, box.x0, listY, box.w, listH, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#55554f';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#2b2b27';
+    ctx.font = `700 20px ${POSTER_SERIF}`;
+    ctx.fillText(`${data.year} 年度精选书单`, box.x0 + 26, listY + 22);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7c7c75';
+    ctx.font = `400 14px ${POSTER_SANS}`;
+    ctx.fillText(`共 ${data.totalBooks} 本`, box.x1 - 26, listY + 25);
+    ctx.textAlign = 'left';
+
+    ctx.strokeStyle = '#e6e6de';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(box.x0 + 26, listY + 58);
+    ctx.lineTo(box.x1 - 26, listY + 58);
+    ctx.stroke();
+
+    const sorted = [...data.books].sort((a, b) =>
+      b.mins - a.mins || (b.rating || 0) - (a.rating || 0) || (b.lastDate || '').localeCompare(a.lastDate || '')
+    );
+    const top5 = sorted.slice(0, 5);
+
+    if (!top5.length) {
+      ctx.fillStyle = '#86867f';
+      ctx.font = `400 19px ${POSTER_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${data.year}年暂无阅读书目记录`, W / 2, listY + listH / 2);
+      ctx.textAlign = 'left';
+      return canvas;
+    }
+
+    let y = listY + 76;
+    const stepY = Math.min(82, Math.floor((listH - 102) / top5.length));
+    top5.forEach((b, idx) => {
+      const pct = data.totalMins > 0 && b.mins > 0 ? Math.round((b.mins / data.totalMins) * 100) : 0;
+      const rightTxt = b.mins > 0
+        ? formatDuration(b.mins)
+        : (b.rating != null ? `★ ${b.rating} · ${b.ratingLabel}` : (b.recordDays > 0 ? `${b.recordDays} 天` : '已读'));
+
+      ctx.fillStyle = '#2c2c28';
+      ctx.font = `600 19px ${POSTER_SANS}`;
+      ctx.fillText(fitOneLine(ctx, `${idx + 1}. ${b.name}`, box.w - 230), box.x0 + 26, y);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#44443f';
+      ctx.font = `500 18px ${POSTER_SANS}`;
+      ctx.fillText(rightTxt, box.x1 - 26, y);
+      ctx.textAlign = 'left';
+
+      if (b.mins > 0) {
+        drawThinProgress(ctx, box.x0 + 26, y + 32, box.w - 52, 6, Math.max(4, pct), idx === 0);
+      } else if (b.rating != null || b.author) {
+        ctx.fillStyle = '#7c7c75';
+        ctx.font = `400 14px ${POSTER_SANS}`;
+        const sub = [b.author, b.rating != null ? `★${b.rating} ${b.ratingLabel}` : '', b.reviewDate].filter(Boolean).join(' · ');
+        ctx.fillText(fitOneLine(ctx, sub, box.w - 52), box.x0 + 26, y + 30);
+      }
+      y += stepY;
+    });
+
+    if (data.totalBooks > top5.length) {
+      ctx.fillStyle = '#86867f';
+      ctx.font = `400 14px ${POSTER_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`还有 ${data.totalBooks - top5.length} 本书收录于五谷丰登 ${data.year} 年报`, W / 2, listY + listH - 28);
+      ctx.textAlign = 'left';
+    }
+    return canvas;
+  }
+
+  function openCardPoster(kind, payload) {
+    let canvas = null;
+    let title = '阅读卡片';
+    let filename = 'wugufengdeng-card.png';
+
+    if (kind === 'day') {
+      const d = payload || modalDetailDate || selectedHeatDate || localDateStr();
+      canvas = renderDayCardCanvas(d);
+      title = '阅读日卡预览';
+      filename = `wugufengdeng-day-${d}.png`;
+    } else if (kind === 'book') {
+      const name = String(payload || '').trim();
+      canvas = renderBookCardCanvas(name);
+      title = '阅读书卡预览';
+      filename = `wugufengdeng-book-${name.replace(/[\\/:*?"<>|]/g, '_')}.png`;
+    } else if (kind === 'month') {
+      const y = payload?.year || heatYear;
+      const m = payload?.month || heatMonth;
+      canvas = renderMonthCardCanvas(y, m);
+      title = `${y}年${m}月 · 阅读月卡`;
+      filename = `wugufengdeng-month-${y}-${String(m).padStart(2, '0')}.png`;
+    } else if (kind === 'year') {
+      const y = payload || selectedReportYear;
+      canvas = renderYearCardCanvas(y);
+      title = `${y}年 · 年度阅读卡`;
+      filename = `wugufengdeng-year-${y}.png`;
+    }
+
+    if (!canvas) return;
+    currentPosterDataUrl = canvas.toDataURL('image/png');
+    currentPosterFilename = filename;
+    document.getElementById('cardPosterTitle').textContent = title;
+    document.getElementById('cardPosterImg').src = currentPosterDataUrl;
+    document.getElementById('cardPosterDialog').showModal();
+  }
+
+  function downloadCurrentPoster() {
+    if (!currentPosterDataUrl) return;
+    const a = document.createElement('a');
+    a.href = currentPosterDataUrl;
+    a.download = currentPosterFilename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   }
 
   // ── Session Dialog (Add / Delete) ──
@@ -2765,7 +4191,13 @@ return {
       if (row) openDayDetailModal(row.dataset.openDayDetail);
     });
 
-    // Daily Detail Dialog
+    // Daily Detail Dialog + Day Card trigger
+    document.getElementById('btnOpenMonthCard').addEventListener('click', () => {
+      openCardPoster('month', { year: heatYear, month: heatMonth });
+    });
+    document.getElementById('btnOpenDayCardFromModal').addEventListener('click', () => {
+      openCardPoster('day', modalDetailDate || selectedHeatDate);
+    });
     document.getElementById('btnCloseDayDetail').addEventListener('click', () => document.getElementById('dayDetailDialog').close());
     document.getElementById('dayDetailDialog').addEventListener('click', e => {
       if (e.target === e.currentTarget) e.currentTarget.close();
@@ -2775,7 +4207,7 @@ return {
       if (del) await deleteSessionById(del.dataset.dayDel);
     });
 
-    // Tab 2: Book Range & Pagination
+    // Tab 2: Book Range, Pagination & Book Card trigger
     document.getElementById('bookRangeTabs').addEventListener('click', e => {
       const btn = e.target.closest('.sub-pill-btn');
       if (!btn || !btn.dataset.range) return;
@@ -2784,12 +4216,56 @@ return {
       document.querySelectorAll('#bookRangeTabs .sub-pill-btn').forEach(b => b.classList.toggle('active', b === btn));
       renderBookFootprints();
     });
+    document.getElementById('bookFootList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-book-card]');
+      if (btn) openCardPoster('book', btn.dataset.bookCard);
+    });
     document.getElementById('btnBookPrev').addEventListener('click', () => {
       if (bookPage > 1) { bookPage--; renderBookFootprints(); }
     });
     document.getElementById('btnBookNext').addEventListener('click', () => {
       bookPage++; renderBookFootprints();
     });
+
+    // Tab 4: Annual Report controls & Year / Book Card triggers
+    document.getElementById('btnYearPrev').addEventListener('click', () => {
+      selectedReportYear--;
+      yearBookPage = 1;
+      renderYearReport();
+    });
+    document.getElementById('btnYearNext').addEventListener('click', () => {
+      selectedReportYear++;
+      yearBookPage = 1;
+      renderYearReport();
+    });
+    document.getElementById('btnOpenYearCard').addEventListener('click', () => {
+      openCardPoster('year', selectedReportYear);
+    });
+    document.getElementById('yearSortTabs').addEventListener('click', e => {
+      const tab = e.target.closest('.seg-tab');
+      if (!tab) return;
+      yearSort = tab.dataset.sort;
+      yearBookPage = 1;
+      document.querySelectorAll('#yearSortTabs .seg-tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderYearReport();
+    });
+    document.getElementById('yearBookList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-book-card]');
+      if (btn) openCardPoster('book', btn.dataset.bookCard);
+    });
+    document.getElementById('btnYearBookPrev').addEventListener('click', () => {
+      if (yearBookPage > 1) { yearBookPage--; renderYearReport(); }
+    });
+    document.getElementById('btnYearBookNext').addEventListener('click', () => {
+      yearBookPage++; renderYearReport();
+    });
+
+    // Unified Card Poster Preview Dialog
+    document.getElementById('btnCloseCardPoster').addEventListener('click', () => document.getElementById('cardPosterDialog').close());
+    document.getElementById('cardPosterDialog').addEventListener('click', e => {
+      if (e.target === e.currentTarget) e.currentTarget.close();
+    });
+    document.getElementById('btnDownloadCardPoster').addEventListener('click', downloadCurrentPoster);
 
     // Tab 3: Chart controls
     document.getElementById('chartModeTabs').addEventListener('click', e => {
