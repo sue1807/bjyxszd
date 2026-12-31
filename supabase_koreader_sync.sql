@@ -3,7 +3,12 @@
 -- 请在 Supabase 控制台 -> SQL Editor 中执行以下脚本
 -- ============================================================
 
--- 1. 每个用户的 Kindle 同步令牌表（避免在 Kindle 上保存账号密码）
+-- 1. 给 reading_sessions 增加真实阅读进度列（0~100，可为空）
+alter table public.reading_sessions
+  add column if not exists progress_pct integer
+  check (progress_pct is null or (progress_pct >= 0 and progress_pct <= 100));
+
+-- 2. 每个用户的 Kindle 同步令牌表（避免在 Kindle 上保存账号密码）
 create table if not exists public.koreader_sync_tokens (
   user_id uuid primary key references auth.users(id) on delete cascade,
   token text not null unique,
@@ -93,6 +98,7 @@ declare
   v_book text;
   v_mins integer;
   v_pages integer;
+  v_progress integer;
   v_ext_key text;
   v_synced integer := 0;
   v_now timestamptz := now();
@@ -141,6 +147,16 @@ begin
       v_pages := 0;
     end;
 
+    begin
+      if v_item ? 'progress_pct' and v_item->>'progress_pct' is not null and btrim(v_item->>'progress_pct') <> '' then
+        v_progress := greatest(0, least(100, round((v_item->>'progress_pct')::numeric)::integer));
+      else
+        v_progress := null;
+      end if;
+    exception when others then
+      v_progress := null;
+    end;
+
     if v_date is null or v_ext_key = '' or (v_mins = 0 and v_pages = 0) then
       continue;
     end if;
@@ -159,6 +175,7 @@ begin
       book_name,
       duration_minutes,
       pages_read,
+      progress_pct,
       source,
       note,
       external_key,
@@ -169,6 +186,7 @@ begin
       v_book,
       v_mins,
       v_pages,
+      v_progress,
       'koreader',
       '',
       v_ext_key,
@@ -180,6 +198,7 @@ begin
       book_name = excluded.book_name,
       duration_minutes = excluded.duration_minutes,
       pages_read = excluded.pages_read,
+      progress_pct = coalesce(excluded.progress_pct, reading_sessions.progress_pct),
       updated_at = v_now;
 
     v_synced := v_synced + 1;

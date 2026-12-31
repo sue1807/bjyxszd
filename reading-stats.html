@@ -1061,6 +1061,10 @@
       font-weight: 600;
       color: var(--accent-deep);
     }
+    #yearSortTabs .seg-tab {
+      font-size: 11px;
+      padding: 3px 8px;
+    }
 
     /* ── Unified Card Poster Preview Modal (日卡/书卡/月卡/年卡) ── */
     dialog#cardPosterDialog {
@@ -1749,6 +1753,7 @@
       <div class="seg-tabs" id="yearSortTabs">
         <button type="button" class="seg-tab active" data-sort="duration">按时长</button>
         <button type="button" class="seg-tab" data-sort="date">按时间</button>
+        <button type="button" class="seg-tab" data-sort="rating">按评分</button>
       </div>
     </div>
     <div class="book-foot-list" id="yearBookList"></div>
@@ -1884,6 +1889,7 @@
   book_name text not null default '',
   duration_minutes integer not null default 0 check (duration_minutes >= 0),
   pages_read integer not null default 0 check (pages_read >= 0),
+  progress_pct integer check (progress_pct is null or (progress_pct >= 0 and progress_pct <= 100)),
   source text not null default 'manual',
   note text not null default '',
   external_key text,
@@ -1905,7 +1911,11 @@ create policy "reading_sessions_insert_own" on public.reading_sessions for inser
 create policy "reading_sessions_update_own" on public.reading_sessions for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "reading_sessions_delete_own" on public.reading_sessions for delete using (auth.uid() = user_id);`;
 
-  const KOREADER_SYNC_SQL = `create table if not exists public.koreader_sync_tokens (
+  const KOREADER_SYNC_SQL = `alter table public.reading_sessions
+  add column if not exists progress_pct integer
+  check (progress_pct is null or (progress_pct >= 0 and progress_pct <= 100));
+
+create table if not exists public.koreader_sync_tokens (
   user_id uuid primary key references auth.users(id) on delete cascade,
   token text not null unique,
   created_at timestamptz not null default now(),
@@ -1954,7 +1964,7 @@ create trigger trg_reading_sessions_remember_deleted
 create or replace function public.sync_koreader_sessions(p_token text, p_sessions jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
-  v_user_id uuid; v_item jsonb; v_date date; v_book text; v_mins integer; v_pages integer; v_ext_key text; v_synced integer := 0; v_now timestamptz := now();
+  v_user_id uuid; v_item jsonb; v_date date; v_book text; v_mins integer; v_pages integer; v_progress integer; v_ext_key text; v_synced integer := 0; v_now timestamptz := now();
 begin
   if p_token is null or length(btrim(p_token)) < 16 then raise exception 'INVALID_SYNC_TOKEN' using errcode = '28000'; end if;
   select user_id into v_user_id from public.koreader_sync_tokens where token = btrim(p_token) limit 1;
@@ -1967,12 +1977,17 @@ begin
     v_ext_key := left(btrim(coalesce(v_item->>'external_key', '')), 200);
     begin v_mins := greatest(0, least(1440, coalesce((v_item->>'duration_minutes')::integer, 0))); exception when others then v_mins := 0; end;
     begin v_pages := greatest(0, least(50000, coalesce((v_item->>'pages_read')::integer, 0))); exception when others then v_pages := 0; end;
+    begin
+      if v_item ? 'progress_pct' and v_item->>'progress_pct' is not null and btrim(v_item->>'progress_pct') <> '' then
+        v_progress := greatest(0, least(100, round((v_item->>'progress_pct')::numeric)::integer));
+      else v_progress := null; end if;
+    exception when others then v_progress := null; end;
     if v_date is null or v_ext_key = '' or (v_mins = 0 and v_pages = 0) then continue; end if;
     if exists (select 1 from public.koreader_deleted_keys where user_id = v_user_id and external_key = v_ext_key) then continue; end if;
-    insert into public.reading_sessions (user_id, session_date, book_name, duration_minutes, pages_read, source, note, external_key, updated_at)
-    values (v_user_id, v_date, v_book, v_mins, v_pages, 'koreader', '', v_ext_key, v_now)
+    insert into public.reading_sessions (user_id, session_date, book_name, duration_minutes, pages_read, progress_pct, source, note, external_key, updated_at)
+    values (v_user_id, v_date, v_book, v_mins, v_pages, v_progress, 'koreader', '', v_ext_key, v_now)
     on conflict (user_id, external_key) where external_key is not null
-    do update set session_date = excluded.session_date, book_name = excluded.book_name, duration_minutes = excluded.duration_minutes, pages_read = excluded.pages_read, updated_at = v_now;
+    do update set session_date = excluded.session_date, book_name = excluded.book_name, duration_minutes = excluded.duration_minutes, pages_read = excluded.pages_read, progress_pct = coalesce(excluded.progress_pct, reading_sessions.progress_pct), updated_at = v_now;
     v_synced := v_synced + 1;
   end loop;
   update public.koreader_sync_tokens set last_synced_at = v_now where user_id = v_user_id;
@@ -2013,9 +2028,21 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
 
   // Tab 4: Annual Report state
   let selectedReportYear = new Date().getFullYear();
-  let yearSort = 'duration'; // 'duration' | 'date'
+  let yearSort = 'duration'; // 'duration' | 'date' | 'rating'
   let yearBookPage = 1;
   const YEAR_BOOK_PAGE_SIZE = 8;
+
+  function sortYearBooks(books, mode) {
+    const list = [...books];
+    if (mode === 'date') {
+      list.sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || '') || b.mins - a.mins);
+    } else if (mode === 'rating') {
+      list.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || b.mins - a.mins || (b.lastDate || '').localeCompare(a.lastDate || ''));
+    } else {
+      list.sort((a, b) => b.mins - a.mins || (b.rating ?? -1) - (a.rating ?? -1) || (b.lastDate || '').localeCompare(a.lastDate || ''));
+    }
+    return list;
+  }
 
   // Unified Card Poster state
   let currentPosterDataUrl = '';
@@ -2121,7 +2148,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     const btn = document.getElementById('btnRefresh');
     btn.classList.add('spinning');
     try {
-      const [recRes, planRes, sessRes, tokenRes] = await Promise.all([
+      let [recRes, planRes, sessRes, tokenRes] = await Promise.all([
         supabase.from('spirit_records')
           .select('id,name,type,rating,author,main_characters,start_date,review_date,story_summary,notes,quick_review')
           .eq('user_id', currentUser.id)
@@ -2130,7 +2157,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
           .select('id,name,author,planned_start')
           .eq('user_id', currentUser.id),
         supabase.from('reading_sessions')
-          .select('id,session_date,book_name,duration_minutes,pages_read,source,note,created_at')
+          .select('id,session_date,book_name,duration_minutes,pages_read,progress_pct,source,note,created_at')
           .eq('user_id', currentUser.id)
           .order('session_date', { ascending: false })
           .order('created_at', { ascending: false }),
@@ -2139,6 +2166,15 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
           .eq('user_id', currentUser.id)
           .maybeSingle()
       ]);
+
+      // Graceful fallback if user hasn't run the progress_pct migration SQL yet
+      if (sessRes.error && String(sessRes.error.message || '').includes('progress_pct')) {
+        sessRes = await supabase.from('reading_sessions')
+          .select('id,session_date,book_name,duration_minutes,pages_read,source,note,created_at')
+          .eq('user_id', currentUser.id)
+          .order('session_date', { ascending: false })
+          .order('created_at', { ascending: false });
+      }
 
       allRecords = recRes.data || [];
       allPlans = planRes.data || [];
@@ -2506,11 +2542,14 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
       const name = (s.book_name || '').trim();
       if (!name) return;
       if (!bookMap.has(name)) {
-        bookMap.set(name, { name, mins: 0, pages: 0, days: new Set(), firstDate: '', lastDate: '', latestNote: '', sources: new Set() });
+        bookMap.set(name, { name, mins: 0, pages: 0, progressPct: null, days: new Set(), firstDate: '', lastDate: '', latestNote: '', sources: new Set() });
       }
       const b = bookMap.get(name);
       b.mins += Number(s.duration_minutes) || 0;
       b.pages += Number(s.pages_read) || 0;
+      if (s.progress_pct != null && b.progressPct === null) {
+        b.progressPct = Math.max(0, Math.min(100, Math.round(Number(s.progress_pct))));
+      }
       b.days.add(s.session_date);
       if (!b.firstDate || s.session_date < b.firstDate) b.firstDate = s.session_date;
       if (!b.lastDate || s.session_date > b.lastDate) b.lastDate = s.session_date;
@@ -2539,8 +2578,10 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     container.innerHTML = slice.map((b, i) => {
       const rankNum = startIdx + i + 1;
       const rec = recMap.get(b.name);
-      const pct = totalRangeMins > 0 ? Math.round((b.mins / totalRangeMins) * 100) : 0;
-      const barWidth = totalRangeMins > 0 ? Math.max(4, pct) : 8;
+      const realPct = rec ? 100 : b.progressPct;
+      const sharePct = (list.length > 1 && totalRangeMins > 0) ? Math.round((b.mins / totalRangeMins) * 100) : null;
+      const displayPct = realPct != null ? realPct : sharePct;
+      const pctLabel = realPct != null ? `已读 ${realPct}%` : (sharePct != null ? `时长占比 ${sharePct}%` : '');
       const icon = typeIconSvg(rec ? rec.type : '', 13);
       const reviewParams = new URLSearchParams({
         newrec: '1',
@@ -2565,11 +2606,13 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
           </div>
           <div class="book-foot-stats-line">
             <span class="book-foot-dur">阅读 ${b.mins > 0 ? formatDuration(b.mins) : `${b.days.size} 天打卡`}</span>
-            <span class="book-foot-pct">${totalRangeMins > 0 ? `${pct}%` : ''}</span>
+            <span class="book-foot-pct">${pctLabel}</span>
           </div>
-          <div class="thin-bar-bg">
-            <div class="thin-bar-fill${rankNum === 1 ? ' top-one' : ''}" style="width:${barWidth}%;"></div>
-          </div>
+          ${displayPct != null ? `
+            <div class="thin-bar-bg">
+              <div class="thin-bar-fill${rankNum === 1 ? ' top-one' : ''}" style="width:${Math.max(3, displayPct)}%;"></div>
+            </div>
+          ` : ''}
           <div class="book-foot-meta">
             <span>共读 ${b.days.size} 天${b.pages > 0 ? ` · ${b.pages} 页` : ''} · 最近 ${esc(b.lastDate)}</span>
             <button type="button" class="btn-card-trigger" data-book-card="${esc(b.name)}">书卡</button>
@@ -2778,6 +2821,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
           name: key,
           mins: 0,
           pages: 0,
+          progressPct: null,
           sessionDays: new Set(),
           firstDate: '',
           lastDate: '',
@@ -2833,6 +2877,9 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
       if (!b) return;
       b.mins += mins;
       b.pages += Number(s.pages_read) || 0;
+      if (s.progress_pct != null && b.progressPct === null) {
+        b.progressPct = Math.max(0, Math.min(100, Math.round(Number(s.progress_pct))));
+      }
       b.sessionDays.add(s.session_date);
       if (!b.firstDate || s.session_date < b.firstDate) b.firstDate = s.session_date;
       if (!b.lastDate || s.session_date > b.lastDate) b.lastDate = s.session_date;
@@ -2934,12 +2981,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     }).join('');
 
     // Annual book list
-    const list = [...data.books];
-    if (yearSort === 'duration') {
-      list.sort((a, b) => b.mins - a.mins || (b.rating || 0) - (a.rating || 0) || (b.lastDate || '').localeCompare(a.lastDate || ''));
-    } else {
-      list.sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || '') || b.mins - a.mins);
-    }
+    const list = sortYearBooks(data.books, yearSort);
 
     document.getElementById('yearBooksCount').textContent = `全年书单（共 ${list.length} 本${data.finishedCount > 0 ? ` · 已评 ${data.finishedCount} 本` : ''}）`;
     const listEl = document.getElementById('yearBookList');
@@ -2958,7 +3000,13 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
 
     listEl.innerHTML = slice.map((b, i) => {
       const rankNum = startIdx + i + 1;
-      const pct = data.totalMins > 0 && b.mins > 0 ? Math.round((b.mins / data.totalMins) * 100) : 0;
+      const realPct = b.finished ? 100 : b.progressPct;
+      const timedBooksCount = list.filter(x => x.mins > 0).length;
+      const sharePct = (timedBooksCount > 1 && data.totalMins > 0 && b.mins > 0) ? Math.round((b.mins / data.totalMins) * 100) : null;
+      const displayPct = b.mins > 0 ? (realPct != null ? realPct : sharePct) : null;
+      const pctLabel = b.mins > 0
+        ? (realPct != null ? `已读 ${realPct}%` : (sharePct != null ? `时长占比 ${sharePct}%` : ''))
+        : '';
       const icon = typeIconSvg(b.type || '', 13);
       const ratingBadge = b.rating != null
         ? `<span class="book-foot-rated">★ ${b.rating} · ${esc(b.ratingLabel)}</span>`
@@ -2986,11 +3034,11 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
           </div>
           <div class="book-foot-stats-line">
             <span class="book-foot-dur">${durText}</span>
-            <span class="book-foot-pct">${pct > 0 ? `${pct}%` : ''}</span>
+            <span class="book-foot-pct">${pctLabel}</span>
           </div>
-          ${b.mins > 0 ? `
+          ${displayPct != null ? `
             <div class="thin-bar-bg">
-              <div class="thin-bar-fill${rankNum === 1 ? ' top-one' : ''}" style="width:${Math.max(4, pct)}%;"></div>
+              <div class="thin-bar-fill${rankNum === 1 ? ' top-one' : ''}" style="width:${Math.max(3, displayPct)}%;"></div>
             </div>
           ` : ''}
           <div class="book-foot-meta">
@@ -3501,7 +3549,10 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
           ctx.fillText(fitOneLine(ctx, sub, box.w - 52), box.x0 + 26, y + 27);
         }
         if (b.mins > 0) {
-          drawThinProgress(ctx, box.x0 + 26, y + (sub ? 49 : 34), box.w - 52, 6, Math.max(4, pct), idx === 0);
+          const barPct = b.finished ? 100 : (b.progressPct != null ? b.progressPct : (books.length > 1 && totalMins > 0 ? Math.round((b.mins / totalMins) * 100) : null));
+          if (barPct != null) {
+            drawThinProgress(ctx, box.x0 + 26, y + (sub ? 49 : 34), box.w - 52, 6, Math.max(3, barPct), idx === 0);
+          }
         }
         if (idx < books.length - 1) {
           ctx.strokeStyle = '#efefe9';
@@ -3592,7 +3643,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
       const nm = (name || '').trim();
       if (!nm) return null;
       if (!bookMap.has(nm)) {
-        bookMap.set(nm, { name: nm, mins: 0, rating: null, ratingLabel: '', author: '', mainCharacters: '', reviewDate: '', recordDays: 0 });
+        bookMap.set(nm, { name: nm, mins: 0, progressPct: null, finished: false, rating: null, ratingLabel: '', author: '', mainCharacters: '', reviewDate: '', recordDays: 0 });
       }
       return bookMap.get(nm);
     };
@@ -3600,6 +3651,7 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     mRecs.forEach(r => {
       const b = ensureMonthBook(r.name);
       if (!b) return;
+      b.finished = true;
       if (r.rating != null && r.rating !== '') { b.rating = Number(r.rating); b.ratingLabel = getRatingLabel(r.rating); }
       if (r.author) b.author = r.author;
       if (r.main_characters) b.mainCharacters = r.main_characters;
@@ -3614,7 +3666,11 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
       const b = ensureMonthBook(s.book_name);
       if (b) {
         b.mins += m;
+        if (s.progress_pct != null && b.progressPct === null) {
+          b.progressPct = Math.max(0, Math.min(100, Math.round(Number(s.progress_pct))));
+        }
         const gr = globalRecMap.get(b.name);
+        if (gr) b.finished = true;
         if (gr && !b.author && gr.author) b.author = gr.author;
         if (gr && !b.mainCharacters && gr.main_characters) b.mainCharacters = gr.main_characters;
         if (gr && b.rating == null && gr.rating != null && gr.rating !== '') {
@@ -3751,9 +3807,9 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     const W = 900;
     const data = getYearReportData(year);
     const rank = getRankInfo(data.totalMins);
-    const sorted = [...data.books].sort((a, b) =>
-      b.mins - a.mins || (b.rating || 0) - (a.rating || 0) || (b.lastDate || '').localeCompare(a.lastDate || '')
-    );
+    const sorted = sortYearBooks(data.books, yearSort);
+    const sortLabelMap = { duration: '按时长', date: '按时间', rating: '按评分' };
+    const sortLabel = sortLabelMap[yearSort] || '按时长';
 
     const kpiH = 108;
     const chH = 196;
@@ -3864,10 +3920,10 @@ grant execute on function public.sync_koreader_sessions(text, jsonb) to anon, au
     });
     ctx.textAlign = 'left';
 
-    // Complete list of ALL annual books
+    // Complete list of ALL annual books (follows selected yearSort order)
     const listY = chY + chH + 20;
     const listH = box.bottom - listY;
-    drawCatalogBookList(ctx, box, listY, listH, `${data.year} 年度全部书单`, sorted, data.totalMins);
+    drawCatalogBookList(ctx, box, listY, listH, `${data.year} 年度全部书单（${sortLabel}）`, sorted, data.totalMins);
     return canvas;
   }
 

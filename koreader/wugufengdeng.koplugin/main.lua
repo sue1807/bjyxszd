@@ -112,6 +112,7 @@ function Wugufengdeng:init()
     self.file_cfg = self:loadFileConfig()
     self.pending_sync = false
     self._syncing = false
+    self._live_progress = {}
     self._scheduled_task = function()
         self:syncSessions({ silent = true, days = 14 })
     end
@@ -179,8 +180,90 @@ function Wugufengdeng:scheduleSilentSync(delay_sec)
     UIManager:scheduleIn(delay_sec or 1.5, self._scheduled_task)
 end
 
--- 退出当前书本时触发：延迟 1.5s 等 KOReader 内置统计先写入 sqlite，再静默同步
+-- 采集当前正在阅读书本的真实进度（0~100）
+function Wugufengdeng:captureCurrentBookProgress()
+    pcall(function()
+        local ui = self.ui
+        local ds = ui and ui.doc_settings
+        if not ds then return end
+
+        local summary = ds:readSetting("summary")
+        local pct
+        if type(summary) == "table" and summary.status == "complete" then
+            pct = 100
+        else
+            local raw_pct = ds:readSetting("percent_finished")
+            if type(raw_pct) == "number" then
+                pct = math.max(0, math.min(100, math.floor(raw_pct * 100 + 0.5)))
+            end
+        end
+        if pct == nil then return end
+
+        local md5 = trim(tostring(ds:readSetting("partial_md5_checksum") or ""))
+        local doc_props = ds:readSetting("doc_props")
+        local title = type(doc_props) == "table" and cleanBookTitle(doc_props.title or "") or ""
+        local fp = ui.document and ui.document.file
+        local fname = type(fp) == "string" and cleanBookTitle(fp:match("([^/]+)$") or "") or ""
+
+        if md5 ~= "" then self._live_progress["md5:" .. md5] = pct end
+        if title ~= "" then self._live_progress["title:" .. title] = pct end
+        if fname ~= "" then self._live_progress["title:" .. fname] = pct end
+    end)
+end
+
+-- 从 KOReader 阅读历史 sidecar（metadata.*.lua）构建精确进度映射表
+function Wugufengdeng:buildProgressMap()
+    local map = {}
+    if type(self._live_progress) == "table" then
+        for k, v in pairs(self._live_progress) do
+            map[k] = v
+        end
+    end
+
+    pcall(function()
+        local ok_rh, ReadHistory = pcall(require, "readhistory")
+        local ok_ds, DocSettings = pcall(require, "docsettings")
+        if not (ok_rh and ReadHistory and type(ReadHistory.hist) == "table" and ok_ds and DocSettings) then
+            return
+        end
+
+        local limit = math.min(#ReadHistory.hist, 80)
+        for i = 1, limit do
+            local entry = ReadHistory.hist[i]
+            local fp = entry and entry.file
+            if type(fp) == "string" and fp ~= "" and DocSettings:hasSidecarFile(fp) then
+                local ok_open, ds = pcall(DocSettings.open, DocSettings, fp)
+                if ok_open and ds then
+                    local summary = ds:readSetting("summary")
+                    local pct
+                    if type(summary) == "table" and summary.status == "complete" then
+                        pct = 100
+                    else
+                        local raw_pct = ds:readSetting("percent_finished")
+                        if type(raw_pct) == "number" then
+                            pct = math.max(0, math.min(100, math.floor(raw_pct * 100 + 0.5)))
+                        end
+                    end
+                    if pct ~= nil then
+                        local md5 = trim(tostring(ds:readSetting("partial_md5_checksum") or ""))
+                        local doc_props = ds:readSetting("doc_props")
+                        local title = type(doc_props) == "table" and cleanBookTitle(doc_props.title or "") or ""
+                        local fname = cleanBookTitle(fp:match("([^/]+)$") or "")
+                        if md5 ~= "" and map["md5:" .. md5] == nil then map["md5:" .. md5] = pct end
+                        if title ~= "" and map["title:" .. title] == nil then map["title:" .. title] = pct end
+                        if fname ~= "" and map["title:" .. fname] == nil then map["title:" .. fname] = pct end
+                    end
+                end
+            end
+        end
+    end)
+
+    return map
+end
+
+-- 退出当前书本时触发：先抓取实时进度，再延迟 1.5s 等内置统计落盘后静默同步
 function Wugufengdeng:onCloseDocument()
+    self:captureCurrentBookProgress()
     if not self:isAutoSyncEnabled() or not self:hasValidConfig() then
         return
     end
@@ -190,6 +273,7 @@ end
 
 -- 合上保护套/休眠时只记下待同步标记（不阻塞休眠），下次唤醒连上 Wi-Fi 时自动补传
 function Wugufengdeng:onSuspend()
+    self:captureCurrentBookProgress()
     if self:isAutoSyncEnabled() and self:hasValidConfig() then
         self.pending_sync = true
     end
@@ -241,7 +325,9 @@ function Wugufengdeng:readDailySessions(days)
                 COALESCE(b.md5, '') AS book_md5,
                 b.id AS book_id,
                 SUM(p.duration) AS total_seconds,
-                COUNT(DISTINCT p.page) AS pages_read
+                COUNT(DISTINCT p.page) AS pages_read,
+                COALESCE(b.pages, 0) AS book_pages,
+                MAX(p.page) AS max_page
             FROM page_stat_data p
             JOIN book b ON b.id = p.id_book
             WHERE p.duration > 0
@@ -257,7 +343,9 @@ function Wugufengdeng:readDailySessions(days)
                 COALESCE(b.md5, '') AS book_md5,
                 b.id AS book_id,
                 SUM(p.duration) AS total_seconds,
-                COUNT(DISTINCT p.page) AS pages_read
+                COUNT(DISTINCT p.page) AS pages_read,
+                COALESCE(b.pages, 0) AS book_pages,
+                MAX(p.page) AS max_page
             FROM page_stat p
             JOIN book b ON b.id = p.id_book
             WHERE p.duration > 0
@@ -291,6 +379,7 @@ function Wugufengdeng:readDailySessions(days)
         return nil, "查询统计数据出错：" .. tostring(res)
     end
 
+    local progress_map = self:buildProgressMap()
     local merged = {}
     local order = {}
     local row_count = (res and res[1]) and #res[1] or 0
@@ -302,11 +391,22 @@ function Wugufengdeng:readDailySessions(days)
         local book_id = tostring(res[4][i] or "")
         local total_seconds = tonumber(res[5][i]) or 0
         local pages_read = tonumber(res[6][i]) or 0
+        local book_pages = tonumber(res[7][i]) or 0
+        local max_page = tonumber(res[8][i]) or 0
 
         if type(session_date) == "string" and session_date:match("^%d%d%d%d%-%d%d%-%d%d$") and total_seconds > 0 and not isIgnoredSystemDoc(raw_title) then
             local book_name = cleanBookTitle(raw_title)
             local book_key = (book_md5 ~= "" and book_md5) or (book_name ~= "" and book_name) or ("id_" .. book_id)
             local ext_key = "koreader:" .. book_key .. ":" .. session_date
+
+            local pct = nil
+            if book_md5 ~= "" and progress_map["md5:" .. book_md5] ~= nil then
+                pct = progress_map["md5:" .. book_md5]
+            elseif progress_map["title:" .. book_name] ~= nil then
+                pct = progress_map["title:" .. book_name]
+            elseif book_pages > 0 and max_page > 0 then
+                pct = math.max(1, math.min(100, math.floor((max_page / book_pages) * 100 + 0.5)))
+            end
 
             if not merged[ext_key] then
                 merged[ext_key] = {
@@ -314,12 +414,16 @@ function Wugufengdeng:readDailySessions(days)
                     book_name = book_name,
                     total_seconds = total_seconds,
                     pages_read = pages_read,
+                    progress_pct = pct,
                     external_key = ext_key,
                 }
                 table.insert(order, ext_key)
             else
                 merged[ext_key].total_seconds = merged[ext_key].total_seconds + total_seconds
                 merged[ext_key].pages_read = merged[ext_key].pages_read + pages_read
+                if pct ~= nil and (merged[ext_key].progress_pct == nil or pct > merged[ext_key].progress_pct) then
+                    merged[ext_key].progress_pct = pct
+                end
             end
         end
     end
@@ -331,13 +435,17 @@ function Wugufengdeng:readDailySessions(days)
             local mins = math.floor((item.total_seconds + 30) / 60)
             if mins < 1 then mins = 1 end
             if mins > 1440 then mins = 1440 end
-            table.insert(sessions, {
+            local row = {
                 session_date = item.session_date,
                 book_name = item.book_name,
                 duration_minutes = mins,
                 pages_read = math.max(0, math.floor(item.pages_read)),
                 external_key = item.external_key,
-            })
+            }
+            if item.progress_pct ~= nil then
+                row.progress_pct = item.progress_pct
+            end
+            table.insert(sessions, row)
         end
     end
 

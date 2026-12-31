@@ -10,6 +10,7 @@ create table if not exists public.reading_sessions (
   book_name text not null default '',
   duration_minutes integer not null default 0 check (duration_minutes >= 0),
   pages_read integer not null default 0 check (pages_read >= 0),
+  progress_pct integer check (progress_pct is null or (progress_pct >= 0 and progress_pct <= 100)),
   source text not null default 'manual', -- 'manual' | 'koreader' | 'timer'
   note text not null default '',
   external_key text, -- 预留：Kindle KOReader 导入时的幂等去重键
